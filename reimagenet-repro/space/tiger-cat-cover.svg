@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" width="820" height="260" role="img" aria-label="What is a tiger cat? Four-panel annotated field-guide contact sheet">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#E7E0D4" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+  <rect width="820" height="260" rx="10" fill="#FBF8F3" stroke="#D6CFC2" stroke-width="1.5"/>
+  <rect width="820" height="260" rx="10" fill="url(#grid)" opacity="0.55"/>
+
+  <!-- Header strip -->
+  <text x="24" y="32" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#1C1917">What is a &#8220;tiger cat&#8221;?</text>
+  <text x="245" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#78716C">IMAGENET CLASS n02123159 &#183; FIELD CONTACT SHEET</text>
+  <rect x="654" y="15" width="142" height="22" rx="4" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.2"/>
+  <text x="725" y="30" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#C2410C">1 LABEL, 4 READINGS</text>
+
+  <!-- Panel 1: Domestic Tabby -->
+  <g transform="translate(24, 52)">
+    <rect width="178" height="162" rx="4" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.3"/>
+    <!-- photo corners -->
+    <path d="M0,12 L0,0 L12,0" fill="none" stroke="#1C1917" stroke-width="2.5"/>
+    <path d="M166,0 L178,0 L178,12" fill="none" stroke="#1C1917" stroke-width="2.5"/>
+    <!-- Cat silhouette + tabby stripes -->
+    <rect x="10" y="10" width="158" height="106" rx="2" fill="#F4EFE6"/>
+    <ellipse cx="89" cy="84" rx="30" ry="22" fill="#D6A97A" stroke="#1C1917" stroke-width="1.5"/>
+    <circle cx="89" cy="54" r="19" fill="#D6A97A" stroke="#1C1917" stroke-width="1.5"/>
+    <polygon points="73,41 69,24 83,35" fill="#D6A97A" stroke="#1C1917" stroke-width="1.5"/>
+    <polygon points="105,41 109,24 95,35" fill="#D6A97A" stroke="#1C1917" stroke-width="1.5"/>
+    <!-- M-forehead & stripes -->
+    <path d="M83,42 L86,47 L89,42 L92,47 L95,42" fill="none" stroke="#57402C" stroke-width="1.5"/>
+    <path d="M64,78 Q74,74 82,78 M96,78 Q104,74 114,78 M66,88 Q76,84 84,88 M94,88 Q102,84 112,88" fill="none" stroke="#57402C" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="82" cy="53" r="2.2" fill="#1C1917"/>
+    <circle cx="96" cy="53" r="2.2" fill="#1C1917"/>
+    <polygon points="89,57 86,60 92,60" fill="#C2410C"/>
+    <text x="12" y="134" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#78716C">01 &#183; HOUSEHOLD</text>
+    <text x="12" y="150" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1C1917">Striped tabby cat</text>
+  </g>
+
+  <!-- Panel 2: Wild Oncilla / Leopardus tigrinus -->
+  <g transform="translate(220, 52)">
+    <rect width="178" height="162" rx="4" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.3"/>
+    <path d="M0,12 L0,0 L12,0" fill="none" stroke="#1C1917" stroke-width="2.5"/>
+    <path d="M166,0 L178,0 L178,12" fill="none" stroke="#1C1917" stroke-width="2.5"/>
+    <rect x="10" y="10" width="158" height="106" rx="2" fill="#EBF2EC"/>
+    <!-- Oncilla spotted wild cat -->
+    <ellipse cx="89" cy="84" rx="31" ry="20" fill="#E2B86B" stroke="#1C1917" stroke-width="1.5"/>
+    <circle cx="89" cy="53" r="18" fill="#E2B86B" stroke="#1C1917" stroke-width="1.5"/>
+    <circle cx="75" cy="36" r="6" fill="#E2B86B" stroke="#1C1917" stroke-width="1.5"/>
+    <circle cx="103" cy="36" r="6" fill="#E2B86B" stroke="#1C1917" stroke-width="1.5"/>
+    <!-- rosettes -->
+    <circle cx="74" cy="80" r="4" fill="none" stroke="#4A3419" stroke-width="1.6"/>
+    <circle cx="92" cy="76" r="4.5" fill="none" stroke="#4A3419" stroke-width="1.6"/>
+    <circle cx="105" cy="86" r="3.8" fill="none" stroke="#4A3419" stroke-width="1.6"/>
+    <circle cx="80" cy="92" r="3.5" fill="none" stroke="#4A3419" stroke-width="1.6"/>
+    <circle cx="82" cy="52" r="2.3" fill="#1C1917"/>
+    <circle cx="96" cy="52" r="2.3" fill="#1C1917"/>
+    <text x="12" y="134" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1D4ED8">02 &#183; ZOOLOGY</text>
+    <text x="12" y="150" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1C1917">Leopardus tigrinus</text>
+  </g>
+
+  <!-- Panel 3: Bengal / Ginger Tabby -->
+  <g transform="translate(416, 52)">
+    <rect width="178" height="162" rx="4" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.3"/>
+    <path d="M0,12 L0,0 L12,0" fill="none" stroke="#1C1917" stroke-width="2.5"/>
+    <path d="M166,0 L178,0 L178,12" fill="none" stroke="#1C1917" stroke-width="2.5"/>
+    <rect x="10" y="10" width="158" height="106" rx="2" fill="#FDF2E9"/>
+    <ellipse cx="89" cy="85" rx="29" ry="21" fill="#E67E22" stroke="#1C1917" stroke-width="1.5"/>
+    <circle cx="89" cy="54" r="18.5" fill="#E67E22" stroke="#1C1917" stroke-width="1.5"/>
+    <polygon points="73,41 68,25 83,35" fill="#E67E22" stroke="#1C1917" stroke-width="1.5"/>
+    <polygon points="105,41 110,25 95,35" fill="#E67E22" stroke="#1C1917" stroke-width="1.5"/>
+    <path d="M68,76 L78,80 M110,76 L100,80 M68,87 L80,90 M110,87 L98,90" stroke="#7E3409" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="82" cy="53" r="2.2" fill="#1C1917"/>
+    <circle cx="96" cy="53" r="2.2" fill="#1C1917"/>
+    <text x="12" y="134" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#78716C">03 &#183; COLLOQUIAL</text>
+    <text x="12" y="150" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1C1917">Orange &#8220;tiger&#8221; cat</text>
+  </g>
+
+  <!-- Panel 4: Panthera tigris? -->
+  <g transform="translate(612, 52)">
+    <rect width="178" height="162" rx="4" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <path d="M0,12 L0,0 L12,0" fill="none" stroke="#C2410C" stroke-width="2.5"/>
+    <path d="M166,0 L178,0 L178,12" fill="none" stroke="#C2410C" stroke-width="2.5"/>
+    <rect x="10" y="10" width="158" height="106" rx="2" fill="#FEF3C7"/>
+    <!-- Bold striped tiger face -->
+    <circle cx="89" cy="63" r="30" fill="#F59E0B" stroke="#1C1917" stroke-width="1.6"/>
+    <circle cx="67" cy="40" r="8" fill="#F59E0B" stroke="#1C1917" stroke-width="1.6"/>
+    <circle cx="111" cy="40" r="8" fill="#F59E0B" stroke="#1C1917" stroke-width="1.6"/>
+    <ellipse cx="89" cy="72" rx="13" ry="10" fill="#FFFBEB"/>
+    <path d="M64,54 L76,58 M114,54 L102,58 M62,65 L75,67 M116,65 L103,67 M85,38 L89,46 L93,38" stroke="#1C1917" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="79" cy="58" r="2.5" fill="#1C1917"/>
+    <circle cx="99" cy="58" r="2.5" fill="#1C1917"/>
+    <polygon points="89,67 85,71 93,71" fill="#1C1917"/>
+    <text x="12" y="134" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#C2410C">04 &#183; AMBIGUOUS</text>
+    <text x="12" y="150" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1C1917">Tiger? Or tiger cat?</text>
+  </g>
+
+  <!-- Footer note -->
+  <text x="24" y="240" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#44403C">
+    Same WordNet synset, competing meanings. When an exam key allows only one label, ambiguity looks like model error.
+  </text>
+</svg>
