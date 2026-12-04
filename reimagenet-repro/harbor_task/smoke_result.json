@@ -1,0 +1,436 @@
+{
+  "smoke": true,
+  "total_seen": 500,
+  "an_count": 486,
+  "models": {
+    "eva02_large": {
+      "imgt_top1": 92.18,
+      "regt_top1": 90.33,
+      "delta": -1.85
+    },
+    "siglip2_so400m": {
+      "imgt_top1": 74.28,
+      "regt_top1": 76.34,
+      "delta": 2.06
+    }
+  },
+  "sup_deltas": [
+    -1.85
+  ],
+  "lang_deltas": [
+    2.06
+  ],
+  "eval_seconds": 20.82,
+  "total_seconds": 71.71,
+  "projected_50k_seconds": 2082.3,
+  "sample_disagreements": [
+    {
+      "image_name": "ILSVRC2012_val_00049598.JPEG",
+      "imgt": [
+        120
+      ],
+      "regt": [
+        119
+      ],
+      "eva_pred": 120,
+      "siglip_pred": 119,
+      "imgt_names": [
+        "fiddler crab"
+      ],
+      "regt_names": [
+        "rock crab, Cancer irroratus"
+      ],
+      "siglip_pred_name": "rock crab, Cancer irroratus"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00034000.JPEG",
+      "imgt": [
+        60
+      ],
+      "regt": [
+        56
+      ],
+      "eva_pred": 60,
+      "siglip_pred": 56,
+      "imgt_names": [
+        "night snake, Hypsiglena torquata"
+      ],
+      "regt_names": [
+        "king snake, kingsnake"
+      ],
+      "siglip_pred_name": "king snake, kingsnake"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00023840.JPEG",
+      "imgt": [
+        119
+      ],
+      "regt": [
+        118,
+        700
+      ],
+      "eva_pred": 118,
+      "siglip_pred": 118,
+      "imgt_names": [
+        "rock crab, Cancer irroratus"
+      ],
+      "regt_names": [
+        "Dungeness crab, Cancer magister",
+        "paper towel"
+      ],
+      "siglip_pred_name": "Dungeness crab, Cancer magister"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00049993.JPEG",
+      "imgt": [
+        826
+      ],
+      "regt": [
+        531
+      ],
+      "eva_pred": 531,
+      "siglip_pred": 531,
+      "imgt_names": [
+        "stopwatch, stop watch"
+      ],
+      "regt_names": [
+        "digital watch"
+      ],
+      "siglip_pred_name": "digital watch"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00048906.JPEG",
+      "imgt": [
+        556
+      ],
+      "regt": [
+        905
+      ],
+      "eva_pred": 905,
+      "siglip_pred": 905,
+      "imgt_names": [
+        "fire screen, fireguard"
+      ],
+      "regt_names": [
+        "window shade"
+      ],
+      "siglip_pred_name": "window shade"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00000683.JPEG",
+      "imgt": [
+        46
+      ],
+      "regt": [
+        39
+      ],
+      "eva_pred": 39,
+      "siglip_pred": 39,
+      "imgt_names": [
+        "green lizard, Lacerta viridis"
+      ],
+      "regt_names": [
+        "common iguana, iguana, Iguana iguana"
+      ],
+      "siglip_pred_name": "common iguana, iguana, Iguana iguana"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00041214.JPEG",
+      "imgt": [
+        718
+      ],
+      "regt": [
+        839
+      ],
+      "eva_pred": 718,
+      "siglip_pred": 839,
+      "imgt_names": [
+        "pier"
+      ],
+      "regt_names": [
+        "suspension bridge"
+      ],
+      "siglip_pred_name": "suspension bridge"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00027610.JPEG",
+      "imgt": [
+        730
+      ],
+      "regt": [
+        730,
+        866
+      ],
+      "eva_pred": 730,
+      "siglip_pred": 866,
+      "imgt_names": [
+        "plow, plough"
+      ],
+      "regt_names": [
+        "plow, plough",
+        "tractor"
+      ],
+      "siglip_pred_name": "tractor"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00035698.JPEG",
+      "imgt": [
+        943
+      ],
+      "regt": [
+        923,
+        943
+      ],
+      "eva_pred": 943,
+      "siglip_pred": 923,
+      "imgt_names": [
+        "cucumber, cuke"
+      ],
+      "regt_names": [
+        "plate",
+        "cucumber, cuke"
+      ],
+      "siglip_pred_name": "plate"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00044221.JPEG",
+      "imgt": [
+        568
+      ],
+      "regt": [
+        464,
+        568,
+        655,
+        806
+      ],
+      "eva_pred": 568,
+      "siglip_pred": 655,
+      "imgt_names": [
+        "fur coat"
+      ],
+      "regt_names": [
+        "buckle",
+        "fur coat",
+        "miniskirt, mini",
+        "sock"
+      ],
+      "siglip_pred_name": "miniskirt, mini"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00003618.JPEG",
+      "imgt": [
+        597
+      ],
+      "regt": [
+        465,
+        597,
+        836,
+        837
+      ],
+      "eva_pred": 465,
+      "siglip_pred": 465,
+      "imgt_names": [
+        "holster"
+      ],
+      "regt_names": [
+        "bulletproof vest",
+        "holster",
+        "sunglass",
+        "sunglasses, dark glasses, shades"
+      ],
+      "siglip_pred_name": "bulletproof vest"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00020196.JPEG",
+      "imgt": [
+        231
+      ],
+      "regt": [
+        232,
+        836,
+        837
+      ],
+      "eva_pred": 232,
+      "siglip_pred": 232,
+      "imgt_names": [
+        "collie"
+      ],
+      "regt_names": [
+        "Border collie",
+        "sunglass",
+        "sunglasses, dark glasses, shades"
+      ],
+      "siglip_pred_name": "Border collie"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00037914.JPEG",
+      "imgt": [
+        966
+      ],
+      "regt": [
+        907
+      ],
+      "eva_pred": 907,
+      "siglip_pred": 907,
+      "imgt_names": [
+        "red wine"
+      ],
+      "regt_names": [
+        "wine bottle"
+      ],
+      "siglip_pred_name": "wine bottle"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00043894.JPEG",
+      "imgt": [
+        966
+      ],
+      "regt": [
+        572,
+        907,
+        966
+      ],
+      "eva_pred": 907,
+      "siglip_pred": 907,
+      "imgt_names": [
+        "red wine"
+      ],
+      "regt_names": [
+        "goblet",
+        "wine bottle",
+        "red wine"
+      ],
+      "siglip_pred_name": "wine bottle"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00048645.JPEG",
+      "imgt": [
+        862
+      ],
+      "regt": [
+        470,
+        968
+      ],
+      "eva_pred": 862,
+      "siglip_pred": 470,
+      "imgt_names": [
+        "torch"
+      ],
+      "regt_names": [
+        "candle, taper, wax light",
+        "cup"
+      ],
+      "siglip_pred_name": "candle, taper, wax light"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00000598.JPEG",
+      "imgt": [
+        725,
+        899
+      ],
+      "regt": [
+        898
+      ],
+      "eva_pred": 898,
+      "siglip_pred": 898,
+      "imgt_names": [
+        "pitcher, ewer",
+        "water jug"
+      ],
+      "regt_names": [
+        "water bottle"
+      ],
+      "siglip_pred_name": "water bottle"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00036825.JPEG",
+      "imgt": [
+        650
+      ],
+      "regt": [
+        -1,
+        819
+      ],
+      "eva_pred": 819,
+      "siglip_pred": 819,
+      "imgt_names": [
+        "microphone, mike"
+      ],
+      "regt_names": [
+        "toilet tissue, toilet paper, bathroom tissue",
+        "stage"
+      ],
+      "siglip_pred_name": "stage"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00022389.JPEG",
+      "imgt": [
+        673
+      ],
+      "regt": [
+        508,
+        588,
+        673,
+        810
+      ],
+      "eva_pred": 508,
+      "siglip_pred": 508,
+      "imgt_names": [
+        "mouse, computer mouse"
+      ],
+      "regt_names": [
+        "computer keyboard, keypad",
+        "hamper",
+        "mouse, computer mouse",
+        "space bar"
+      ],
+      "siglip_pred_name": "computer keyboard, keypad"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00030107.JPEG",
+      "imgt": [
+        699
+      ],
+      "regt": [
+        541,
+        650,
+        699
+      ],
+      "eva_pred": 699,
+      "siglip_pred": 541,
+      "imgt_names": [
+        "panpipe, pandean pipe, syrinx"
+      ],
+      "regt_names": [
+        "drum, membranophone, tympan",
+        "microphone, mike",
+        "panpipe, pandean pipe, syrinx"
+      ],
+      "siglip_pred_name": "drum, membranophone, tympan"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00009595.JPEG",
+      "imgt": [
+        836,
+        837
+      ],
+      "regt": [
+        890,
+        975,
+        978
+      ],
+      "eva_pred": 890,
+      "siglip_pred": 890,
+      "imgt_names": [
+        "sunglass",
+        "sunglasses, dark glasses, shades"
+      ],
+      "regt_names": [
+        "volleyball",
+        "lakeside, lakeshore",
+        "seashore, coast, seacoast, sea-coast"
+      ],
+      "siglip_pred_name": "volleyball"
+    }
+  ]
+}
