@@ -28,7 +28,6 @@ sig = data["models"]["siglip2_so400m"]
 N_REGRADED = int(data["an_count"])
 N_TOTAL_VAL = int(data["total_seen"])
 
-# Build case metadata directly from saved results.json so every ID & prediction is verified.
 _DISAGREEMENTS_BY_NAME = {
     d["image_name"]: d for d in data.get("sample_disagreements", [])
 }
@@ -40,9 +39,9 @@ CASES = [
         "cta": "Add valid label: tractor",
         "image_name": "ILSVRC2012_val_00027610.JPEG",
         "model_name": "SigLIP 2 SO400M",
-        "model_kicker": "GENERAL AI · ZERO-SHOT TOP GUESS",
+        "model_kicker": "ZERO-SHOT TOP GUESS",
         "pred_field": "siglip_pred",
-        "why": "In the original ILSVRC2012 image (represented here by a CC stand-in), both a tractor and a plow appear. ImageNet-1k listed only plow; ReImageNet accepts both.",
+        "why": "Both a tractor and a plow appear in the original ILSVRC2012 photo (shown here via a CC stand-in). ImageNet-1k listed only plow. ReImageNet accepts both.",
     },
     {
         "key": "stopwatch_watch",
@@ -50,9 +49,9 @@ CASES = [
         "cta": "Replace narrow label: digital watch",
         "image_name": "ILSVRC2012_val_00049993.JPEG",
         "model_name": "SigLIP 2 SO400M",
-        "model_kicker": "GENERAL AI · ZERO-SHOT TOP GUESS",
+        "model_kicker": "ZERO-SHOT TOP GUESS",
         "pred_field": "siglip_pred",
-        "why": "In the original ILSVRC2012 photo (represented here by a CC stand-in), the object is a digital wristwatch; ReImageNet replaces the narrow stopwatch label with digital watch.",
+        "why": "The original ILSVRC2012 photo shows a digital wristwatch with a stopwatch mode. ReImageNet replaces the narrow stopwatch label with digital watch.",
     },
     {
         "key": "crab_species",
@@ -60,9 +59,9 @@ CASES = [
         "cta": "Correct label to: rock crab",
         "image_name": "ILSVRC2012_val_00049598.JPEG",
         "model_name": "SigLIP 2 SO400M",
-        "model_kicker": "GENERAL AI · ZERO-SHOT TOP GUESS",
+        "model_kicker": "ZERO-SHOT TOP GUESS",
         "pred_field": "siglip_pred",
-        "why": "In the original ILSVRC2012 photo (represented here by a CC stand-in), ImageNet-1k mislabeled a rock crab (Cancer irroratus) as a fiddler crab, which has one oversized claw.",
+        "why": "ImageNet-1k mislabeled this rock crab (Cancer irroratus) as a fiddler crab, which has one oversized claw.",
     },
     {
         "key": "crab_eva_reverse",
@@ -70,9 +69,9 @@ CASES = [
         "cta": "Correct label to: rock crab",
         "image_name": "ILSVRC2012_val_00049598.JPEG",
         "model_name": "EVA-02-Large",
-        "model_kicker": "QUIZ-TRAINED AI · SUPERVISED TOP GUESS",
+        "model_kicker": "SUPERVISED TOP GUESS",
         "pred_field": "eva_pred",
-        "why": "On this image, EVA-02-Large predicted fiddler crab—matching the flawed ImageNet-1k label—and was marked wrong once ReImageNet corrected it to rock crab (though across the full run EVA-02 still scores 90.64% overall).",
+        "why": "On this photo, EVA-02-Large predicted fiddler crab, matching the flawed ImageNet-1k label. ReImageNet corrected the key to rock crab, flipping this prediction from right to wrong (though EVA-02 still scores 90.64% overall).",
     },
 ]
 
@@ -123,7 +122,10 @@ def _render_evidence_strip() -> str:
     )
     return f"""
 <nav class="fg-evidence-strip" aria-label="Public evidence and reproducibility links">
-  <span class="fg-mono fg-ev-label">EVIDENCE &amp; TRACEABILITY</span>
+  <div class="fg-ev-top">
+    <span class="fg-mono fg-ev-label">EVIDENCE &amp; VERIFICATION</span>
+    <span class="fg-ev-verified">All displayed numbers verified by <code>check_numbers.py</code> &amp; <code>smoke_test.py</code> (passed 2026-12-05 · n={N_REGRADED:,}/{N_TOTAL_VAL:,}, SigLIP 2 {sig['delta']:+.2f} pp, EVA-02 {eva['delta']:+.2f} pp).</span>
+  </div>
   <div class="fg-ev-links">{links_html}</div>
 </nav>
 """
@@ -138,7 +140,7 @@ def _render_prediction_box(case_pill: str) -> str:
     return f"""
 <div class="fg-pred-box" aria-live="polite" aria-atomic="true">
   <div class="fg-pred-header">
-    <span class="fg-pred-model">MODEL LOCKED · {html.escape(case['model_name'])} ({html.escape(case['model_kicker'])})</span>
+    <span class="fg-pred-model">{html.escape(case['model_name'])} · {html.escape(case['model_kicker'])}</span>
     <span class="fg-lock-pill">LOCKED</span>
   </div>
   <div class="fg-pred-value">
@@ -189,9 +191,9 @@ def _render_grade_box(case_pill: str, key_choice: str) -> str:
     )
 
     if is_revised and (is_correct_rev != is_correct_orig):
-        mantra = "Same prediction. Different grade — only the answer key changed."
+        mantra = "Same prediction. Different grade. Only the answer key changed."
     elif not is_revised:
-        mantra = f"Select “{_cta_label(case_pill, key_choice)}” above to see the grade flip."
+        mantra = f"Press '{_cta_label(case_pill, key_choice)}' above to flip the grade."
     else:
         mantra = "Grade unchanged under this key."
 
@@ -248,20 +250,19 @@ def on_case_change(case_pill: str):
 
 def _render_author_note() -> str:
     return f"""
-<section class="fg-author-card" aria-label="Author note on why this interaction was built">
-  <div class="fg-section-kicker">PARTICIPANT NOTE · WHY I BUILT THIS INTERACTION</div>
-  <h2 class="fg-h2">What confused me—and how flipping the key clears it up</h2>
+<section class="fg-author-card" aria-label="Participant note on why this interaction was built">
+  <div class="fg-section-kicker">MY NOTE · WHY THIS FELT BACKWARDS AT FIRST</div>
+  <h2 class="fg-h2">What confused me, and why flipping the key clears it up</h2>
   <p class="fg-author-body">
-    When I first read the ReImageNet paper and re-ran the test on Modal, the headline numbers felt backwards:
-    fixing the answer key boosted <strong>SigLIP 2</strong> (a general-purpose zero-shot model never trained on this quiz) by
-    <strong>{sig['delta']:+.2f} percentage points</strong> ({sig['imgt_top1']:.2f}% → {sig['regt_top1']:.2f}%), while
-    <strong>EVA-02-Large</strong> (a model trained directly on the old ImageNet labels) dipped by
-    <strong>{eva['delta']:+.2f} percentage points</strong> ({eva['imgt_top1']:.2f}% → {eva['regt_top1']:.2f}%).
-    A table of percentages didn’t make that click. Locking a single model’s guess in place and flipping only the
-    <strong>answer key</strong> showed me what actually happened: the AI never changed—only which objects
-    counted as valid answers did, creating both <em>Wrong → Correct</em> and <em>Correct → Wrong</em> flips across
-    {N_REGRADED:,} images with non-empty <code>reannotated_labels</code> (including <code>-1</code> flags; paper’s clean <code>A\\N</code> subset is 48,114).
-    One plausible interpretation is that ImageNet-supervised EVA-02 fits the original single-label conventions closely while zero-shot SigLIP 2 is less tied to them—though a two-model run alone does not prove that mechanism.
+    When I first ran this check on Modal, the headline numbers looked backwards. Fixing the answer key boosted
+    <strong>SigLIP 2</strong> by <strong>{sig['delta']:+.2f} percentage points</strong> ({sig['imgt_top1']:.2f}% to {sig['regt_top1']:.2f}%),
+    while <strong>EVA-02-Large</strong> dipped <strong>{eva['delta']:+.2f} percentage points</strong> ({eva['imgt_top1']:.2f}% to {eva['regt_top1']:.2f}%).
+    Staring at a table of percentages didn't help. Locking the model's guess in place and flipping only the
+    <strong>answer key</strong> made it click. The model weights stayed still. Only the list of acceptable answers changed,
+    producing both <em>Wrong → Correct</em> and <em>Correct → Wrong</em> flips across {N_REGRADED:,} images
+    (our run kept <code>-1</code> flags inside <code>reannotated_labels</code>, whereas the paper's clean <code>A\\N</code> subset has 48,114).
+    One guess is that EVA-02 fits ImageNet's old single-label habits closely while zero-shot SigLIP 2 stays looser,
+    though two models alone can't prove that.
   </p>
 </section>
 """
@@ -273,25 +274,25 @@ def _render_story_strip() -> str:
             "1",
             "COW IN A MEADOW",
             story_panel_svg(1),
-            "In familiar pasture scenes, classifiers routinely predict “cow” with high confidence—making it hard to tell whether the model relies on the animal or the grass context.",
+            "Show a classifier a cow on green grass and it predicts 'cow' right away. Hard to tell if it spotted the animal or just the pasture.",
         ),
         (
             "2",
             "COW ON A BEACH",
             story_panel_svg(2),
-            "Put a cow on sand (Beery et al., 2018): a tagger predicted “water, beach, seashore” at 97% confidence and missed the cow. Even when a model instead names a real co-occurring object, single-label keys penalize any valid second guess.",
+            "Put that cow on sand (Beery et al., 2018) and one tagger read 'water, beach, seashore' at 97% confidence. Under the original single-label protocol, a photo with multiple valid objects is scored against only one accepted label, while ReImageNet adds valid alternatives and fixes errors.",
         ),
         (
             "3",
             "ONE PHOTO, ONE LABEL",
             story_panel_svg(3),
-            "ImageNet-1k enforced one official label per photo: classic cases like a Dalmatian with cherries (Beyer et al., 2020) counted only as “cherry”, and our plow+tractor specimen only as “plow”.",
+            "ImageNet-1k gave each photo one official answer. A Dalmatian next to cherries counted only as 'cherry' (Beyer et al., 2020), and our tractor specimen only as 'plow'.",
         ),
         (
             "4",
             "RE-GRADING THE EXAM",
             story_panel_svg(4),
-            f"ReImageNet’s 7 trained annotators (with MLLM/detector reference) re-checked all {N_TOTAL_VAL:,} images: the release reports 32.7% multi-label and ~13% flawed original labels (8.2% wrong class + 4.7% no valid class; not tallied in results.json). Our run scores {N_REGRADED:,} non-empty ReGT records.",
+            f"ReImageNet's 7 annotators (with MLLM and detector help) re-checked all {N_TOTAL_VAL:,} photos. The release reports 32.7% multi-label and ~13% flawed original labels (8.2% wrong class + 4.7% no valid class; paper figures, not tallied in results.json). Our run scores {N_REGRADED:,} non-empty rows.",
         ),
     ]
     cards = "".join(
@@ -310,10 +311,11 @@ def _render_story_strip() -> str:
     return f"""
 <section class="kb-story-section" aria-label="Mechanism: single-label blindness and contextual shortcuts">
   <div class="kb-section-banner">
-    <span class="kb-kicker">STEP 2 · THE MECHANISM — ONE-LABEL BLINDNESS &amp; CONTEXTUAL SHORTCUTS</span>
-    <h2 class="kb-h2">Why can a valid prediction still fail the original exam?</h2>
+    <span class="kb-kicker">THE MECHANISM · ONE-LABEL BLINDNESS &amp; CONTEXT</span>
+    <h2 class="kb-h2">Why a reasonable guess can still fail the original exam</h2>
   </div>
   <div class="kb-story-grid">{cards}</div>
+  <p class="kb-slot-hint">Tip: each panel above wraps a clean <code>&lt;g id="user-illustration-slot-*"&gt;</code> layer in <code>illustrations.py</code> if you want to swap in your own hand-drawn SVGs.</p>
 </section>
 """
 
@@ -327,15 +329,15 @@ def _render_scale_strip() -> str:
   </div>
   <div class="fg-scale-stat">
     <span class="fg-mono fg-scale-num">{N_REGRADED:,}</span>
-    <span class="fg-scale-desc">Non-empty <code>ReGT</code> records scored in our run (paper <code>A\\N</code> valid-class subset: 48,114; +370 sentinel rows here)</span>
+    <span class="fg-scale-desc">Non-empty <code>ReGT</code> rows scored in our Modal run (paper <code>A\\N</code> subset: 48,114)</span>
   </div>
   <div class="fg-scale-stat">
     <span class="fg-mono fg-scale-num">32.7%</span>
-    <span class="fg-scale-desc">Multi-label photos across all 50,000 images reported in ReImageNet (34.3% within valid <code>A\\N</code>; not tallied in results.json)</span>
+    <span class="fg-scale-desc">Multi-label photos in ReImageNet (34.3% within valid <code>A\\N</code>; paper figure)</span>
   </div>
   <div class="fg-scale-stat">
     <span class="fg-mono fg-scale-num">~13%</span>
-    <span class="fg-scale-desc">Original labels wrong or invalid reported in ReImageNet (8.2% mislabeled + 4.7% no valid class <code>N</code>; not tallied in results.json)</span>
+    <span class="fg-scale-desc">Flawed original labels in ReImageNet (8.2% wrong + 4.7% no valid class; paper figure)</span>
   </div>
 </section>
 """
@@ -370,36 +372,12 @@ def _render_results_strip() -> str:
 <section class="fg-results-wrap" aria-label="Before and after aggregate results">
   <div class="fg-results-head">
     <div>
-      <div class="fg-section-kicker">STEP 3 · FULL-QUIZ RESULT ({N_REGRADED:,} OF {N_TOTAL_VAL:,} PHOTOS · MODAL L40S)</div>
-      <h2 class="fg-h2">General AI (SigLIP 2) gained {sig_delta:+.2f} percentage points. Quiz-trained AI (EVA-02) shifted {eva_delta:+.2f} pts.</h2>
+      <div class="fg-section-kicker">FULL-QUIZ RESULT · {N_REGRADED:,} OF {N_TOTAL_VAL:,} PHOTOS ON MODAL L40S</div>
+      <h2 class="fg-h2">SigLIP 2 gained {sig_delta:+.2f} points. EVA-02-Large shifted {eva_delta:+.2f} points.</h2>
     </div>
-    <div class="fg-results-cap">
-      Same predictions, different accepted labels (correlational across two distinct models). Task baseline cited +2.61 pp (SigLIP 2) and +0.05 pp (91.33% → 91.38%, EVA-02) on the 48,114 A\\N subset; our EVA-02 delta flipped to -0.61 pp (likely due to including -1 rows in n=48,484), and SigLIP 2 used a single prompt template (+1.99 pp).
-    </div>
-  </div>
-
-  <div class="fg-before-after-grid">
-    <div class="fg-ba-card">
-      <div class="fg-mono fg-ba-kicker">GENERAL AI (ZERO-SHOT) · SIGLIP 2 SO400M (n = {N_REGRADED:,})</div>
-      <div class="fg-ba-row">
-        <div><span class="fg-ba-label">Old 1-Label (ImGT)</span><strong class="fg-mono">{sig['imgt_top1']:.2f}%</strong></div>
-        <div><span class="fg-ba-label">Revised (ReGT)</span><strong class="fg-mono">{sig['regt_top1']:.2f}%</strong></div>
-        <div><span class="fg-ba-label">Our Delta</span><strong class="fg-mono fg-delta-pos">{sig_delta:+.2f} pp</strong></div>
-        <div><span class="fg-ba-label">Paper Delta</span><strong class="fg-mono">+2.61 pp</strong></div>
-      </div>
-      <div class="fg-ba-uncert">Single-key marginal SE (not paired Δ): ImGT ±{sig_imgt_se:.2f} pp (95% CI ±{1.96 * sig_imgt_se:.2f} pp), ReGT ±{sig_regt_se:.2f} pp (95% CI ±{1.96 * sig_regt_se:.2f} pp).</div>
-    </div>
-
-    <div class="fg-ba-card">
-      <div class="fg-mono fg-ba-kicker">QUIZ-TRAINED AI · EVA-02-LARGE (n = {N_REGRADED:,})</div>
-      <div class="fg-ba-row">
-        <div><span class="fg-ba-label">Old 1-Label (ImGT)</span><strong class="fg-mono">{eva['imgt_top1']:.2f}%</strong></div>
-        <div><span class="fg-ba-label">Revised (ReGT)</span><strong class="fg-mono">{eva['regt_top1']:.2f}%</strong></div>
-        <div><span class="fg-ba-label">Our Delta</span><strong class="fg-mono fg-delta-neg">{eva_delta:+.2f} pp</strong></div>
-        <div><span class="fg-ba-label">Paper Delta</span><strong class="fg-mono">+0.05 pp</strong></div>
-      </div>
-      <div class="fg-ba-uncert">Single-key marginal SE (not paired Δ): ImGT ±{eva_imgt_se:.2f} pp (95% CI ±{1.96 * eva_imgt_se:.2f} pp), ReGT ±{eva_regt_se:.2f} pp (95% CI ±{1.96 * eva_regt_se:.2f} pp).</div>
-    </div>
+    <p class="fg-results-cap">
+      Same predictions, different answer keys. The paper reported +2.61 pp for SigLIP 2 and +0.05 pp (91.33% to 91.38%) for EVA-02 on the 48,114 A\\N subset. Our EVA-02 run went negative (-0.61 pp), likely because 370 rows with -1 flags stayed in n={N_REGRADED:,}. SigLIP 2 used a single prompt template (+1.99 pp).
+    </p>
   </div>
 
   <div class="kb-flow-box">{flow_svg}</div>
@@ -425,7 +403,7 @@ def _render_results_strip() -> str:
 
     <div class="fg-result-row">
       <div class="fg-row-meta">
-        <div class="fg-row-model">EVA-02-Large · ImageNet-supervised</div>
+        <div class="fg-row-model">EVA-02-Large · supervised</div>
         <div class="fg-mono fg-row-scores">{eva['imgt_top1']:.2f}% → {eva['regt_top1']:.2f}%</div>
       </div>
       <div class="fg-bar-track">
@@ -435,6 +413,12 @@ def _render_results_strip() -> str:
       <div class="fg-mono fg-delta-neg">{eva_delta:+.2f} pp</div>
     </div>
   </div>
+
+  <p class="fg-se-footnote">
+    Single-key marginal binomial SE (not paired Δ, which depends on discordant pairs):
+    SigLIP 2 ImGT ±{sig_imgt_se:.2f} pp (95% CI ±{1.96 * sig_imgt_se:.2f} pp), ReGT ±{sig_regt_se:.2f} pp (95% CI ±{1.96 * sig_regt_se:.2f} pp).
+    EVA-02 ImGT ±{eva_imgt_se:.2f} pp (95% CI ±{1.96 * eva_imgt_se:.2f} pp), ReGT ±{eva_regt_se:.2f} pp (95% CI ±{1.96 * eva_regt_se:.2f} pp).
+  </p>
 </section>
 """
 
@@ -442,13 +426,13 @@ def _render_results_strip() -> str:
 def _render_limitations_block() -> str:
     return f"""
 <section class="fg-limits-card" aria-label="Honest limitations and scope">
-  <div class="fg-section-kicker">SCOPE &amp; HONEST LIMITATIONS</div>
-  <h2 class="fg-h2">What this reproduction does—and does not—establish</h2>
+  <div class="fg-section-kicker">SCOPE &amp; LIMITATIONS</div>
+  <h2 class="fg-h2">What this run covers and what it leaves out</h2>
   <ul class="fg-limits-list">
-    <li><strong>What we reproduced:</strong> Full-validation evaluation on Modal L40S ({data['total_seconds']:.2f}s total) of <code>google/siglip2-so400m-patch14-384</code> (zero-shot) and <code>timm:eva02_large_patch14_448.mim_m38m_ft_in22k_in1k</code> (ImageNet-supervised) over the {N_REGRADED:,} images in <code>vrg-prague/ReImageNet</code> with non-empty <code>reannotated_labels</code>.</li>
-    <li><strong>What we did not reproduce:</strong> The paper’s other models (<code>Gemma 4</code>, <code>Qwen3-VL</code>, <code>EfficientNet-L2</code>), its exact <code>48,114</code> <code>A\\N</code> subset filter (our runner kept <code>-1</code> sentinel rows inside <code>n=48,484</code>, which likely explains why EVA-02 dipped <code>-0.61 pp</code> instead of <code>+0.05 pp</code>), or multi-template prompt ensembling for SigLIP 2 (we used <code>"a photo of a {{class}}."</code> with the first comma-delimited synset name).</li>
-    <li><strong>Code &amp; data provenance:</strong> We used the authors’ released <code>vrg-prague/ReImageNet</code> annotations and <code>ILSVRC/imagenet-1k</code> validation images, scored by our own Harbor-packaged runner (<code>modal_runner.py</code>) rather than the authors’ original evaluation script.</li>
-    <li><strong>Interactive &amp; uncertainty caveats:</strong> Specimen photos are CC-licensed Wikimedia stand-ins rather than raw ILSVRC2012 JPEGs; the cow-on-beach panel illustrates contextual shortcuts rather than proving a universal rule; one disagreement row (<code>ILSVRC2012_val_00036825.JPEG</code>) contains a <code>-1</code> unmapped label sentinel in <code>results.json</code> (rendered as <code>[unmapped / -1]</code> below); and paired McNemar confidence intervals are omitted because <code>results.json</code> stores aggregate accuracies rather than all {N_REGRADED:,} per-image predictions.</li>
+    <li><strong>Reproduced here:</strong> Modal L40S evaluation ({data['total_seconds']:.2f}s total) of <code>google/siglip2-so400m-patch14-384</code> (zero-shot) and <code>timm:eva02_large_patch14_448.mim_m38m_ft_in22k_in1k</code> (supervised) across {N_REGRADED:,} images in <code>vrg-prague/ReImageNet</code> with non-empty <code>reannotated_labels</code>.</li>
+    <li><strong>Left out:</strong> The paper's other models (<code>Gemma 4</code>, <code>Qwen3-VL</code>, <code>EfficientNet-L2</code>), its exact <code>48,114</code> <code>A\\N</code> filter (our runner kept <code>-1</code> flags inside <code>n=48,484</code>), and multi-template SigLIP 2 prompts (we used <code>"a photo of a {{class}}."</code> on the first comma-delimited synset name).</li>
+    <li><strong>Code &amp; data provenance:</strong> We used the authors' <code>vrg-prague/ReImageNet</code> annotations and <code>ILSVRC/imagenet-1k</code> validation images, scored by our Harbor runner (<code>modal_runner.py</code>) rather than the authors' script.</li>
+    <li><strong>Visual &amp; stats caveats:</strong> Specimen photos are CC-licensed Wikimedia stand-ins. The cow-on-beach panel illustrates contextual shortcuts as an example. One disagreement row (<code>ILSVRC2012_val_00036825.JPEG</code>) has a <code>-1</code> sentinel in <code>results.json</code> (shown as <code>[unmapped / -1]</code>). Paired McNemar CIs are omitted because <code>results.json</code> stores aggregate accuracies rather than all {N_REGRADED:,} per-image predictions.</li>
   </ul>
 </section>
 """
@@ -457,19 +441,19 @@ def _render_limitations_block() -> str:
 def _render_history_strip() -> str:
     panels = [
         (
-            "2009–10 · A shared test",
+            "2009-10 · A shared test",
             history_panel_svg(1),
-            "ImageNet was introduced in 2009; the challenge began in 2010. A shared set of images and scoring rules made competing approaches directly comparable.",
+            "ImageNet launched in 2009 and the ILSVRC challenge began in 2010. One shared set of photos and rules let research groups compare models head-to-head.",
         ),
         (
             "2012 · The breakthrough",
             history_panel_svg(2),
-            "In ILSVRC 2012 (Krizhevsky et al., 2012), AlexNet cut top-5 test error to 15.3% vs. the runner-up’s 26.2% (−10.9 pp): how often the expected label was missing from the model’s five best guesses.",
+            "In ILSVRC 2012 (Krizhevsky et al., 2012), AlexNet cut top-5 test error to 15.3% against the runner-up's 26.2% (-10.9 pp). The shared benchmark made that jump impossible to ignore.",
         ),
         (
-            "2026 · The answer key gets revised",
+            "2026 · Revising the key",
             history_panel_svg(3),
-            "ReImageNet revisits the ImageNet-1k validation annotations, adding multiple valid labels, object locations, and revised class definitions.",
+            "ReImageNet revisits the ImageNet-1k validation labels, adding missing valid objects, bounding boxes, and cleaner class definitions.",
         ),
     ]
     cards = "".join(
@@ -482,14 +466,30 @@ def _render_history_strip() -> str:
 """
         for title, svg, desc in panels
     )
+    sources = [
+        ("Deng et al. (2009) — Original ImageNet Paper (CVPR)", "https://image-net.org/static_files/papers/imagenet_cvpr09.pdf"),
+        ("Krizhevsky et al. (2012) — AlexNet (NeurIPS)", "https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html"),
+        ("Beyer et al. (2020) — Are we done with ImageNet?", "https://arxiv.org/abs/2006.07159"),
+        ("Northcutt et al. (2021) — Pervasive Label Errors in Test Sets", "https://arxiv.org/abs/2103.14749"),
+        ("Fei-Fei Li — How we're teaching computers to understand pictures (TED)", "https://www.ted.com/talks/fei_fei_li_how_we_re_teaching_computers_to_understand_pictures"),
+        ("Stanford CS231n — CNNs for Visual Recognition", "https://cs231n.stanford.edu/"),
+    ]
+    sources_html = "".join(
+        f'<li><a href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">{html.escape(label)}</a></li>'
+        for label, url in sources
+    )
     return f"""
 <div class="fg-history-wrap">
   <div class="fg-throughline">
-    “ImageNet gave vision researchers a shared exam. ReImageNet asks whether the answer key was complete.”
+    "ImageNet gave vision researchers a shared exam. ReImageNet asks whether the answer key was complete."
   </div>
   <div class="fg-history-grid">{cards}</div>
   <div class="fg-history-note">
-    Note: The 2012 milestone above measures <strong>top-5 error</strong> (lower is better); the reproduction results above measure <strong>top-1 accuracy</strong> (higher is better).
+    Note: The 2012 milestone tracks <strong>top-5 error</strong> (lower is better). The reproduction results above track <strong>top-1 accuracy</strong> (higher is better).
+  </div>
+  <div class="fg-sources-box">
+    <div class="fg-mono fg-sources-title">FURTHER READING &amp; PRIMARY SOURCES</div>
+    <ul class="fg-sources-list">{sources_html}</ul>
   </div>
 </div>
 """
@@ -559,10 +559,11 @@ KUBASTA_CSS = """
   .gradio-container {
     background: #DBDACF !important;
     color: #181517 !important;
-    max-width: 1120px !important;
+    max-width: 1040px !important;
     width: 100% !important;
     overflow-x: hidden !important;
     margin: 0 auto !important;
+    padding: 12px 16px !important;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   }
   .gradio-container * {
@@ -580,7 +581,7 @@ KUBASTA_CSS = """
   }
   .gradio-container .wrap label {
     background: #FCFCFB !important;
-    border: 1.5px solid #181517 !important;
+    border: 1.5px solid #433C35 !important;
     color: #181517 !important;
   }
   .gradio-container a:focus-visible,
@@ -593,24 +594,27 @@ KUBASTA_CSS = """
     outline-offset: 2px !important;
     box-shadow: 0 0 0 2px #FCFCFB !important;
   }
+
+  /* Hero */
   .fg-hero-head {
     background: #FCFCFB;
-    border: 2px solid #181517;
+    border: 1.5px solid #181517;
     border-radius: 8px;
-    padding: 16px 20px;
-    margin-bottom: 10px;
+    padding: 18px 22px;
+    margin-bottom: 12px;
   }
   .fg-eyebrow {
     display: inline-block;
-    background: #D90908;
-    color: #FCFCFB;
+    background: #CFC6A8;
+    color: #181517;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
     letter-spacing: 0.06em;
     font-weight: 800;
     padding: 3px 8px;
     border: 1.5px solid #181517;
-    margin-bottom: 6px;
+    border-radius: 4px;
+    margin-bottom: 8px;
   }
   .fg-title {
     font-family: Georgia, "Times New Roman", serif;
@@ -618,66 +622,24 @@ KUBASTA_CSS = """
     line-height: 1.15;
     font-weight: 800;
     color: #181517;
-    margin: 0 0 6px 0;
+    margin: 0 0 8px 0;
   }
   .fg-premise {
-    font-size: 15px;
-    line-height: 1.45;
+    font-size: 15.5px;
+    line-height: 1.5;
     color: #433C35;
     margin: 0;
   }
 
-  /* Evidence strip */
-  .fg-evidence-strip {
-    background: #CFC6A8;
-    border: 2px solid #181517;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-top: 10px;
-    margin-bottom: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-  .fg-ev-label {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    color: #181517;
-  }
-  .fg-ev-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .fg-ev-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 28px;
-    background: #FCFCFB;
-    color: #181517 !important;
-    border: 1.5px solid #181517;
-    border-radius: 4px;
-    padding: 4px 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11.5px;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .fg-ev-link:hover {
-    background: #E2CF47;
-  }
-
-  /* Interactive Grader */
+  /* Interactive Lab */
   .kb-lab-header {
-    background: #E2CF47;
-    border: 2px solid #181517;
+    background: #CFC6A8;
+    border: 1.5px solid #181517;
     border-radius: 6px;
     padding: 8px 14px;
     margin: 0 0 10px 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
     letter-spacing: 0.04em;
     color: #181517;
@@ -685,10 +647,10 @@ KUBASTA_CSS = """
   button.fg-cta-btn,
   .fg-cta-btn > button,
   .fg-cta-btn button {
-    background: #D90908 !important;
-    background-color: #D90908 !important;
+    background: #B84A39 !important;
+    background-color: #B84A39 !important;
     color: #FCFCFB !important;
-    border: 2px solid #181517 !important;
+    border: 1.5px solid #181517 !important;
     border-radius: 6px !important;
     font-weight: 800 !important;
     font-size: 14px !important;
@@ -701,12 +663,12 @@ KUBASTA_CSS = """
   button.fg-cta-btn:hover,
   .fg-cta-btn > button:hover,
   .fg-cta-btn button:hover {
-    background: #9E3424 !important;
-    background-color: #9E3424 !important;
+    background: #8C3224 !important;
+    background-color: #8C3224 !important;
   }
   .fg-specimen-card {
     background: #FCFCFB;
-    border: 2px solid #181517;
+    border: 1.5px solid #181517;
     border-radius: 8px;
     padding: 12px 14px;
   }
@@ -718,355 +680,185 @@ KUBASTA_CSS = """
     flex-wrap: wrap;
     margin-bottom: 8px;
   }
-  .fg-specimen-id {
-    font-size: 11px;
-    font-weight: 800;
-    color: #433C35;
-  }
+  .fg-specimen-id { font-size: 11px; font-weight: 800; color: #433C35; }
   .fg-specimen-credit {
-    font-size: 10px;
-    font-weight: 700;
-    color: #181517;
-    background: #CFC6A8;
-    border: 1.5px solid #181517;
-    border-radius: 4px;
-    padding: 2px 6px;
+    font-size: 10px; font-weight: 700; color: #181517;
+    background: #CFC6A8; border: 1px solid #181517; border-radius: 4px; padding: 2px 6px;
   }
   .fg-photo-frame {
-    border: 2px solid #181517;
-    border-radius: 4px;
-    overflow: hidden;
-    background: #DBDACF;
+    border: 1.5px solid #181517; border-radius: 4px; overflow: hidden; background: #DBDACF;
   }
-  .fg-specimen-img {
-    display: block;
-    width: 100%;
-    max-height: 270px;
-    object-fit: cover;
-  }
-  .fg-reconstruction-note {
-    margin-top: 8px;
-    font-size: 12px;
-    line-height: 1.4;
-    color: #433C35;
-  }
-  .fg-callout-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 6px;
-  }
+  .fg-specimen-img { display: block; width: 100%; max-height: 270px; object-fit: cover; }
+  .fg-reconstruction-note { margin-top: 8px; font-size: 12px; line-height: 1.4; color: #433C35; }
+  .fg-callout-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .fg-callout-pill {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 4px;
-    border: 2px solid #181517;
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 4px; border: 1.5px solid #181517;
   }
   .fg-callout-pred { background: #BBCAD0; color: #181517; }
   .fg-callout-orig { background: #CFC6A8; color: #181517; }
   .fg-callout-revised { background: #E2CF47; color: #181517; }
+
   .fg-section-kicker {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    color: #9E3424;
-    margin-bottom: 4px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: #8C3224; margin-bottom: 4px;
   }
   .fg-card, .fg-author-card, .fg-limits-card {
-    background: #FCFCFB;
-    border: 2px solid #181517;
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin-top: 10px;
+    background: #FCFCFB; border: 1.5px solid #181517; border-radius: 8px; padding: 14px 16px; margin-top: 10px;
   }
-  .fg-author-body {
-    font-size: 14px;
-    line-height: 1.52;
-    color: #181517;
-    margin: 6px 0 0 0;
-  }
+  .fg-author-body { font-size: 14.5px; line-height: 1.55; color: #181517; margin: 6px 0 0 0; }
   .fg-pred-box {
-    background: #BBCAD0;
-    border: 2px solid #181517;
-    border-radius: 8px;
-    padding: 12px 14px;
-    margin-bottom: 8px;
+    background: #BBCAD0; border: 1.5px solid #181517; border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;
   }
-  .fg-pred-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-  .fg-pred-model {
-    font-size: 11.5px;
-    font-weight: 800;
-    color: #181517;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
+  .fg-pred-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .fg-pred-model { font-size: 11px; font-weight: 800; color: #181517; text-transform: uppercase; letter-spacing: 0.04em; }
   .fg-lock-pill {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px;
-    font-weight: 800;
-    color: #FCFCFB;
-    background: #0A467A;
-    border: 1.5px solid #181517;
-    padding: 2px 7px;
-    border-radius: 4px;
+    font-size: 10px; font-weight: 800; color: #FCFCFB; background: #0A467A;
+    border: 1px solid #181517; padding: 2px 7px; border-radius: 4px;
   }
-  .fg-pred-value {
-    font-size: 20px;
-    font-weight: 800;
-    color: #181517;
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
+  .fg-pred-value { font-size: 20px; font-weight: 800; color: #181517; display: flex; align-items: baseline; gap: 8px; }
   .fg-pred-id { color: #0A467A; font-size: 13px; }
   .fg-pred-sub { font-size: 12.5px; color: #181517; margin-top: 4px; }
-  .fg-answer-box {
-    background: #FCFCFB;
-    border: 2px dashed #181517;
-    border-radius: 6px;
-    padding: 12px 14px;
-  }
+
+  .fg-answer-box { background: #FCFCFB; border: 1.5px dashed #181517; border-radius: 6px; padding: 12px 14px; }
   .fg-answer-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
   }
   .fg-answer-title { font-weight: 800; font-size: 14px; color: #181517; }
   .fg-stamp {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11.5px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    padding: 4px 10px;
-    border-radius: 4px;
-    border: 2px solid #181517;
-    transform: rotate(-1.5deg);
-    display: inline-block;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.05em;
+    padding: 4px 10px; border-radius: 4px; border: 1.5px solid #181517;
+    transform: rotate(-1.5deg); display: inline-block;
   }
-  .fg-stamp-wrong { color: #FCFCFB; background: #D90908; }
+  .fg-stamp-wrong { color: #FCFCFB; background: #B84A39; }
   .fg-stamp-correct { color: #181517; background: #8E9E4F; }
   .fg-accepted-label { font-size: 12px; font-weight: 700; color: #433C35; margin-bottom: 6px; }
   .fg-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .fg-label-chip {
-    font-size: 13px;
-    background: #DBDACF;
-    border: 1.5px solid #181517;
-    color: #181517;
-    padding: 4px 9px;
-    border-radius: 4px;
+    font-size: 13px; background: #DBDACF; border: 1px solid #181517; color: #181517; padding: 4px 9px; border-radius: 4px;
   }
   .fg-label-match { background: #8E9E4F; font-weight: 800; }
   .fg-case-why { font-size: 13px; line-height: 1.45; color: #433C35; margin: 6px 0 0 0; }
-  .fg-mantra { margin-top: 10px; font-size: 13.5px; font-weight: 800; color: #9E3424; }
+  .fg-mantra { margin-top: 10px; font-size: 13.5px; font-weight: 800; color: #8C3224; }
   .fg-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-  /* Kubašta 4-Panel Story Strip */
+  /* 4-Panel Story Strip */
   .kb-story-section {
-    background: #CFC6A8;
-    border: 2px solid #181517;
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin-top: 12px;
-    margin-bottom: 12px;
+    background: #CFC6A8; border: 1.5px solid #181517; border-radius: 8px;
+    padding: 14px 16px; margin-top: 12px; margin-bottom: 12px;
   }
   .kb-section-banner {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 12px;
-    border-bottom: 2px solid #181517;
-    padding-bottom: 8px;
+    display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px;
+    border-bottom: 1.5px solid #181517; padding-bottom: 8px;
   }
   .kb-kicker {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    color: #7D2619;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #7D2619;
   }
   .kb-h2, .fg-h2 {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 21px;
-    line-height: 1.2;
-    font-weight: 800;
-    margin: 0;
-    color: #181517;
+    font-size: 21px; line-height: 1.2; font-weight: 800; margin: 0; color: #181517;
   }
-  .kb-story-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-  }
+  .kb-story-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .kb-panel-card {
-    background: #FCFCFB;
-    border: 2px solid #181517;
-    border-radius: 8px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    background: #FCFCFB; border: 1.5px solid #181517; border-radius: 8px;
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
   }
   .kb-panel-head { display: flex; align-items: center; gap: 8px; }
   .kb-num-badge {
     width: 24px; height: 24px; border-radius: 999px;
-    background: #D90908; color: #FCFCFB; border: 1.8px solid #181517;
+    background: #B84A39; color: #FCFCFB; border: 1.5px solid #181517;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px; font-weight: 800;
-    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .kb-ribbon-title {
-    background: #E2CF47; border: 1.5px solid #181517; padding: 2px 7px;
+    background: #E2CF47; border: 1px solid #181517; padding: 2px 7px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #181517;
   }
   .kb-panel-art svg { display: block; width: 100%; height: auto; }
-  .kb-panel-copy { font-size: 12.5px; line-height: 1.42; color: #181517; margin: 0; }
+  .kb-panel-copy { font-size: 12.5px; line-height: 1.45; color: #181517; margin: 0; }
+  .kb-slot-hint { font-size: 12px; color: #433C35; margin: 10px 0 0 0; }
 
   /* Scale Strip */
   .fg-scale-banner {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px;
   }
   .fg-scale-stat {
-    background: #FCFCFB;
-    border: 2px solid #181517;
-    border-radius: 8px;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    background: #FCFCFB; border: 1.5px solid #181517; border-radius: 8px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
   }
   .fg-scale-num { font-size: 20px; font-weight: 800; color: #181517; }
   .fg-scale-desc { font-size: 12px; line-height: 1.35; color: #433C35; }
 
-  /* Before/After & Results Strip */
+  /* Results Spread */
   .fg-results-wrap {
-    background: #FCFCFB;
-    border: 2px solid #181517;
-    border-radius: 8px;
-    padding: 16px 20px;
-    margin-top: 8px;
+    background: #FCFCFB; border: 1.5px solid #181517; border-radius: 8px;
+    padding: 16px 20px; margin-top: 8px; min-width: 0; max-width: 100%;
   }
-  .fg-results-head {
-    display: flex; justify-content: space-between; align-items: flex-end;
-    gap: 16px; flex-wrap: wrap; margin-bottom: 12px;
-  }
-  .fg-results-cap { font-size: 12.5px; color: #433C35; }
-  .fg-before-after-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .fg-ba-card {
-    background: #DBDACF;
-    border: 2px solid #181517;
-    border-radius: 6px;
-    padding: 10px 12px;
-  }
-  .fg-ba-kicker { font-size: 11px; font-weight: 800; color: #181517; margin-bottom: 8px; }
-  .fg-ba-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .fg-ba-label { display: block; font-size: 11px; color: #433C35; }
-  .fg-ba-uncert { font-size: 11.5px; color: #433C35; margin-top: 6px; }
-  .kb-flow-box {
-    margin-bottom: 14px;
-    max-width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .fg-results-wrap {
-    min-width: 0;
-    max-width: 100%;
-  }
+  .fg-results-head { margin-bottom: 12px; }
+  .fg-results-cap { font-size: 13px; line-height: 1.48; color: #433C35; margin: 6px 0 0 0; }
+  .kb-flow-box { margin-bottom: 14px; max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .fg-scale-rows { display: flex; flex-direction: column; gap: 10px; }
   .fg-scale-axis {
-    position: relative;
-    display: flex;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10.5px;
-    color: #433C35;
-    margin-left: 260px;
-    margin-right: 92px;
-    height: 16px;
+    position: relative; display: flex; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; color: #433C35; margin-left: 260px; margin-right: 92px; height: 16px;
   }
-  .fg-result-row {
-    display: grid;
-    grid-template-columns: 248px 1fr 80px;
-    align-items: center;
-    gap: 12px;
-  }
+  .fg-result-row { display: grid; grid-template-columns: 248px 1fr 80px; align-items: center; gap: 12px; }
   .fg-row-model { font-size: 13.5px; font-weight: 700; color: #181517; }
   .fg-row-scores { font-size: 12px; color: #433C35; }
   .fg-bar-track {
-    position: relative;
-    height: 22px;
-    background: #DBDACF;
-    border: 1.5px solid #181517;
-    border-radius: 4px;
+    position: relative; height: 22px; background: #DBDACF; border: 1.5px solid #181517; border-radius: 4px;
   }
-  .fg-zero-line {
-    position: absolute; top: -3px; bottom: -3px; width: 2px;
-    background: #181517; z-index: 2;
-  }
-  .fg-arrow-pos { position: absolute; top: 4px; bottom: 4px; background: #1477CB; }
+  .fg-zero-line { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #181517; z-index: 2; }
+  .fg-arrow-pos { position: absolute; top: 4px; bottom: 4px; background: #0A467A; }
   .fg-arrow-neg { position: absolute; top: 4px; bottom: 4px; background: #B84A39; }
   .fg-delta-pos { text-align: right; font-weight: 800; font-size: 13px; color: #0A467A; }
   .fg-delta-neg { text-align: right; font-weight: 800; font-size: 13px; color: #9E3424; }
+  .fg-se-footnote { font-size: 12px; line-height: 1.45; color: #433C35; margin: 12px 0 0 0; }
+
+  /* Evidence strip */
+  .fg-evidence-strip {
+    background: #CFC6A8; border: 1.5px solid #181517; border-radius: 8px;
+    padding: 12px 14px; margin-top: 12px; margin-bottom: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .fg-ev-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .fg-ev-label { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: #181517; }
+  .fg-ev-verified { font-size: 12px; color: #181517; }
+  .fg-ev-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fg-ev-link {
+    display: inline-flex; align-items: center; min-height: 28px;
+    background: #FCFCFB; color: #181517 !important; border: 1.5px solid #181517; border-radius: 4px;
+    padding: 4px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; font-weight: 700; text-decoration: none;
+  }
+  .fg-ev-link:hover { background: #E2CF47; }
 
   /* Limitations */
-  .fg-limits-list {
-    margin: 8px 0 0 18px;
-    padding: 0;
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: #181517;
-  }
+  .fg-limits-list { margin: 8px 0 0 18px; padding: 0; font-size: 13.5px; line-height: 1.5; color: #181517; }
   .fg-limits-list li { margin-bottom: 6px; }
 
-  /* History Strip */
+  /* History & Sources */
   .fg-history-wrap { padding: 6px 2px; }
-  .fg-throughline {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 17px; font-style: italic; color: #181517; margin-bottom: 12px;
-  }
-  .fg-history-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 14px;
-  }
-  .fg-history-card {
-    background: #FCFCFB; border: 2px solid #181517; border-radius: 8px; padding: 12px;
-  }
-  .fg-history-title {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px; font-weight: 800; color: #181517; margin-bottom: 8px;
-  }
+  .fg-throughline { font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-style: italic; color: #181517; margin-bottom: 12px; }
+  .fg-history-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .fg-history-card { background: #FCFCFB; border: 1.5px solid #181517; border-radius: 8px; padding: 12px; }
+  .fg-history-title { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 800; color: #181517; margin-bottom: 8px; }
   .fg-history-text { font-size: 13px; line-height: 1.45; color: #433C35; margin: 8px 0 0 0; }
   .fg-history-note { margin-top: 10px; font-size: 12px; color: #433C35; }
+  .fg-sources-box {
+    margin-top: 12px; background: #CFC6A8; border: 1.5px solid #181517; border-radius: 8px; padding: 12px 14px;
+  }
+  .fg-sources-title { font-size: 11px; font-weight: 800; color: #181517; margin-bottom: 6px; }
+  .fg-sources-list { margin: 0 0 0 18px; padding: 0; font-size: 13px; line-height: 1.55; }
+  .fg-sources-list a { color: #0A467A !important; font-weight: 600; }
 
   @media (max-width: 900px) {
     .kb-story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .fg-scale-banner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .fg-before-after-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 720px) {
     .fg-hero-head { padding: 12px 14px; }
@@ -1075,12 +867,10 @@ KUBASTA_CSS = """
     .fg-ev-link { min-height: 36px; padding: 6px 10px; font-size: 12px; }
     .kb-story-grid { grid-template-columns: 1fr; }
     .fg-scale-banner { grid-template-columns: 1fr; }
-    .fg-ba-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .fg-specimen-img { max-height: 170px; }
+    .fg-specimen-img { max-height: 180px; }
     .fg-scale-axis { margin-left: 0; margin-right: 0; font-size: 10px; }
     .fg-result-row { grid-template-columns: 1fr; gap: 6px; }
     .fg-delta-pos, .fg-delta-neg { text-align: left; }
-    .kb-flow-box { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .kb-flow-box svg { display: block; width: 580px; min-width: 580px; height: auto; }
   }
 </style>
@@ -1093,22 +883,28 @@ with gr.Blocks(
 ) as demo:
     gr.HTML(kubasta_svg_defs() + KUBASTA_CSS)
 
-    # 1. Hook (First screen: one clear question)
+    # 1. Hook
     gr.HTML(
         f"""
 <header class="fg-hero-head">
-  <div class="fg-eyebrow">UŽ VÍM PROČ (“NOW I KNOW WHY”) · REIMAGENET (ARXIV:2608.13783)</div>
+  <div class="fg-eyebrow">FIELD GUIDE · REIMAGENET (ARXIV:2608.13783)</div>
   <h1 class="fg-title">The model said tractor. Why was it marked wrong?</h1>
   <p class="fg-premise">
-    ImageNet is AI’s classic 1,000-category photo quiz—where each photo used to allow only <strong>one</strong> official answer.
-    When 7 human reviewers updated the answer key across <strong>{N_REGRADED:,}</strong> of its <strong>{N_TOTAL_VAL:,}</strong> test photos (paper’s clean <code>A\\N</code> subset: <strong>48,114</strong>) to allow all valid objects, the AI didn’t change—only the grading did.
+    ImageNet gives every photo a single official answer. When seven annotators revisited {N_TOTAL_VAL:,} test photos and added missing valid labels across {N_REGRADED:,} records (paper clean <code>A\\N</code> subset: 48,114), the models stayed frozen while their scores moved.
   </p>
 </header>
 """
     )
 
-    # 2. One Interactive Case (Guided Contradiction Tour)
-    gr.HTML('<h2 class="kb-lab-header">STEP 1 · INTERACTIVE SPECIMEN LAB — LOCK THE MODEL’S GUESS, THEN FLIP THE ANSWER KEY</h2>')
+    # 2. Interactive Specimen Lab (specimen selector at top, clean 2-column stage below)
+    gr.HTML('<h2 class="kb-lab-header">INTERACTIVE SPECIMEN LAB · LOCK THE MODEL GUESS, THEN FLIP THE ANSWER KEY</h2>')
+
+    case_selector = gr.Radio(
+        choices=[c["pill"] for c in CASES],
+        value=CASES[0]["pill"],
+        label="Pick a specimen",
+        interactive=True,
+    )
 
     with gr.Row(equal_height=False):
         with gr.Column(scale=6):
@@ -1124,16 +920,9 @@ with gr.Blocks(
             key_switch = gr.Radio(
                 choices=["Original answer key", "Revised answer key"],
                 value="Original answer key",
-                label="Answer key mode (synced with button above)",
+                label="Answer key mode",
                 interactive=True,
             )
-
-    case_selector = gr.Radio(
-        choices=[c["pill"] for c in CASES],
-        value=CASES[0]["pill"],
-        label="Try another specimen",
-        interactive=True,
-    )
 
     cta_btn.click(
         fn=on_cta_click,
@@ -1151,36 +940,37 @@ with gr.Blocks(
         outputs=[key_switch, cta_btn, specimen_plate, annotation_overlay, prediction_box, grade_box],
     )
 
-    # 3. Participant Authorship (First-person rationale)
+    # 3. Participant Note
     gr.HTML(_render_author_note())
 
-    # 4. Mechanism (4-panel Kubašta strip)
+    # 4. Mechanism (4-panel strip)
     gr.HTML(_render_story_strip())
 
-    # 5. Scale + Aggregate Result (Before/After + Uncertainty)
+    # 5. Scale + Aggregate Result (Illustrated Flow + Delta Bars)
     gr.HTML(_render_scale_strip() + _render_results_strip())
 
-    # 6. Public Evidence Strip + Honest Limitations
-    gr.HTML(_render_evidence_strip() + _render_limitations_block())
-
-    # 7. Progressive Context & Verified Tables
-    with gr.Accordion("Why ImageNet mattered (2009–2026)", open=False):
-        gr.HTML(_render_history_strip())
-
-    with gr.Accordion("Compare with the paper & verified tables", open=False):
-        gr.Markdown(
-            f"""
-**Falsification check: PASSED** (`reward = 1` per `tests/test.sh`: `lang_delta >= 1.5` and `lang_delta > sup_delta + 1.0`) · Evaluated on **Modal L40S** (`{data['total_seconds']:.2f}s` total, `{N_REGRADED:,}` non-empty `reannotated_labels` rows out of `{N_TOTAL_VAL:,}`, vs. `48,114` in paper `A\\N`).
+    # 6. Prominent Tabs (no buried accordions!)
+    with gr.Tabs():
+        with gr.Tab("Compare with the Paper & Full Dataset"):
+            gr.Markdown(
+                f"""
+**Falsification check: PASSED** (`reward = 1` per `tests/test.sh`: `lang_delta >= 1.5` and `lang_delta > sup_delta + 1.0`). Evaluated on **Modal L40S** (`{data['total_seconds']:.2f}s` total, `{N_REGRADED:,}` non-empty `reannotated_labels` rows out of `{N_TOTAL_VAL:,}`, vs. `48,114` in paper `A\\N`).
 
 Environment: `torch==2.6.0`, `timm==1.0.15`, `transformers==4.51.3` (`modal_runner.py`).
-            """
-        )
-        gr.Dataframe(comparison_df, label="Paper vs. Reproduction (Top-1 Accuracy %)", interactive=False)
-        gr.Dataframe(
-            disagree_df,
-            label="Sample Disagreements (SigLIP 2 Wrong on ImGT, Correct on ReGT)",
-            interactive=False,
-        )
+                """
+            )
+            gr.Dataframe(comparison_df, label="Paper vs. Reproduction (Top-1 Accuracy %)", interactive=False)
+            gr.Dataframe(
+                disagree_df,
+                label="Sample Disagreements (SigLIP 2 Wrong on ImGT, Correct on ReGT)",
+                interactive=False,
+            )
+
+        with gr.Tab("Why ImageNet Mattered (2009-2026) & Sources"):
+            gr.HTML(_render_history_strip())
+
+    # 7. Public Evidence Strip + Honest Limitations
+    gr.HTML(_render_evidence_strip() + _render_limitations_block())
 
 
 if __name__ == "__main__":

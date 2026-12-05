@@ -43,86 +43,84 @@ def kubasta_svg_defs() -> str:
 def story_panel_svg(panel_idx: int) -> str:
     """Return one of the 4 Kubašta-style 'Cow on a Beach' story panels."""
     if panel_idx == 1:
-        # Panel 1: Cow in a Meadow -> AI nails it
+        # Panel 1: Cow in a Meadow (horizon cleanly behind cow, unfiltered crisp label)
         return """
-<svg viewBox="0 0 240 148" width="100%" role="img" aria-label="A cow standing on green grass; AI correctly predicts cow">
-  <rect width="240" height="148" rx="8" fill="#FCFCFB" stroke="#181517" stroke-width="2"/>
-  <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
+<svg viewBox="0 0 240 148" width="100%" role="img" aria-label="A cow standing on green grass; AI predicts cow">
+  <rect width="240" height="148" rx="8" fill="#FCFCFB" stroke="#181517" stroke-width="1.6"/>
+  <g id="fills" class="kubasta-fill" transform="translate(2, 1.5)">
     <rect x="6" y="6" width="228" height="72" rx="4" fill="#BBCAD0"/>
-    <path d="M 6,74 Q 120,62 234,74 L 234,140 L 6,140 Z" fill="#8E9E4F"/>
-    <path d="M 6,96 Q 120,88 234,98 L 234,140 L 6,140 Z" fill="#AD9C67"/>
+    <path d="M 6,78 Q 120,70 234,78 L 234,142 L 6,142 Z" fill="#8E9E4F"/>
+    <path d="M 6,102 Q 120,96 234,104 L 234,142 L 6,142 Z" fill="#AD9C67"/>
     <!-- Cow flat body -->
-    <rect x="76" y="54" width="66" height="36" rx="8" fill="#FCFCFB"/>
-    <rect x="60" y="48" width="22" height="20" rx="5" fill="#FCFCFB"/>
-    <!-- Cow spots -->
-    <ellipse cx="96" cy="68" rx="10" ry="7" fill="#433C35"/>
-    <ellipse cx="122" cy="76" rx="8" ry="6" fill="#433C35"/>
+    <rect x="82" y="58" width="66" height="36" rx="8" fill="#FCFCFB"/>
+    <rect x="66" y="52" width="22" height="20" rx="5" fill="#FCFCFB"/>
+    <ellipse cx="102" cy="72" rx="9" ry="6" fill="#433C35"/>
+    <ellipse cx="128" cy="80" rx="7" ry="5" fill="#433C35"/>
     <!-- Speech badge -->
-    <rect x="148" y="14" width="76" height="28" rx="14" fill="#E2CF47"/>
+    <rect x="150" y="14" width="74" height="26" rx="13" fill="#E2CF47"/>
   </g>
-  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 6,74 Q 120,62 234,74"/>
-    <!-- Grass hatching -->
-    <path d="M 24,116 L 22,108 M 28,116 L 30,109 M 196,120 L 194,112 M 202,120 L 205,113"/>
+  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Horizon only outside cow silhouette -->
+    <path d="M 6,78 L 80,78 M 150,78 L 234,78"/>
+    <path d="M 24,120 L 22,112 M 28,120 L 30,113 M 196,124 L 194,116 M 202,124 L 205,117"/>
     <!-- User-replaceable cow slot -->
     <g id="user-illustration-slot-cow-meadow">
-      <rect x="76" y="54" width="66" height="36" rx="8"/>
-      <rect x="60" y="48" width="22" height="20" rx="5"/>
-      <path d="M 64,48 L 60,41 M 78,48 L 82,42"/>
-      <circle cx="67" cy="56" r="1.5" fill="#181517"/>
-      <path d="M 84,90 L 84,110 M 96,90 L 96,110 M 122,90 L 122,110 M 134,90 L 134,110"/>
-      <path d="M 142,60 Q 152,68 148,82"/>
+      <rect x="82" y="58" width="66" height="36" rx="8" fill="#FCFCFB"/>
+      <rect x="66" y="52" width="22" height="20" rx="5" fill="#FCFCFB"/>
+      <ellipse cx="102" cy="72" rx="9" ry="6" fill="#433C35" stroke="none"/>
+      <ellipse cx="128" cy="80" rx="7" ry="5" fill="#433C35" stroke="none"/>
+      <path d="M 70,52 L 66,45 M 84,52 L 88,46"/>
+      <circle cx="73" cy="60" r="1.5" fill="#181517"/>
+      <path d="M 90,94 L 90,114 M 102,94 L 102,114 M 128,94 L 128,114 M 140,94 L 140,114"/>
+      <path d="M 148,64 Q 158,72 154,86"/>
     </g>
     <!-- Stick-figure researcher -->
-    <circle cx="34" cy="80" r="6"/>
-    <path d="M 34,86 L 34,110 M 34,94 L 48,90 M 34,94 L 22,102 M 34,110 L 27,128 M 34,110 L 42,128"/>
-    <rect x="46" y="84" width="10" height="13" fill="#FCFCFB"/>
-    <!-- Callout bubble -->
-    <rect x="148" y="14" width="76" height="28" rx="14"/>
-    <text x="186" y="32" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9" font-weight="800" fill="#181517" stroke="none">COW · HIGH</text>
+    <circle cx="34" cy="84" r="5.5"/>
+    <path d="M 34,90 L 34,112 M 34,98 L 48,94 M 34,98 L 22,106 M 34,112 L 27,130 M 34,112 L 42,130"/>
+    <rect x="46" y="88" width="10" height="12" fill="#FCFCFB"/>
+    <rect x="150" y="14" width="74" height="26" rx="13"/>
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace">
+    <text x="187" y="31" text-anchor="middle" font-size="9.5" font-weight="800" fill="#181517">COW · HIGH</text>
   </g>
 </svg>
 """
     if panel_idx == 2:
-        # Panel 2: Cow on a Beach -> AI misses the cow
+        # Panel 2: Cow on a Beach (clean layers, no lines crossing cow or bubble text)
         return """
 <svg viewBox="0 0 240 148" width="100%" role="img" aria-label="Same cow standing on a sandy beach; AI predicts beach and water instead of cow">
-  <rect width="240" height="148" rx="8" fill="#FCFCFB" stroke="#181517" stroke-width="2"/>
-  <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
+  <rect width="240" height="148" rx="8" fill="#FCFCFB" stroke="#181517" stroke-width="1.6"/>
+  <g id="fills" class="kubasta-fill" transform="translate(2, 1.5)">
     <rect x="6" y="6" width="228" height="44" rx="4" fill="#BBCAD0"/>
-    <rect x="6" y="48" width="228" height="28" fill="#1477CB"/>
-    <path d="M 6,76 Q 120,68 234,76 L 234,140 L 6,140 Z" fill="#E2CF47"/>
-    <!-- Cow flat body -->
-    <rect x="46" y="56" width="64" height="34" rx="8" fill="#FCFCFB"/>
-    <rect x="30" y="50" width="22" height="19" rx="5" fill="#FCFCFB"/>
-    <ellipse cx="66" cy="69" rx="9" ry="7" fill="#433C35"/>
-    <ellipse cx="92" cy="77" rx="8" ry="5" fill="#433C35"/>
-    <!-- Circular zoom bubble -->
-    <circle cx="178" cy="64" r="44" fill="#FCFCFB"/>
+    <rect x="6" y="50" width="228" height="28" fill="#5A87A8"/>
+    <path d="M 6,78 Q 120,72 234,78 L 234,142 L 6,142 Z" fill="#E2CF47"/>
   </g>
-  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 6,48 L 234,48"/>
-    <path d="M 16,60 Q 34,54 52,60 M 76,62 Q 94,56 112,62"/>
-    <path d="M 6,76 Q 120,68 234,76"/>
-    <!-- User-replaceable cow-on-beach slot -->
+  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 6,50 L 128,50"/>
+    <path d="M 6,78 L 46,78"/>
+    <!-- User-replaceable cow-on-beach slot (opaque fill masks background) -->
     <g id="user-illustration-slot-cow-beach">
-      <rect x="46" y="56" width="64" height="34" rx="8"/>
-      <rect x="30" y="50" width="22" height="19" rx="5"/>
-      <path d="M 34,50 L 30,43 M 48,50 L 52,44"/>
-      <circle cx="37" cy="58" r="1.5" fill="#181517"/>
-      <path d="M 54,90 L 54,110 M 66,90 L 66,110 M 90,90 L 90,110 M 102,90 L 102,110"/>
-      <path d="M 110,62 Q 119,70 115,82"/>
+      <rect x="48" y="60" width="64" height="34" rx="8" fill="#FCFCFB"/>
+      <rect x="32" y="54" width="22" height="19" rx="5" fill="#FCFCFB"/>
+      <ellipse cx="68" cy="73" rx="8.5" ry="6" fill="#433C35" stroke="none"/>
+      <ellipse cx="94" cy="81" rx="7" ry="5" fill="#433C35" stroke="none"/>
+      <path d="M 36,54 L 32,47 M 50,54 L 54,48"/>
+      <circle cx="39" cy="62" r="1.5" fill="#181517"/>
+      <path d="M 56,94 L 56,114 M 68,94 L 68,114 M 92,94 L 92,114 M 104,94 L 104,114"/>
+      <path d="M 112,66 Q 120,74 116,86"/>
     </g>
-    <!-- Stick figure scratching head -->
-    <circle cx="24" cy="96" r="5.5"/>
-    <path d="M 24,102 L 24,122 M 24,108 L 32,94 M 24,108 L 15,116 M 24,122 L 18,136 M 24,122 L 30,136"/>
-    <!-- Circular inset callout -->
-    <circle cx="178" cy="64" r="44" stroke-width="2.2"/>
-    <path d="M 122,74 L 134,68" stroke-dasharray="3,2"/>
-    <text x="178" y="47" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="800" fill="#1477CB" stroke="none">AI READS:</text>
-    <text x="178" y="61" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9" font-weight="700" fill="#181517" stroke="none">BEACH · 97%</text>
-    <text x="178" y="74" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9" font-weight="700" fill="#181517" stroke="none">WATER · 97%</text>
-    <text x="178" y="90" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="800" fill="#D90908" stroke="none">NO COW!</text>
+    <!-- Stick figure -->
+    <circle cx="22" cy="100" r="5"/>
+    <path d="M 22,105 L 22,124 M 22,111 L 30,98 M 22,111 L 13,118 M 22,124 L 16,137 M 22,124 L 28,137"/>
+    <!-- Circular inset callout (opaque fill masks sea/sand lines) -->
+    <circle cx="178" cy="68" r="44" fill="#FCFCFB" stroke-width="2"/>
+    <path d="M 120,76 L 134,70" stroke-dasharray="3,2"/>
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace">
+    <text x="178" y="51" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0A467A">AI READS:</text>
+    <text x="178" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">BEACH · 97%</text>
+    <text x="178" y="78" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">WATER · 97%</text>
+    <text x="178" y="94" text-anchor="middle" font-size="8.5" font-weight="800" fill="#9E3424">NO COW</text>
   </g>
 </svg>
 """
@@ -226,32 +224,32 @@ def pipeline_flow_svg(
     <!-- Flow Bands -->
     <path d="M 208,92 L 320,92 L 380,68 L 690,68 L 690,104 L 380,104 L 320,116 L 208,116 Z" fill="#FCFCFB"/>
     <path d="M 208,132 L 320,132 L 380,154 L 690,154 L 690,190 L 380,190 L 320,156 L 208,156 Z" fill="#FCFCFB"/>
-    <!-- Model Filter Boxes -->
-    <rect x="372" y="54" width="166" height="62" rx="6" fill="#BBCAD0"/>
-    <rect x="372" y="140" width="166" height="62" rx="6" fill="#DBDACF"/>
+    <!-- Model boxes (generous height=72 so labels never collide with borders) -->
+    <rect x="364" y="48" width="184" height="72" rx="6" fill="#BBCAD0"/>
+    <rect x="364" y="136" width="184" height="72" rx="6" fill="#DBDACF"/>
     <!-- Outcome Badges -->
     <circle cx="748" cy="84" r="42" fill="#0A467A"/>
-    <circle cx="748" cy="174" r="42" fill="#9E3424"/>
+    <circle cx="748" cy="172" r="42" fill="#9E3424"/>
   </g>
-  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <!-- Hopper box -->
     <rect x="20" y="34" width="188" height="180" rx="8"/>
-    <rect x="32" y="22" width="164" height="24" rx="4" fill="#D90908"/>
+    <rect x="32" y="22" width="164" height="24" rx="4" fill="#B84A39"/>
     <line x1="36" y1="128" x2="192" y2="128" stroke-width="1.4" stroke-dasharray="4,3"/>
     <!-- Flow Bands outlines -->
-    <path d="M 208,92 L 320,92 L 380,68 L 690,68 L 690,104 L 380,104 L 320,116 L 208,116 Z"/>
-    <path d="M 208,132 L 320,132 L 380,154 L 690,154 L 690,190 L 380,190 L 320,156 L 208,156 Z"/>
+    <path d="M 208,92 L 316,92 L 364,68 L 690,68 L 690,104 L 364,104 L 316,116 L 208,116 Z"/>
+    <path d="M 208,132 L 316,132 L 364,154 L 690,154 L 690,190 L 364,190 L 316,156 L 208,156 Z"/>
     <!-- Flow arrows inside bands -->
     <path d="M 244,104 L 296,104 M 290,99 L 298,104 L 290,109"/>
     <path d="M 244,144 L 296,144 M 290,139 L 298,144 L 290,149"/>
-    <path d="M 558,86 L 672,86 M 664,81 L 674,86 L 664,91"/>
-    <path d="M 558,172 L 672,172 M 664,167 L 674,172 L 664,177"/>
+    <path d="M 562,86 L 672,86 M 664,81 L 674,86 L 664,91"/>
+    <path d="M 562,172 L 672,172 M 664,167 L 674,172 L 664,177"/>
     <!-- Model boxes -->
-    <rect x="372" y="54" width="166" height="62" rx="6"/>
-    <rect x="372" y="140" width="166" height="62" rx="6"/>
+    <rect x="364" y="48" width="184" height="72" rx="6" fill="#BBCAD0"/>
+    <rect x="364" y="136" width="184" height="72" rx="6" fill="#DBDACF"/>
     <!-- Outcome Circles -->
-    <circle cx="748" cy="84" r="42" stroke-width="2.2"/>
-    <circle cx="748" cy="174" r="42" stroke-width="2.2"/>
+    <circle cx="748" cy="84" r="42" stroke-width="2"/>
+    <circle cx="748" cy="172" r="42" stroke-width="2"/>
     <!-- Stick figure worker -->
     <circle cx="818" cy="128" r="6"/>
     <path d="M 818,134 L 818,162 M 818,142 L 792,112 M 818,142 L 832,152 M 818,162 L 810,184 M 818,162 L 828,184"/>
@@ -265,22 +263,22 @@ def pipeline_flow_svg(
     <text x="114" y="168" text-anchor="middle" font-size="10" fill="#433C35">Runtime: {total_seconds:.0f}s</text>
     <text x="114" y="196" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">SAME IMAGES · TWO KEYS</text>
 
-    <text x="455" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="#181517">SIGLIP 2 (GENERAL AI)</text>
-    <text x="455" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0A467A">{sig_imgt:.2f}% → {sig_regt:.2f}%</text>
-    <text x="455" y="107" text-anchor="middle" font-size="8.5" fill="#433C35">Zero-shot image+text</text>
+    <text x="456" y="71" text-anchor="middle" font-size="10.5" font-weight="800" fill="#181517">SIGLIP 2 (ZERO-SHOT)</text>
+    <text x="456" y="91" text-anchor="middle" font-size="11" font-weight="800" fill="#0A467A">{sig_imgt:.2f}% → {sig_regt:.2f}%</text>
+    <text x="456" y="108" text-anchor="middle" font-size="8.5" fill="#433C35">Paper delta: +2.61 pp</text>
 
-    <text x="455" y="160" text-anchor="middle" font-size="11" font-weight="800" fill="#181517">EVA-02 (QUIZ-TRAINED)</text>
-    <text x="455" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9E3424">{eva_imgt:.2f}% → {eva_regt:.2f}%</text>
-    <text x="455" y="193" text-anchor="middle" font-size="8.5" fill="#433C35">IN-1k supervised</text>
+    <text x="456" y="159" text-anchor="middle" font-size="10.5" font-weight="800" fill="#181517">EVA-02-LARGE (SUPERVISED)</text>
+    <text x="456" y="179" text-anchor="middle" font-size="11" font-weight="800" fill="#9E3424">{eva_imgt:.2f}% → {eva_regt:.2f}%</text>
+    <text x="456" y="196" text-anchor="middle" font-size="8.5" fill="#433C35">Paper delta: +0.05 pp</text>
 
-    <text x="614" y="80" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">RE-CREDITED</text>
-    <text x="614" y="166" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">SLIGHT DIP</text>
+    <text x="618" y="80" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">RE-CREDITED</text>
+    <text x="618" y="166" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">SLIGHT DIP</text>
 
     <text x="748" y="81" text-anchor="middle" font-size="15" font-weight="800" fill="#FCFCFB">{sig_delta:+.2f}</text>
     <text x="748" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCFCFB">PTS</text>
 
-    <text x="748" y="171" text-anchor="middle" font-size="15" font-weight="800" fill="#FCFCFB">{eva_delta:+.2f}</text>
-    <text x="748" y="188" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCFCFB">PTS</text>
+    <text x="748" y="169" text-anchor="middle" font-size="15" font-weight="800" fill="#FCFCFB">{eva_delta:+.2f}</text>
+    <text x="748" y="186" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCFCFB">PTS</text>
   </g>
 </svg>
 """
