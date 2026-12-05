@@ -283,9 +283,11 @@ def pipeline_flow_svg(
     <path d="M 20,34 L 208,34 L 208,186 L 178,214 L 50,214 L 20,186 Z"/>
     <polygon points="26,18 202,18 195,30 202,42 26,42 33,30"/>
     <line x1="36" y1="128" x2="192" y2="128" stroke-width="1.4" stroke-dasharray="4,3"/>
-    <!-- Flow Bands outlines -->
-    <path d="M 208,86 L 316,86 L 364,66 L 690,66 L 690,104 L 364,104 L 316,112 L 208,112 Z"/>
-    <path d="M 208,132 L 316,132 L 364,152 L 690,152 L 690,190 L 364,190 L 316,158 L 208,158 Z"/>
+    <!-- Flow Bands outlines (stop at station box edges x=356 and resume at x=554 so lines never cross text) -->
+    <path d="M 208,86 L 316,86 L 356,70 M 356,104 L 316,112 L 208,112"/>
+    <path d="M 554,66 L 690,66 L 690,104 L 554,104"/>
+    <path d="M 208,132 L 316,132 L 356,148 M 356,184 L 316,158 L 208,158"/>
+    <path d="M 554,152 L 690,152 L 690,190 L 554,190"/>
     <!-- Flow arrows inside bands -->
     <path d="M 288,99 L 312,99 M 306,94 L 314,99 L 306,104"/>
     <path d="M 288,145 L 312,145 M 306,140 L 314,145 L 306,150"/>

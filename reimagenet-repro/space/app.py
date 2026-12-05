@@ -315,7 +315,6 @@ def _render_story_strip() -> str:
     <h2 class="kb-h2">Why a reasonable guess can still fail the original exam</h2>
   </div>
   <div class="kb-story-grid">{cards}</div>
-  <p class="kb-slot-hint">Tip: each panel above wraps a clean <code>&lt;g id="user-illustration-slot-*"&gt;</code> layer in <code>illustrations.py</code> if you want to swap in your own hand-drawn SVGs.</p>
 </section>
 """
 
@@ -666,24 +665,31 @@ KUBASTA_CSS = """
   }
   /* Native Gradio Dataframe ledger theming */
   .gradio-container table {
+    width: 100% !important;
+    table-layout: auto !important;
     border-collapse: collapse !important;
     border: 1.5px solid #181517 !important;
     background: #FCFCFB !important;
+    font-size: 12.5px !important;
   }
   .gradio-container table thead th {
     background: #CFC6A8 !important;
     color: #181517 !important;
     border: 1px solid #181517 !important;
+    padding: 6px 8px !important;
     font-family: var(--kb-display) !important;
-    font-size: 12.5px !important;
+    font-size: 12px !important;
     font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.04em !important;
+    white-space: normal !important;
   }
   .gradio-container table tbody td {
     border: 1px solid #433C35 !important;
+    padding: 6px 8px !important;
     color: #181517 !important;
     background: #FCFCFB !important;
+    white-space: normal !important;
   }
   .gradio-container table tbody tr:nth-child(even) td {
     background: #DBDACF !important;
@@ -719,6 +725,7 @@ KUBASTA_CSS = """
     border: 1.5px solid #181517;
     margin-bottom: 8px;
   }
+  .gradio-container h1.fg-title,
   .fg-title {
     font-family: var(--kb-display);
     font-size: 38px;
@@ -995,6 +1002,7 @@ KUBASTA_CSS = """
   }
   @media (max-width: 720px) {
     .fg-hero-head { padding: 12px 2px; }
+    .gradio-container h1.fg-title,
     .fg-title { font-size: 28px; }
     .fg-evidence-strip { padding: 8px 10px; gap: 6px; }
     .fg-ev-link { min-height: 36px; padding: 6px 10px; font-size: 12px; }
