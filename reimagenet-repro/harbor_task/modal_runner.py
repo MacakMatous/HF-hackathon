@@ -56,16 +56,18 @@ def build_eq_map(eq_classes: dict[str, list[int]]) -> dict[int, set[int]]:
     secrets=[modal.Secret.from_name("hf-secret")],
 )
 def run_eval(smoke: bool = True, max_images: int = 500, batch_size: int = 64) -> dict:
+    t0 = time.time()
+    token = os.environ["HF_TOKEN"]
+    os.environ["HF_HOME"] = f"{CACHE_DIR}/hf"
+    os.environ["HF_HUB_CACHE"] = f"{CACHE_DIR}/hf/hub"
+    os.environ["HF_DATASETS_CACHE"] = f"{CACHE_DIR}/hf/datasets"
+
     from datasets import Image as HFImage, load_dataset
     from huggingface_hub import hf_hub_download
     from PIL import Image
     import timm
     import torch
     from transformers import AutoModel, AutoProcessor
-
-    t0 = time.time()
-    token = os.environ["HF_TOKEN"]
-    os.environ["HF_HOME"] = f"{CACHE_DIR}/hf"
 
     # 1. Load ReImageNet metadata
     reann_path = hf_hub_download("vrg-prague/ReImageNet", "reannotation.jsonl", repo_type="dataset", token=token)
@@ -155,7 +157,7 @@ def run_eval(smoke: bool = True, max_images: int = 500, batch_size: int = 64) ->
 
         for meta, ep, sp in zip(batch_meta, eva_preds, sig_preds):
             stats["total_seen"] += 1
-            regt = meta["regt"]
+            regt = [int(c) for c in meta["regt"] if int(c) >= 0]
             if not regt:
                 continue
             stats["an_count"] += 1
