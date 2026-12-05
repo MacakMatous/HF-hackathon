@@ -298,9 +298,9 @@ def _render_story_strip() -> str:
     cards = "".join(
         f"""
 <div class="kb-panel-card">
-  <span class="kb-num-badge" aria-hidden="true">{num}</span>
   <div class="kb-panel-head">
-    <span class="kb-ribbon-title">{num}. {html.escape(title)}</span>
+    <span class="kb-num-badge" aria-hidden="true">{num}</span>
+    <span class="kb-ribbon-title">{html.escape(title)}</span>
   </div>
   <div class="kb-panel-art">{svg}</div>
   <p class="kb-panel-copy">{html.escape(copy)}</p>
@@ -595,9 +595,9 @@ KUBASTA_CSS = """
   }
   /* Native Gradio Radio theming */
   .gradio-container fieldset {
-    background: #CFC6A8 !important;
+    background: #FCFCFB !important;
     border: 1.5px solid #181517 !important;
-    border-radius: 4px !important;
+    border-radius: 6px !important;
     padding: 10px 12px !important;
   }
   .gradio-container fieldset > legend,
@@ -610,7 +610,7 @@ KUBASTA_CSS = """
     color: #181517 !important;
   }
   .gradio-container .wrap label {
-    background: #FCFCFB !important;
+    background: #DBDACF !important;
     border: 1.5px solid #181517 !important;
     border-radius: 4px !important;
     color: #181517 !important;
@@ -629,15 +629,15 @@ KUBASTA_CSS = """
   /* Native Gradio Tabs theming */
   .gradio-container .tabs > .tab-nav,
   .gradio-container div[role="tablist"] {
-    background: #CFC6A8 !important;
+    background: #DBDACF !important;
     border: 1.5px solid #181517 !important;
     border-bottom: 2px solid #181517 !important;
-    border-radius: 4px 4px 0 0 !important;
-    padding: 4px 6px 0 6px !important;
+    border-radius: 6px 6px 0 0 !important;
+    padding: 6px 8px 0 8px !important;
     gap: 6px !important;
   }
   .gradio-container button[role="tab"] {
-    background: #DBDACF !important;
+    background: #FCFCFB !important;
     color: #181517 !important;
     border: 1.5px solid #181517 !important;
     border-bottom: none !important;
@@ -650,8 +650,8 @@ KUBASTA_CSS = """
     padding: 8px 14px !important;
   }
   .gradio-container button[role="tab"][aria-selected="true"] {
-    background: #FCFCFB !important;
-    color: #D90908 !important;
+    background: #E2CF47 !important;
+    color: #181517 !important;
     border-top: 3px solid #D90908 !important;
     border-left: 2px solid #181517 !important;
     border-right: 2px solid #181517 !important;
@@ -704,20 +704,21 @@ KUBASTA_CSS = """
     outline-offset: 2px !important;
   }
 
-  /* Hero Masthead (unboxed directly on #DBDACF cream paper) */
+  /* Hero Masthead (crisp bright paper + bold ink frame) */
   .fg-hero-head {
-    background: transparent;
-    border-top: 3px solid #181517;
-    border-bottom: 3px double #181517;
-    padding: 14px 4px 16px 4px;
+    background: #FCFCFB;
+    border: 2px solid #181517;
+    border-top: 5px solid #D90908;
+    border-radius: 6px;
+    padding: 16px 20px;
     margin-bottom: 14px;
   }
   .fg-eyebrow {
     display: inline-block;
-    background: #D90908;
-    color: #FCFCFB;
+    background: #E2CF47;
+    color: #181517;
     font-family: var(--kb-display);
-    font-size: 12.5px;
+    font-size: 12px;
     letter-spacing: 0.07em;
     text-transform: uppercase;
     font-weight: 800;
@@ -727,19 +728,17 @@ KUBASTA_CSS = """
   }
   .gradio-container h1.fg-title,
   .fg-title {
-    font-family: var(--kb-display);
-    font-size: 38px;
-    line-height: 1.05;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    color: #D90908;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: #181517;
     margin: 0 0 8px 0;
   }
   .fg-premise {
     font-size: 15.5px;
     line-height: 1.5;
-    color: #181517;
+    color: #433C35;
     margin: 0;
     max-width: 78ch;
   }
@@ -832,17 +831,16 @@ KUBASTA_CSS = """
     background: #FCFCFB; border: 2px solid #181517; border-radius: 4px; padding: 14px 16px; margin-top: 10px;
   }
   .fg-author-card, .fg-limits-card {
-    background: #CFC6A8;
-    border-top: 2.5px solid #181517;
-    border-bottom: 2.5px solid #181517;
-    border-left: 6px solid #181517;
-    border-right: 1.5px solid #181517;
+    background: #FCFCFB;
+    border: 2px solid #181517;
+    border-left: 6px solid #1477CB;
+    border-radius: 6px;
     padding: 14px 18px;
     margin-top: 14px;
   }
   .fg-author-body { font-size: 14.5px; line-height: 1.55; color: #181517; margin: 6px 0 0 0; }
   .fg-pred-box {
-    background: #BBCAD0; border: 2px solid #181517; border-radius: 4px; padding: 12px 14px; margin-bottom: 8px;
+    background: #FCFCFB; border: 2px solid #181517; border-left: 6px solid #1477CB; border-radius: 6px; padding: 12px 14px; margin-bottom: 8px;
   }
   .fg-pred-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
   .fg-pred-model { font-size: 11px; font-weight: 800; color: #181517; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -878,13 +876,13 @@ KUBASTA_CSS = """
   .fg-mantra { margin-top: 10px; font-size: 13.5px; font-weight: 800; color: #B84A39; }
   .fg-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-  /* 4-Panel Story Strip (Kubašta numbered panels + overlapping badge + ribbon banner) */
+  /* 4-Panel Story Strip (clean inline badge + ribbon, zero collisions) */
   .kb-story-section {
-    background: #CFC6A8; border: 2px solid #181517; border-radius: 4px;
-    padding: 16px 16px 14px 16px; margin-top: 14px; margin-bottom: 14px;
+    background: #FCFCFB; border: 2px solid #181517; border-radius: 6px;
+    padding: 16px; margin-top: 14px; margin-bottom: 14px;
   }
   .kb-section-banner {
-    display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px;
+    display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px;
     border-bottom: 2px solid #181517; padding-bottom: 8px;
   }
   .kb-kicker {
@@ -895,32 +893,29 @@ KUBASTA_CSS = """
     font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
   }
   .kb-h2, .fg-h2 {
-    font-family: var(--kb-display);
-    font-size: 26px; line-height: 1.1; font-weight: 900; text-transform: uppercase;
-    letter-spacing: 0.02em; margin: 0; color: #181517;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 21px; line-height: 1.2; font-weight: 800; margin: 0; color: #181517;
   }
-  .kb-story-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-top: 6px; }
+  .kb-story-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .kb-panel-card {
-    position: relative;
-    background: #FCFCFB; border: 2px solid #181517; border-radius: 6px;
-    padding: 14px 10px 10px 10px; display: flex; flex-direction: column; gap: 8px;
+    background: #DBDACF; border: 2px solid #181517; border-radius: 6px;
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
   }
-  .kb-panel-head { display: flex; justify-content: center; margin-top: -24px; margin-bottom: 2px; }
+  .kb-panel-head { display: flex; align-items: center; gap: 8px; min-height: 28px; }
   .kb-num-badge {
-    position: absolute; top: -11px; left: -9px; z-index: 3;
-    width: 26px; height: 26px; border-radius: 999px;
-    background: #D90908; color: #FCFCFB; border: 2px solid #181517;
+    width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
+    background: #D90908; color: #FCFCFB; border: 1.5px solid #181517;
     font-family: var(--kb-display);
-    font-size: 14px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
   }
   .kb-ribbon-title {
-    background: #E2CF47; border: 1.5px solid #181517; padding: 3px 12px;
+    background: #E2CF47; border: 1.5px solid #181517; padding: 2px 8px;
     font-family: var(--kb-display);
-    font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #181517;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #181517;
+    line-height: 1.2;
   }
-  .kb-panel-art svg { display: block; width: 100%; height: auto; border: 1.5px solid #181517; border-radius: 3px; }
+  .kb-panel-art svg { display: block; width: 100%; height: auto; border: 1.5px solid #181517; border-radius: 3px; background: #FCFCFB; }
   .kb-panel-copy { font-size: 12.5px; line-height: 1.45; color: #181517; margin: 0; }
-  .kb-slot-hint { font-size: 12px; color: #433C35; margin: 10px 0 0 0; }
 
   /* Scale Strip */
   .fg-scale-banner {
@@ -961,7 +956,7 @@ KUBASTA_CSS = """
 
   /* Evidence strip */
   .fg-evidence-strip {
-    background: #CFC6A8; border: 2px solid #181517; border-radius: 4px;
+    background: #FCFCFB; border: 2px solid #181517; border-radius: 6px;
     padding: 12px 14px; margin-top: 12px; margin-bottom: 10px;
     display: flex; flex-direction: column; gap: 8px;
   }
@@ -990,7 +985,7 @@ KUBASTA_CSS = """
   .fg-history-text { font-size: 13px; line-height: 1.45; color: #433C35; margin: 8px 0 0 0; }
   .fg-history-note { margin-top: 10px; font-size: 12px; color: #433C35; }
   .fg-sources-box {
-    margin-top: 12px; background: #CFC6A8; border: 2px solid #181517; border-radius: 4px; padding: 12px 14px;
+    margin-top: 12px; background: #DBDACF; border: 2px solid #181517; border-radius: 6px; padding: 12px 14px;
   }
   .fg-sources-title { font-family: var(--kb-display); font-size: 13px; font-weight: 800; text-transform: uppercase; color: #181517; margin-bottom: 6px; }
   .fg-sources-list { margin: 0 0 0 18px; padding: 0; font-size: 13px; line-height: 1.55; }

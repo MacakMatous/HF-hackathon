@@ -91,7 +91,7 @@ def story_panel_svg(panel_idx: int) -> str:
   <g font-family="ui-monospace, Menlo, monospace">
     <text x="188" y="30" text-anchor="middle" font-size="9.5" font-weight="800" fill="#181517">COW · HIGH</text>
   </g>
-  <rect width="240" height="148" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
+  <rect width="240" height="148" pointer-events="none" fill="none"/>
 </svg>
 """
     if panel_idx == 2:
@@ -141,7 +141,7 @@ def story_panel_svg(panel_idx: int) -> str:
     <text x="178" y="78" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">WATER · 97%</text>
     <text x="178" y="95" text-anchor="middle" font-size="8.5" font-weight="800" fill="#D90908">NO COW</text>
   </g>
-  <rect width="240" height="148" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
+  <rect width="240" height="148" pointer-events="none" fill="none"/>
 </svg>
 """
     if panel_idx == 3:
@@ -198,7 +198,7 @@ def story_panel_svg(panel_idx: int) -> str:
     <text x="197" y="100" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">DALMATIAN</text>
     <line x1="171" y1="97" x2="223" y2="97" stroke="#D90908" stroke-width="1.5"/>
   </g>
-  <rect width="240" height="148" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
+  <rect width="240" height="148" pointer-events="none" fill="none"/>
 </svg>
 """
     # Panel 4: ReImageNet re-grades 50,000 validation photos (48,484 with ReGT labels in our run)
@@ -241,7 +241,7 @@ def story_panel_svg(panel_idx: int) -> str:
     <text x="184" y="110" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FCFCFB">~13%</text>
     <text x="184" y="121" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FCFCFB">FLAWED</text>
   </g>
-  <rect width="240" height="148" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
+  <rect width="240" height="148" pointer-events="none" fill="none"/>
 </svg>
 """
 
@@ -262,15 +262,15 @@ def pipeline_flow_svg(
     """
     return f"""
 <svg viewBox="0 0 860 250" width="100%" role="img" aria-label="Flow diagram of {an_count:,} images out of {total_seen:,} tested on Modal L40S: SigLIP 2 changed {sig_delta:+.2f} percentage points ({sig_imgt:.2f}% to {sig_regt:.2f}%) and EVA-02-Large changed {eva_delta:+.2f} percentage points ({eva_imgt:.2f}% to {eva_regt:.2f}%)">
-  <rect width="860" height="250" rx="4" fill="#CFC6A8" stroke="#181517" stroke-width="2"/>
+  <rect width="860" height="250" rx="4" fill="#FCFCFB" stroke="#181517" stroke-width="2"/>
   <g id="fills" class="kubasta-fill" transform="translate(3, 2.5)">
     <!-- Left Hopper Silo + Funnel Chute -->
     <path d="M 20,34 L 208,34 L 208,186 L 178,214 L 50,214 L 20,186 Z" fill="#E2CF47"/>
     <!-- Swallowtail Ribbon Header -->
     <polygon points="26,18 202,18 195,30 202,42 26,42 33,30" fill="#D90908"/>
     <!-- Flow Bands -->
-    <path d="M 208,86 L 316,86 L 364,66 L 690,66 L 690,104 L 364,104 L 316,112 L 208,112 Z" fill="#FCFCFB"/>
-    <path d="M 208,132 L 316,132 L 364,152 L 690,152 L 690,190 L 364,190 L 316,158 L 208,158 Z" fill="#FCFCFB"/>
+    <path d="M 208,86 L 316,86 L 364,66 L 690,66 L 690,104 L 364,104 L 316,112 L 208,112 Z" fill="#DBDACF"/>
+    <path d="M 208,132 L 316,132 L 364,152 L 690,152 L 690,190 L 364,190 L 316,158 L 208,158 Z" fill="#DBDACF"/>
     <!-- Model Stations -->
     <rect x="356" y="46" width="198" height="74" rx="4" fill="#BBCAD0"/>
     <rect x="356" y="136" width="198" height="74" rx="4" fill="#DBDACF"/>
@@ -335,7 +335,7 @@ def pipeline_flow_svg(
     <text x="746" y="168" text-anchor="middle" font-size="15" font-weight="800" fill="#FCFCFB">{eva_delta:+.2f}</text>
     <text x="746" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCFCFB">PTS</text>
   </g>
-  <rect width="860" height="250" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
+  <rect width="860" height="250" pointer-events="none" fill="none"/>
 </svg>
 """
 
@@ -416,7 +416,7 @@ def history_panel_svg(panel_idx: int) -> str:
     if panel_idx == 1:
         return """
 <svg viewBox="0 0 240 130" width="100%" role="img" aria-label="Wall of image cards turning into one standardized exam sheet">
-  <rect width="240" height="130" rx="4" fill="#DBDACF" stroke="#181517" stroke-width="1.8"/>
+  <rect width="240" height="130" rx="4" fill="#FCFCFB" stroke="#181517" stroke-width="1.8"/>
   <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
     <g transform="translate(14, 20)">
       <rect x="0" y="0" width="24" height="20" rx="2" fill="#E2CF47"/>
@@ -460,13 +460,13 @@ def history_panel_svg(panel_idx: int) -> str:
     <text x="144" y="34" font-size="8.5" font-weight="800" fill="#181517">ILSVRC EXAM</text>
     <text x="144" y="106" font-size="7.5" fill="#433C35">1,000 CLASSES</text>
   </g>
-  <rect width="240" height="130" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
+  <rect width="240" height="130" pointer-events="none" fill="none"/>
 </svg>
 """
     if panel_idx == 2:
         return """
 <svg viewBox="0 0 240 130" width="100%" role="img" aria-label="2012 ILSVRC top-5 error drop from 26.2% to 15.3%">
-  <rect width="240" height="130" rx="4" fill="#DBDACF" stroke="#181517" stroke-width="1.8"/>
+  <rect width="240" height="130" rx="4" fill="#FCFCFB" stroke="#181517" stroke-width="1.8"/>
   <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
     <rect x="34" y="28" width="42" height="76" rx="2" fill="#AD9C67"/>
     <rect x="104" y="59" width="42" height="45" rx="2" fill="#1477CB"/>
@@ -489,12 +489,12 @@ def history_panel_svg(panel_idx: int) -> str:
     <text x="196" y="41" text-anchor="middle" font-size="10" font-weight="800" fill="#D90908">-10.9 pp</text>
     <text x="196" y="53" text-anchor="middle" font-size="8" fill="#433C35">top-5 error</text>
   </g>
-  <rect width="240" height="130" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
+  <rect width="240" height="130" pointer-events="none" fill="none"/>
 </svg>
 """
     return """
 <svg viewBox="0 0 240 130" width="100%" role="img" aria-label="Exam sheet with a second valid label penciled in">
-  <rect width="240" height="130" rx="4" fill="#DBDACF" stroke="#181517" stroke-width="1.8"/>
+  <rect width="240" height="130" rx="4" fill="#FCFCFB" stroke="#181517" stroke-width="1.8"/>
   <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
     <rect x="34" y="12" width="154" height="106" rx="3" fill="#FCFCFB"/>
     <polygon points="168,104 190,82 196,88 174,110" fill="#E2CF47"/>
@@ -519,6 +519,6 @@ def history_panel_svg(panel_idx: int) -> str:
     <text x="100" y="76" font-size="8.5" font-weight="800" fill="#D90908">digital watch</text>
     <text x="46" y="98" font-size="8.5" fill="#181517">+ bounding boxes</text>
   </g>
-  <rect width="240" height="130" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
+  <rect width="240" height="130" pointer-events="none" fill="none"/>
 </svg>
 """
