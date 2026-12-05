@@ -583,6 +583,28 @@ KUBASTA_CSS = """
     box-sizing: border-box;
     box-shadow: none !important;
   }
+  /* Eliminate Gradio 12px horizontal padding mismatch on gr.HTML blocks */
+  .gradio-container .html-container,
+  .gradio-container .html-container > .prose,
+  .gradio-container [data-testid="html"],
+  .gradio-container .block.padded:has(.fg-hero-head),
+  .gradio-container .block.padded:has(.kb-lab-header),
+  .gradio-container .block.padded:has(.fg-specimen-card),
+  .gradio-container .block.padded:has(.fg-callout-bar),
+  .gradio-container .block.padded:has(.fg-pred-box),
+  .gradio-container .block.padded:has(.fg-card),
+  .gradio-container .block.padded:has(.fg-author-card),
+  .gradio-container .block.padded:has(.kb-story-section),
+  .gradio-container .block.padded:has(.fg-scale-banner),
+  .gradio-container .block.padded:has(.fg-evidence-strip) {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .gradio-container .block.padded:has(style) {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+  }
   .gradio-container fieldset,
   .gradio-container label,
   .gradio-container .prose,
@@ -806,7 +828,7 @@ KUBASTA_CSS = """
     overflow: hidden;
     background: #DBDACF;
   }
-  .fg-specimen-img { display: block; width: 100%; max-height: 270px; object-fit: cover; }
+  .fg-specimen-img { display: block; width: 100%; height: 350px; max-height: 350px; object-fit: cover; }
   .fg-reconstruction-note { margin-top: 8px; font-size: 12px; line-height: 1.4; color: #433C35; }
   .fg-callout-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .fg-callout-pill {
@@ -940,6 +962,7 @@ KUBASTA_CSS = """
   .fg-scale-axis {
     position: relative; display: flex; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 10.5px; color: #433C35; margin-left: 260px; margin-right: 92px; height: 16px;
+    border-left: 1.5px solid transparent; border-right: 1.5px solid transparent;
   }
   .fg-result-row { display: grid; grid-template-columns: 248px 1fr 80px; align-items: center; gap: 12px; }
   .fg-row-model { font-size: 13.5px; font-weight: 700; color: #181517; }
@@ -1003,7 +1026,7 @@ KUBASTA_CSS = """
     .fg-ev-link { min-height: 36px; padding: 6px 10px; font-size: 12px; }
     .kb-story-grid { grid-template-columns: 1fr; gap: 18px; }
     .fg-scale-banner { grid-template-columns: 1fr; }
-    .fg-specimen-img { max-height: 180px; }
+    .fg-specimen-img { height: 200px; max-height: 200px; }
     .fg-scale-axis { margin-left: 0; margin-right: 0; font-size: 10px; }
     .fg-result-row { grid-template-columns: 1fr; gap: 6px; }
     .fg-delta-pos, .fg-delta-neg { text-align: left; }
