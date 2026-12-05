@@ -34,6 +34,9 @@ def kubasta_svg_defs() -> str:
     <filter id="kubasta-paper-grain" x="0%" y="0%" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="11" result="grain"/>
       <feColorMatrix type="saturate" values="0" in="grain" result="mono"/>
+      <feComponentTransfer in="mono" result="subtle">
+        <feFuncA type="linear" slope="0.06"/>
+      </feComponentTransfer>
     </filter>
   </defs>
 </svg>
@@ -46,7 +49,7 @@ def story_panel_svg(panel_idx: int) -> str:
         # Panel 1: Cow in a Meadow (horizon cleanly behind cow, unfiltered crisp label)
         return """
 <svg viewBox="0 0 240 148" width="100%" role="img" aria-label="A cow standing on green grass; AI predicts cow">
-  <rect width="240" height="148" rx="8" fill="#FCFCFB" stroke="#181517" stroke-width="1.6"/>
+  <rect width="240" height="148" fill="#FCFCFB"/>
   <g id="fills" class="kubasta-fill" transform="translate(2, 1.5)">
     <rect x="6" y="6" width="228" height="72" rx="4" fill="#BBCAD0"/>
     <path d="M 6,78 Q 120,70 234,78 L 234,142 L 6,142 Z" fill="#8E9E4F"/>
@@ -89,7 +92,7 @@ def story_panel_svg(panel_idx: int) -> str:
         # Panel 2: Cow on a Beach (clean layers, no lines crossing cow or bubble text)
         return """
 <svg viewBox="0 0 240 148" width="100%" role="img" aria-label="Same cow standing on a sandy beach; AI predicts beach and water instead of cow">
-  <rect width="240" height="148" rx="8" fill="#FCFCFB" stroke="#181517" stroke-width="1.6"/>
+  <rect width="240" height="148" fill="#FCFCFB"/>
   <g id="fills" class="kubasta-fill" transform="translate(2, 1.5)">
     <rect x="6" y="6" width="228" height="44" rx="4" fill="#BBCAD0"/>
     <rect x="6" y="50" width="228" height="28" fill="#5A87A8"/>
@@ -128,7 +131,7 @@ def story_panel_svg(panel_idx: int) -> str:
         # Panel 3: One Photo, One Label (Dalmatian + Cherries)
         return """
 <svg viewBox="0 0 240 148" width="100%" role="img" aria-label="Photo containing both a Dalmatian and cherries, but only one label counts">
-  <rect width="240" height="148" rx="8" fill="#FCFCFB" stroke="#181517" stroke-width="2"/>
+  <rect width="240" height="148" fill="#FCFCFB"/>
   <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
     <rect x="12" y="12" width="128" height="122" rx="4" fill="#CFC6A8"/>
     <!-- Dalmatian silhouette -->
@@ -168,7 +171,7 @@ def story_panel_svg(panel_idx: int) -> str:
     # Panel 4: ReImageNet re-grades 50,000 validation photos (48,484 with ReGT labels in our run)
     return """
 <svg viewBox="0 0 240 148" width="100%" role="img" aria-label="Seven annotators re-checking 50,000 ImageNet validation photos, yielding 48,484 non-empty ReGT images">
-  <rect width="240" height="148" rx="8" fill="#FCFCFB" stroke="#181517" stroke-width="2"/>
+  <rect width="240" height="148" fill="#FCFCFB"/>
   <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
     <rect x="12" y="18" width="116" height="112" rx="4" fill="#DBDACF"/>
     <rect x="20" y="26" width="100" height="96" rx="4" fill="#FCFCFB"/>
