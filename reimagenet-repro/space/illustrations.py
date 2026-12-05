@@ -195,7 +195,8 @@ def story_panel_svg(panel_idx: int) -> str:
     <text x="189" y="38" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">OLD RULE:</text>
     <text x="189" y="50" text-anchor="middle" font-size="8.5" font-weight="700" fill="#181517">1 LABEL ONLY</text>
     <text x="196" y="79" text-anchor="middle" font-size="9" font-weight="800" fill="#181517">CHERRY</text>
-    <text x="197" y="100" text-anchor="middle" font-size="8.5" font-weight="800" fill="#D90908">DALMATIAN</text>
+    <text x="197" y="100" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">DALMATIAN</text>
+    <line x1="171" y1="97" x2="223" y2="97" stroke="#D90908" stroke-width="1.5"/>
   </g>
   <rect width="240" height="148" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
 </svg>
@@ -210,7 +211,7 @@ def story_panel_svg(panel_idx: int) -> str:
     <rect x="26" y="46" width="86" height="16" rx="2" fill="#8E9E4F"/>
     <rect x="26" y="70" width="86" height="16" rx="2" fill="#E2CF47"/>
     <!-- Magnifying glass lens -->
-    <circle cx="114" cy="34" r="11" fill="#BBCAD0"/>
+    <circle cx="122" cy="28" r="10" fill="#BBCAD0"/>
     <!-- Stat bubbles -->
     <circle cx="184" cy="52" r="35" fill="#BBCAD0"/>
     <circle cx="184" cy="112" r="23" fill="#B84A39"/>
@@ -220,8 +221,8 @@ def story_panel_svg(panel_idx: int) -> str:
       <rect x="10" y="16" width="118" height="114" rx="3"/>
       <rect x="18" y="24" width="102" height="98" rx="3"/>
       <!-- Magnifying glass -->
-      <circle cx="114" cy="34" r="11"/>
-      <path d="M 122,42 L 131,51" stroke-width="2.6"/>
+      <circle cx="122" cy="28" r="10"/>
+      <path d="M 129,35 L 138,44" stroke-width="2.6"/>
       <!-- Stick-figure annotator -->
       <circle cx="139" cy="96" r="5"/>
       <path d="M 139,101 L 139,120 M 139,108 L 122,95 M 139,108 L 149,116 M 139,120 L 133,134 M 139,120 L 146,134"/>
@@ -271,8 +272,8 @@ def pipeline_flow_svg(
     <path d="M 208,86 L 316,86 L 364,66 L 690,66 L 690,104 L 364,104 L 316,112 L 208,112 Z" fill="#FCFCFB"/>
     <path d="M 208,132 L 316,132 L 364,152 L 690,152 L 690,190 L 364,190 L 316,158 L 208,158 Z" fill="#FCFCFB"/>
     <!-- Model Stations -->
-    <rect x="364" y="46" width="184" height="74" rx="4" fill="#BBCAD0"/>
-    <rect x="364" y="136" width="184" height="74" rx="4" fill="#DBDACF"/>
+    <rect x="356" y="46" width="198" height="74" rx="4" fill="#BBCAD0"/>
+    <rect x="356" y="136" width="198" height="74" rx="4" fill="#DBDACF"/>
     <!-- Outcome Badges -->
     <circle cx="746" cy="85" r="42" fill="#1477CB"/>
     <circle cx="746" cy="171" r="42" fill="#D90908"/>
@@ -291,10 +292,10 @@ def pipeline_flow_svg(
     <path d="M 562,92 L 674,92 M 666,87 L 676,92 L 666,97"/>
     <path d="M 562,178 L 674,178 M 666,173 L 676,178 L 666,183"/>
     <!-- Model Stations + cylindrical edge hatching -->
-    <rect x="364" y="46" width="184" height="74" rx="4"/>
-    <path d="M 371,52 L 371,114 M 376,54 L 376,112" stroke="#433C35" stroke-width="1"/>
-    <rect x="364" y="136" width="184" height="74" rx="4"/>
-    <path d="M 371,142 L 371,204 M 376,144 L 376,202" stroke="#433C35" stroke-width="1"/>
+    <rect x="356" y="46" width="198" height="74" rx="4"/>
+    <path d="M 362,52 L 362,114 M 366,54 L 366,112" stroke="#433C35" stroke-width="1"/>
+    <rect x="356" y="136" width="198" height="74" rx="4"/>
+    <path d="M 362,142 L 362,204 M 366,144 L 366,202" stroke="#433C35" stroke-width="1"/>
     <!-- Outcome Circles -->
     <circle cx="746" cy="85" r="42" stroke-width="2"/>
     <circle cx="746" cy="171" r="42" stroke-width="2"/>
@@ -312,16 +313,16 @@ def pipeline_flow_svg(
     <text x="114" y="168" text-anchor="middle" font-size="10" fill="#433C35">Runtime: {total_seconds:.0f}s</text>
     <text x="114" y="196" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">SAME IMAGES · TWO KEYS</text>
 
-    <text x="248" y="102" text-anchor="middle" font-size="8" font-weight="800" fill="#181517">48,484</text>
-    <text x="248" y="148" text-anchor="middle" font-size="8" font-weight="800" fill="#181517">48,484</text>
+    <text x="248" y="102" text-anchor="middle" font-size="8" font-weight="800" fill="#181517">{an_count:,}</text>
+    <text x="248" y="148" text-anchor="middle" font-size="8" font-weight="800" fill="#181517">{an_count:,}</text>
 
-    <text x="459" y="69" text-anchor="middle" font-size="10.5" font-weight="800" fill="#181517">SIGLIP 2 (ZERO-SHOT)</text>
-    <text x="459" y="89" text-anchor="middle" font-size="11" font-weight="800" fill="#181517">{sig_imgt:.2f}% → {sig_regt:.2f}%</text>
-    <text x="459" y="107" text-anchor="middle" font-size="8.5" fill="#433C35">Paper delta: +2.61 pp</text>
+    <text x="460" y="69" text-anchor="middle" font-size="10" font-weight="800" fill="#181517">SIGLIP 2 (ZERO-SHOT)</text>
+    <text x="460" y="89" text-anchor="middle" font-size="11" font-weight="800" fill="#181517">{sig_imgt:.2f}% → {sig_regt:.2f}%</text>
+    <text x="460" y="107" text-anchor="middle" font-size="8.5" fill="#433C35">Paper delta: +2.61 pp</text>
 
-    <text x="459" y="159" text-anchor="middle" font-size="10.5" font-weight="800" fill="#181517">EVA-02-LARGE (SUPERVISED)</text>
-    <text x="459" y="179" text-anchor="middle" font-size="11" font-weight="800" fill="#B84A39">{eva_imgt:.2f}% → {eva_regt:.2f}%</text>
-    <text x="459" y="197" text-anchor="middle" font-size="8.5" fill="#433C35">Paper delta: +0.05 pp</text>
+    <text x="460" y="159" text-anchor="middle" font-size="10" font-weight="800" fill="#181517">EVA-02-LARGE (SUPERVISED)</text>
+    <text x="460" y="179" text-anchor="middle" font-size="11" font-weight="800" fill="#B84A39">{eva_imgt:.2f}% → {eva_regt:.2f}%</text>
+    <text x="460" y="197" text-anchor="middle" font-size="8.5" fill="#433C35">Paper delta: +0.05 pp</text>
 
     <text x="618" y="80" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">RE-CREDITED</text>
     <text x="618" y="166" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">SLIGHT DIP</text>
@@ -414,7 +415,7 @@ def history_panel_svg(panel_idx: int) -> str:
         return """
 <svg viewBox="0 0 240 130" width="100%" role="img" aria-label="Wall of image cards turning into one standardized exam sheet">
   <rect width="240" height="130" rx="4" fill="#DBDACF" stroke="#181517" stroke-width="1.8"/>
-  <g class="kubasta-fill" transform="translate(2.5, 2)">
+  <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
     <g transform="translate(14, 20)">
       <rect x="0" y="0" width="24" height="20" rx="2" fill="#E2CF47"/>
       <rect x="28" y="4" width="24" height="20" rx="2" fill="#BBCAD0"/>
@@ -425,7 +426,7 @@ def history_panel_svg(panel_idx: int) -> str:
     </g>
     <rect x="134" y="16" width="88" height="98" rx="3" fill="#FCFCFB"/>
   </g>
-  <g class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.5">
+  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.5">
     <g transform="translate(14, 20)">
       <rect x="0" y="0" width="24" height="20" rx="2"/>
       <path d="M 4,14 L 10,8 L 16,13 L 20,10" stroke-width="1"/>
@@ -437,14 +438,12 @@ def history_panel_svg(panel_idx: int) -> str:
       <rect x="2" y="54" width="24" height="20" rx="2"/>
       <rect x="30" y="58" width="24" height="20" rx="2"/>
     </g>
-    <!-- Stick figure curator -->
     <circle cx="96" cy="78" r="4.5"/>
     <path d="M 96,83 L 96,102 M 96,89 L 82,84 M 96,89 L 110,84 M 96,102 L 90,116 M 96,102 L 102,116"/>
     <path d="M 80,62 L 116,62" stroke-width="2"/>
     <polygon points="116,57 125,62 116,67" fill="#181517"/>
     <g transform="translate(134, 16)">
       <rect width="88" height="98" rx="3"/>
-      <text x="10" y="18" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="800" fill="#181517" stroke="none">ILSVRC EXAM</text>
       <line x1="10" y1="24" x2="78" y2="24" stroke="#433C35" stroke-width="1"/>
       <rect x="10" y="32" width="10" height="10"/>
       <path d="M 12,37 L 14,40 L 19,34" stroke="#1477CB" stroke-width="1.8"/>
@@ -453,8 +452,11 @@ def history_panel_svg(panel_idx: int) -> str:
       <line x1="25" y1="55" x2="70" y2="55" stroke="#685E49" stroke-width="2"/>
       <rect x="10" y="68" width="10" height="10"/>
       <line x1="25" y1="73" x2="66" y2="73" stroke="#685E49" stroke-width="2"/>
-      <text x="10" y="90" font-family="ui-monospace, Menlo, monospace" font-size="7.5" fill="#433C35" stroke="none">1,000 CLASSES</text>
     </g>
+  </g>
+  <g id="labels" font-family="ui-monospace, Menlo, monospace">
+    <text x="144" y="34" font-size="8.5" font-weight="800" fill="#181517">ILSVRC EXAM</text>
+    <text x="144" y="106" font-size="7.5" fill="#433C35">1,000 CLASSES</text>
   </g>
   <rect width="240" height="130" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
 </svg>
@@ -463,25 +465,27 @@ def history_panel_svg(panel_idx: int) -> str:
         return """
 <svg viewBox="0 0 240 130" width="100%" role="img" aria-label="2012 ILSVRC top-5 error drop from 26.2% to 15.3%">
   <rect width="240" height="130" rx="4" fill="#DBDACF" stroke="#181517" stroke-width="1.8"/>
-  <g class="kubasta-fill" transform="translate(2.5, 2)">
+  <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
     <rect x="34" y="28" width="42" height="76" rx="2" fill="#AD9C67"/>
     <rect x="104" y="59" width="42" height="45" rx="2" fill="#1477CB"/>
     <rect x="166" y="26" width="60" height="34" rx="2" fill="#FCFCFB"/>
   </g>
-  <g class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.6">
+  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.6">
     <line x1="20" y1="104" x2="220" y2="104"/>
     <rect x="34" y="28" width="42" height="76" rx="2"/>
     <path d="M 38,44 L 48,34 M 38,56 L 60,34 M 38,68 L 72,34 M 38,80 L 72,46 M 38,92 L 72,58 M 44,100 L 72,72" stroke="#433C35" stroke-width="0.9"/>
-    <text x="55" y="22" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800" fill="#181517" stroke="none">26.2%</text>
-    <text x="55" y="119" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9" font-weight="700" fill="#181517" stroke="none">RUNNER-UP</text>
     <rect x="104" y="59" width="42" height="45" rx="2"/>
     <path d="M 108,74 L 120,62 M 108,86 L 132,62 M 108,98 L 142,64 M 120,100 L 142,78" stroke="#181517" stroke-width="0.9"/>
-    <text x="125" y="53" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800" fill="#1477CB" stroke="none">15.3%</text>
-    <text x="125" y="119" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9" font-weight="800" fill="#181517" stroke="none">ALEXNET</text>
     <path d="M 152,28 L 160,28 L 160,59 L 152,59" stroke="#D90908" stroke-width="2"/>
     <rect x="166" y="26" width="60" height="34" rx="2"/>
-    <text x="196" y="41" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="800" fill="#D90908" stroke="none">-10.9 pp</text>
-    <text x="196" y="53" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8" fill="#433C35" stroke="none">top-5 error</text>
+  </g>
+  <g id="labels" font-family="ui-monospace, Menlo, monospace">
+    <text x="55" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#181517">26.2%</text>
+    <text x="55" y="119" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">RUNNER-UP</text>
+    <text x="125" y="53" text-anchor="middle" font-size="11" font-weight="800" fill="#1477CB">15.3%</text>
+    <text x="125" y="119" text-anchor="middle" font-size="9" font-weight="800" fill="#181517">ALEXNET</text>
+    <text x="196" y="41" text-anchor="middle" font-size="10" font-weight="800" fill="#D90908">-10.9 pp</text>
+    <text x="196" y="53" text-anchor="middle" font-size="8" fill="#433C35">top-5 error</text>
   </g>
   <rect width="240" height="130" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
 </svg>
@@ -489,29 +493,29 @@ def history_panel_svg(panel_idx: int) -> str:
     return """
 <svg viewBox="0 0 240 130" width="100%" role="img" aria-label="Exam sheet with a second valid label penciled in">
   <rect width="240" height="130" rx="4" fill="#DBDACF" stroke="#181517" stroke-width="1.8"/>
-  <g class="kubasta-fill" transform="translate(2.5, 2)">
-    <rect x="52" y="12" width="136" height="106" rx="3" fill="#FCFCFB"/>
-    <!-- Drawn pencil body + ferrule -->
-    <polygon points="154,104 176,82 182,88 160,110" fill="#E2CF47"/>
-    <polygon points="176,82 182,76 188,82 182,88" fill="#B84A39"/>
-    <polygon points="154,104 160,110 150,114" fill="#CFC6A8"/>
+  <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
+    <rect x="34" y="12" width="154" height="106" rx="3" fill="#FCFCFB"/>
+    <polygon points="168,104 190,82 196,88 174,110" fill="#E2CF47"/>
+    <polygon points="190,82 196,76 202,82 196,88" fill="#B84A39"/>
+    <polygon points="168,104 174,110 164,114" fill="#CFC6A8"/>
   </g>
-  <g class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.6">
-    <rect x="52" y="12" width="136" height="106" rx="3"/>
-    <text x="64" y="30" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="800" fill="#181517" stroke="none">ANSWER KEY · 2026</text>
-    <line x1="64" y1="36" x2="176" y2="36" stroke="#433C35" stroke-width="1"/>
-    <text x="64" y="54" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#181517" stroke="none">1. plow</text>
-    <text x="112" y="54" font-family="ui-monospace, Menlo, monospace" font-size="9" font-weight="800" fill="#D90908" stroke="none">+ tractor</text>
-    <path d="M 109,58 L 168,58" stroke="#D90908" stroke-width="1.2" stroke-dasharray="3,2"/>
-    <text x="64" y="76" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#685E49" stroke="none">stopwatch</text>
-    <line x1="63" y1="73" x2="112" y2="73" stroke="#D90908" stroke-width="1.4"/>
-    <text x="118" y="76" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="800" fill="#D90908" stroke="none">digital watch</text>
-    <text x="64" y="98" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#181517" stroke="none">+ bounding boxes</text>
-    <!-- Pencil outline + graphite tip -->
-    <polygon points="154,104 176,82 182,88 160,110"/>
-    <polygon points="176,82 182,76 188,82 182,88"/>
-    <polygon points="154,104 160,110 150,114"/>
-    <polygon points="152,110 154,112 150,114" fill="#181517"/>
+  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.6">
+    <rect x="34" y="12" width="154" height="106" rx="3"/>
+    <line x1="46" y1="36" x2="176" y2="36" stroke="#433C35" stroke-width="1"/>
+    <path d="M 91,58 L 150,58" stroke="#D90908" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <line x1="45" y1="73" x2="94" y2="73" stroke="#D90908" stroke-width="1.4"/>
+    <polygon points="168,104 190,82 196,88 174,110"/>
+    <polygon points="190,82 196,76 202,82 196,88"/>
+    <polygon points="168,104 174,110 164,114"/>
+    <polygon points="166,110 168,112 164,114" fill="#181517"/>
+  </g>
+  <g id="labels" font-family="ui-monospace, Menlo, monospace">
+    <text x="46" y="30" font-size="8.5" font-weight="800" fill="#181517">ANSWER KEY · 2026</text>
+    <text x="46" y="54" font-size="9" fill="#181517">1. plow</text>
+    <text x="94" y="54" font-size="9" font-weight="800" fill="#D90908">+ tractor</text>
+    <text x="46" y="76" font-size="8.5" fill="#685E49">stopwatch</text>
+    <text x="100" y="76" font-size="8.5" font-weight="800" fill="#D90908">digital watch</text>
+    <text x="46" y="98" font-size="8.5" fill="#181517">+ bounding boxes</text>
   </g>
   <rect width="240" height="130" filter="url(#kubasta-paper-grain)" pointer-events="none"/>
 </svg>

@@ -566,6 +566,9 @@ KUBASTA_CSS = """
     --shadow-drop-lg: none !important;
     --input-shadow: none !important;
     --button-shadow: none !important;
+    --table-odd-background-fill: #FCFCFB !important;
+    --table-even-background-fill: #DBDACF !important;
+    --table-border-color: #181517 !important;
   }
   .gradio-container {
     background: #DBDACF !important;
@@ -809,9 +812,14 @@ KUBASTA_CSS = """
   .fg-callout-revised { background: #E2CF47; color: #181517; }
 
   .fg-section-kicker {
+    display: inline-block;
+    background: #D90908;
+    color: #FCFCFB;
+    border: 1.5px solid #181517;
+    padding: 2px 8px;
     font-family: var(--kb-display);
-    font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    color: #B84A39; margin-bottom: 4px;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 6px;
   }
   .fg-card {
     background: #FCFCFB; border: 2px solid #181517; border-radius: 4px; padding: 14px 16px; margin-top: 10px;
@@ -899,8 +907,7 @@ KUBASTA_CSS = """
     font-size: 14px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
   }
   .kb-ribbon-title {
-    background: #E2CF47; border: 1.5px solid #181517; padding: 3px 14px;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 50%, 100% 100%, 0 100%, 6px 50%);
+    background: #E2CF47; border: 1.5px solid #181517; padding: 3px 12px;
     font-family: var(--kb-display);
     font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #181517;
   }
@@ -1030,6 +1037,7 @@ with gr.Blocks(
         value=CASES[0]["pill"],
         label="Pick a specimen",
         interactive=True,
+        container=False,
     )
 
     with gr.Row(equal_height=False):
@@ -1048,6 +1056,7 @@ with gr.Blocks(
                 value="Original answer key",
                 label="Answer key mode",
                 interactive=True,
+                container=False,
             )
 
     cta_btn.click(
