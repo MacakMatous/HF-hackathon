@@ -1,53 +1,147 @@
 {
   "claim_id": "reimagenet_imgt_to_regt_shift",
+  "dataset_repo": "vrg-prague/ReImageNet",
+  "dataset_revision": "4230bf2b5f558681e4fd04078bbd5de5137d84f6",
+  "git_commit": "5c2779efa43a4b0448cc7de9e62675da6385ce64",
+  "seed": 42,
   "reported": {
+    "claim": "On A \\ N (48,114 images), switching from original single-label ImGT to multilabel ReGT raises top-1 accuracy substantially more for zero-shot language-vision models than for supervised ImageNet classifiers (supervised top-1 rises 0.7-1.4 pp in camera-ready abstract).",
+    "source": "arXiv:2608.13783v1, Table 1 (p. 7) & NeurIPS 2026 camera-ready abstract",
+    "an_count": 48114,
+    "siglip2_imgt_top1": 85.82,
+    "siglip2_regt_top1": 88.43,
     "siglip2_delta_pp": 2.61,
+    "eva02_imgt_top1": 91.33,
+    "eva02_regt_top1": 91.38,
     "eva02_delta_pp": 0.05,
-    "an_count": 48114
+    "supervised_delta_range_pp": [
+      0.7,
+      1.4
+    ],
+    "secondary_notes": {
+      "neurips_blog_table": {
+        "source": "NeurIPS 2026 project blog table (secondary reference only)",
+        "siglip2_delta_pp": 3.56,
+        "eva02_delta_pp": 0.7
+      }
+    }
   },
   "measured": {
-    "siglip2_delta_pp": 3.95,
-    "eva02_delta_pp": 0.44,
-    "an_count": 456
+    "siglip2_delta_pp": -1.61,
+    "eva02_delta_pp": -6.45,
+    "an_count": 62
   },
-  "tolerance": "lang_delta >= 1.5 pp and lang_delta > sup_delta + 1.5 pp",
+  "tolerance": {
+    "siglip2_delta_abs_tol_pp": 0.5,
+    "supervised_delta_range_pp": [
+      0.7,
+      1.4
+    ],
+    "directional_min_lang_delta_pp": 1.5,
+    "directional_min_gap_pp": 1.5,
+    "rule": "reproduced iff |siglip2_delta_pp - reported.siglip2_delta_pp| <= 0.5, 0.7 <= eva02_delta_pp <= 1.4, and an_count == reported.an_count; partially reproduced iff directional falsification check (siglip2_delta_pp >= 1.5 and siglip2_delta_pp > eva02_delta_pp + 1.5) passes while supervised range or exact A\\N count misses; not reproduced otherwise."
+  },
+  "verdict": "not reproduced",
+  "verdict_reason": "Directional falsification criterion failed.",
   "entrypoint": "bash harbor_task/run.sh",
   "hardware": "1x Modal L40S",
-  "runtime_min": 1.26,
+  "runtime_min": 2.47,
   "smoke": true,
-  "strict_an": true,
+  "strict_an": false,
+  "subset_mode": "no_strict_an",
+  "subset_n": 62,
+  "neg1_excluded_n": 0,
   "num_shards": 1,
-  "total_seen": 500,
-  "an_count": 456,
-  "any_ge0_count": 474,
-  "neg1_excluded_count": 18,
+  "total_seen": 64,
+  "an_count": 62,
+  "empty_raw_count": 2,
+  "only_neg1_count": 0,
+  "any_ge0_count": 62,
+  "neg1_excluded_count": 0,
   "models": {
     "eva02_large": {
-      "imgt_top1": 92.32,
-      "regt_top1": 92.76,
-      "delta": 0.44,
-      "n01_wrong_to_right": 22,
-      "n10_right_to_wrong": 20,
-      "mcnemar_ci95_pp": 2.785
+      "imgt_top1": 98.39,
+      "regt_top1": 91.94,
+      "delta": -6.45,
+      "n01_wrong_to_right": 1,
+      "n10_right_to_wrong": 5,
+      "mcnemar_ci95_pp": 7.575
     },
     "siglip2_so400m": {
-      "imgt_top1": 74.34,
-      "regt_top1": 78.29,
-      "delta": 3.95,
-      "n01_wrong_to_right": 26,
-      "n10_right_to_wrong": 8,
-      "mcnemar_ci95_pp": 2.48
+      "imgt_top1": 79.03,
+      "regt_top1": 77.42,
+      "delta": -1.61,
+      "n01_wrong_to_right": 2,
+      "n10_right_to_wrong": 3,
+      "mcnemar_ci95_pp": 7.057
+    }
+  },
+  "subsets": {
+    "no_strict_an": {
+      "description": "Upstream eval_reimagenet A\\N definition: valid_labels = reannotated_labels - {-1}, len(valid_labels) >= 1 (excludes empty [] and [-1]-only rows in N; retains images mixing >=0 with -1).",
+      "subset_n": 62,
+      "neg1_excluded_n": 0,
+      "eva02_delta_pp": -6.45,
+      "eva02_mcnemar_ci95_pp": 7.575,
+      "siglip2_delta_pp": -1.61,
+      "siglip2_mcnemar_ci95_pp": 7.057,
+      "models": {
+        "eva02_large": {
+          "imgt_top1": 98.39,
+          "regt_top1": 91.94,
+          "delta": -6.45,
+          "n01_wrong_to_right": 1,
+          "n10_right_to_wrong": 5,
+          "mcnemar_ci95_pp": 7.575
+        },
+        "siglip2_so400m": {
+          "imgt_top1": 79.03,
+          "regt_top1": 77.42,
+          "delta": -1.61,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 3,
+          "mcnemar_ci95_pp": 7.057
+        }
+      }
+    },
+    "strict_an": {
+      "description": "Strict subset: len(valid_labels) >= 1 and zero -1 ('not sure') boxes on the image (excludes all 2,220 mixed valid + -1 images in addition to N).",
+      "subset_n": 61,
+      "neg1_excluded_n": 1,
+      "eva02_delta_pp": -6.56,
+      "eva02_mcnemar_ci95_pp": 7.697,
+      "siglip2_delta_pp": -1.64,
+      "siglip2_mcnemar_ci95_pp": 7.173,
+      "models": {
+        "eva02_large": {
+          "imgt_top1": 98.36,
+          "regt_top1": 91.8,
+          "delta": -6.56,
+          "n01_wrong_to_right": 1,
+          "n10_right_to_wrong": 5,
+          "mcnemar_ci95_pp": 7.697
+        },
+        "siglip2_so400m": {
+          "imgt_top1": 78.69,
+          "regt_top1": 77.05,
+          "delta": -1.64,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 3,
+          "mcnemar_ci95_pp": 7.173
+        }
+      }
     }
   },
   "sup_deltas": [
-    0.44
+    -6.45
   ],
   "lang_deltas": [
-    3.95
+    -1.61
   ],
-  "eval_seconds": 21.22,
-  "total_seconds": 75.31,
-  "projected_50k_seconds": 2121.7,
+  "eval_seconds": 11.49,
+  "total_seconds": 148.49,
+  "projected_50k_seconds": 8973.3,
+  "pinned_specimens": [],
   "sample_disagreements": [
     {
       "image_name": "ILSVRC2012_val_00034000.JPEG",
@@ -65,6 +159,7 @@
       "regt_names": [
         "king snake, kingsnake"
       ],
+      "eva_pred_name": "night snake, Hypsiglena torquata",
       "siglip_pred_name": "king snake, kingsnake"
     },
     {
@@ -87,395 +182,8 @@
         "paper towel",
         "tray"
       ],
+      "eva_pred_name": "Dungeness crab, Cancer magister",
       "siglip_pred_name": "Dungeness crab, Cancer magister"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00049993.JPEG",
-      "imgt": [
-        826
-      ],
-      "regt": [
-        531
-      ],
-      "eva_pred": 531,
-      "siglip_pred": 531,
-      "imgt_names": [
-        "stopwatch, stop watch"
-      ],
-      "regt_names": [
-        "digital watch"
-      ],
-      "siglip_pred_name": "digital watch"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00048906.JPEG",
-      "imgt": [
-        556
-      ],
-      "regt": [
-        905
-      ],
-      "eva_pred": 905,
-      "siglip_pred": 905,
-      "imgt_names": [
-        "fire screen, fireguard"
-      ],
-      "regt_names": [
-        "window shade"
-      ],
-      "siglip_pred_name": "window shade"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00000683.JPEG",
-      "imgt": [
-        46
-      ],
-      "regt": [
-        39
-      ],
-      "eva_pred": 39,
-      "siglip_pred": 39,
-      "imgt_names": [
-        "green lizard, Lacerta viridis"
-      ],
-      "regt_names": [
-        "common iguana, iguana, Iguana iguana"
-      ],
-      "siglip_pred_name": "common iguana, iguana, Iguana iguana"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00041214.JPEG",
-      "imgt": [
-        718
-      ],
-      "regt": [
-        839
-      ],
-      "eva_pred": 718,
-      "siglip_pred": 839,
-      "imgt_names": [
-        "pier"
-      ],
-      "regt_names": [
-        "suspension bridge"
-      ],
-      "siglip_pred_name": "suspension bridge"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00027610.JPEG",
-      "imgt": [
-        730
-      ],
-      "regt": [
-        730,
-        866
-      ],
-      "eva_pred": 730,
-      "siglip_pred": 866,
-      "imgt_names": [
-        "plow, plough"
-      ],
-      "regt_names": [
-        "plow, plough",
-        "tractor"
-      ],
-      "siglip_pred_name": "tractor"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00035698.JPEG",
-      "imgt": [
-        943
-      ],
-      "regt": [
-        923,
-        943
-      ],
-      "eva_pred": 943,
-      "siglip_pred": 923,
-      "imgt_names": [
-        "cucumber, cuke"
-      ],
-      "regt_names": [
-        "plate",
-        "cucumber, cuke"
-      ],
-      "siglip_pred_name": "plate"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00044221.JPEG",
-      "imgt": [
-        568
-      ],
-      "regt": [
-        464,
-        568,
-        655,
-        806
-      ],
-      "eva_pred": 568,
-      "siglip_pred": 655,
-      "imgt_names": [
-        "fur coat"
-      ],
-      "regt_names": [
-        "buckle",
-        "fur coat",
-        "miniskirt, mini",
-        "sock"
-      ],
-      "siglip_pred_name": "miniskirt, mini"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00003618.JPEG",
-      "imgt": [
-        597
-      ],
-      "regt": [
-        465,
-        479,
-        531,
-        597,
-        836,
-        837,
-        919
-      ],
-      "eva_pred": 465,
-      "siglip_pred": 465,
-      "imgt_names": [
-        "holster"
-      ],
-      "regt_names": [
-        "bulletproof vest",
-        "car wheel",
-        "digital watch",
-        "holster",
-        "sunglass",
-        "sunglasses, dark glasses, shades",
-        "street sign"
-      ],
-      "siglip_pred_name": "bulletproof vest"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00020196.JPEG",
-      "imgt": [
-        231
-      ],
-      "regt": [
-        232,
-        836,
-        837
-      ],
-      "eva_pred": 232,
-      "siglip_pred": 232,
-      "imgt_names": [
-        "collie"
-      ],
-      "regt_names": [
-        "Border collie",
-        "sunglass",
-        "sunglasses, dark glasses, shades"
-      ],
-      "siglip_pred_name": "Border collie"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00037914.JPEG",
-      "imgt": [
-        966
-      ],
-      "regt": [
-        907
-      ],
-      "eva_pred": 907,
-      "siglip_pred": 907,
-      "imgt_names": [
-        "red wine"
-      ],
-      "regt_names": [
-        "wine bottle"
-      ],
-      "siglip_pred_name": "wine bottle"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00043894.JPEG",
-      "imgt": [
-        966
-      ],
-      "regt": [
-        572,
-        907,
-        966
-      ],
-      "eva_pred": 907,
-      "siglip_pred": 907,
-      "imgt_names": [
-        "red wine"
-      ],
-      "regt_names": [
-        "goblet",
-        "wine bottle",
-        "red wine"
-      ],
-      "siglip_pred_name": "wine bottle"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00048645.JPEG",
-      "imgt": [
-        862
-      ],
-      "regt": [
-        470,
-        968
-      ],
-      "eva_pred": 862,
-      "siglip_pred": 470,
-      "imgt_names": [
-        "torch"
-      ],
-      "regt_names": [
-        "candle, taper, wax light",
-        "cup"
-      ],
-      "siglip_pred_name": "candle, taper, wax light"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00000598.JPEG",
-      "imgt": [
-        725,
-        899
-      ],
-      "regt": [
-        898
-      ],
-      "eva_pred": 898,
-      "siglip_pred": 898,
-      "imgt_names": [
-        "pitcher, ewer",
-        "water jug"
-      ],
-      "regt_names": [
-        "water bottle"
-      ],
-      "siglip_pred_name": "water bottle"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00036825.JPEG",
-      "imgt": [
-        650
-      ],
-      "regt": [
-        650,
-        819
-      ],
-      "eva_pred": 819,
-      "siglip_pred": 819,
-      "imgt_names": [
-        "microphone, mike"
-      ],
-      "regt_names": [
-        "microphone, mike",
-        "stage"
-      ],
-      "siglip_pred_name": "stage"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00022389.JPEG",
-      "imgt": [
-        673
-      ],
-      "regt": [
-        508,
-        588,
-        673,
-        810
-      ],
-      "eva_pred": 508,
-      "siglip_pred": 508,
-      "imgt_names": [
-        "mouse, computer mouse"
-      ],
-      "regt_names": [
-        "computer keyboard, keypad",
-        "hamper",
-        "mouse, computer mouse",
-        "space bar"
-      ],
-      "siglip_pred_name": "computer keyboard, keypad"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00009595.JPEG",
-      "imgt": [
-        836,
-        837
-      ],
-      "regt": [
-        890,
-        975,
-        978
-      ],
-      "eva_pred": 890,
-      "siglip_pred": 890,
-      "imgt_names": [
-        "sunglass",
-        "sunglasses, dark glasses, shades"
-      ],
-      "regt_names": [
-        "volleyball",
-        "lakeside, lakeshore",
-        "seashore, coast, seacoast, sea-coast"
-      ],
-      "siglip_pred_name": "volleyball"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00048684.JPEG",
-      "imgt": [
-        834
-      ],
-      "regt": [
-        834,
-        906
-      ],
-      "eva_pred": 834,
-      "siglip_pred": 906,
-      "imgt_names": [
-        "suit, suit of clothes"
-      ],
-      "regt_names": [
-        "suit, suit of clothes",
-        "Windsor tie"
-      ],
-      "siglip_pred_name": "Windsor tie"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00008286.JPEG",
-      "imgt": [
-        782
-      ],
-      "regt": [
-        508,
-        526,
-        527,
-        632,
-        664,
-        673,
-        810,
-        916
-      ],
-      "eva_pred": 664,
-      "siglip_pred": 527,
-      "imgt_names": [
-        "screen, CRT screen"
-      ],
-      "regt_names": [
-        "computer keyboard, keypad",
-        "desk",
-        "desktop computer",
-        "loudspeaker, speaker, speaker unit, loudspeaker system, speaker system",
-        "monitor",
-        "mouse, computer mouse",
-        "space bar",
-        "web site, website, internet site, site"
-      ],
-      "siglip_pred_name": "desktop computer"
     }
   ]
 }

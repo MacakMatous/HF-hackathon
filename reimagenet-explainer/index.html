@@ -12,35 +12,37 @@
       --paper: #F8F4EC;
       --cream: #FFFDF8;
       --ink: #1D1A17;
-      --muted: #5C5349;
+      --muted: #4A423A;
       --burgundy: #80253B;
       --burgundy-dark: #631B2D;
-      --green: #2E6B4F;
+      --green: #215E43;
       --mustard: #D0A840;
       --border: 2px solid #1D1A17;
       --shadow: 3px 3px 0 #1D1A17;
-      --font-display: 'Oswald', Impact, sans-serif;
-      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-display: 'Oswald', Impact, 'Arial Narrow', sans-serif;
+      --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html, body {
       margin: 0;
       padding: 0;
       background: var(--paper);
       color: var(--ink);
       font-family: var(--font-sans);
-      line-height: 1.5;
+      line-height: 1.45;
+      overflow-x: hidden;
     }
 
     .shell {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 16px 18px 20px;
+      padding: 14px 18px 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     /* Header */
@@ -51,32 +53,32 @@
       align-items: flex-end;
       gap: 12px;
       border-bottom: 2px solid var(--ink);
-      padding-bottom: 14px;
+      padding-bottom: 10px;
     }
     .kicker {
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       color: var(--burgundy);
       display: block;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     h1 {
       font-family: var(--font-display);
-      font-size: clamp(2.4rem, 5.4vw, 4.2rem);
-      line-height: 0.94;
+      font-size: clamp(2.05rem, 4.2vw, 3.25rem);
+      line-height: 0.96;
       letter-spacing: -0.01em;
       text-transform: uppercase;
       margin: 0;
       color: var(--ink);
     }
     .subhead {
-      margin: 6px 0 0;
-      font-size: 16px;
+      margin: 4px 0 0;
+      font-size: 15px;
       color: var(--muted);
-      max-width: 62ch;
+      max-width: 66ch;
     }
 
     /* Specimen Selector */
@@ -91,19 +93,19 @@
       font-size: 13px;
       font-weight: 700;
       min-height: 44px;
-      padding: 8px 14px;
+      min-width: 44px;
+      padding: 8px 13px;
       border: var(--border);
       border-radius: 10px;
       background: var(--cream);
       color: var(--ink);
       box-shadow: var(--shadow);
       cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.12s ease;
     }
-    .spec-btn:hover { transform: translate(-1px, -1px); }
+    .spec-btn:hover { background: #F1EAD8; }
     .spec-btn[aria-pressed="true"] {
-      background: var(--mustard);
-      color: var(--ink);
+      background: var(--burgundy);
+      color: var(--cream);
     }
     .spec-btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible {
       outline: 3px solid var(--burgundy);
@@ -113,8 +115,8 @@
     /* Main 3-Column Interactive Stage */
     .stage {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
-      gap: 16px;
+      grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
       align-items: stretch;
     }
     .card {
@@ -122,10 +124,10 @@
       border: var(--border);
       border-radius: 12px;
       box-shadow: var(--shadow);
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .card-kicker {
       font-family: var(--font-mono);
@@ -142,7 +144,8 @@
       border-radius: 10px;
       overflow: hidden;
       background: var(--paper);
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 16 / 10;
+      max-height: 190px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -155,27 +158,32 @@
     }
     .specimen-tag {
       position: absolute;
-      top: 10px;
-      left: 10px;
+      top: 8px;
+      left: 8px;
       background: var(--ink);
-      color: var(--paper);
+      color: var(--cream);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       padding: 4px 8px;
       border-radius: 6px;
+      max-width: calc(100% - 16px);
+      white-space: normal;
+      line-height: 1.25;
     }
 
     /* Quiz Row */
     .quiz-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       align-items: center;
     }
     .quiz-input {
-      flex: 1;
+      flex: 1 1 150px;
+      min-width: 0;
       min-height: 44px;
-      padding: 8px 12px;
+      padding: 8px 11px;
       border: var(--border);
       border-radius: 8px;
       font-family: var(--font-sans);
@@ -184,39 +192,53 @@
       color: var(--ink);
     }
     .quiz-input::placeholder { color: #3D362F; opacity: 1; }
-    .btn-primary {
+    .btn-primary, .btn-ghost {
       min-height: 44px;
-      padding: 8px 16px;
+      min-width: 44px;
+      padding: 8px 13px;
       border: var(--border);
       border-radius: 8px;
-      background: var(--burgundy);
-      color: var(--paper);
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 2px 2px 0 var(--ink);
     }
+    .btn-primary {
+      background: var(--burgundy);
+      color: var(--cream);
+    }
     .btn-primary:hover { background: var(--burgundy-dark); }
+    .btn-ghost {
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .btn-ghost:hover { background: #F1EAD8; }
+    .license-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+    }
     .quiz-feedback {
-      font-size: 14px;
+      font-size: 13.5px;
       padding: 8px 10px;
       border-radius: 8px;
       border: 1.5px solid var(--ink);
       background: var(--paper);
+      color: var(--ink);
       display: none;
     }
     .quiz-feedback.show { display: block; }
 
-    /* Locked Prediction Box */
+    /* Panel 2: Locked Prediction Box */
     .locked-box {
       background: var(--paper);
       border: 1.5px dashed var(--ink);
       border-radius: 10px;
-      padding: 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
     .model-name {
       font-family: var(--font-mono);
@@ -226,23 +248,67 @@
     }
     .pred-label {
       font-family: var(--font-display);
-      font-size: 28px;
+      font-size: 26px;
       line-height: 1.1;
       text-transform: uppercase;
       color: var(--ink);
     }
-    .lock-note {
-      font-size: 13.5px;
+    .pred-label.is-hidden {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: none;
       color: var(--muted);
-      margin: 0;
+    }
+    .lock-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .meta-pill {
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .meta-pill strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .explain-box {
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 10px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .explain-box.revealed {
+      background: #F3ECD8;
+      border-width: 2px;
+    }
+    .explain-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--burgundy);
     }
     .flip-caption {
-      font-size: 14.5px;
+      font-size: 13.5px;
       color: var(--ink);
       margin: 0;
     }
 
-    /* Key Toggle & Stamp */
+    /* Panel 3: Key Toggle & Stamp Directly Underneath */
     .key-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -250,20 +316,76 @@
     }
     .key-btn {
       min-height: 44px;
-      padding: 8px 10px;
+      min-width: 44px;
+      padding: 8px 8px;
       border: var(--border);
       border-radius: 8px;
       background: var(--paper);
       color: var(--ink);
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
     }
     .key-btn[aria-pressed="true"] {
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--burgundy);
+      color: var(--cream);
+    }
+    .key-btn:disabled {
+      background: var(--paper);
+      color: var(--muted);
+      border-style: dashed;
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    .stamp-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 6px 16px;
+      border: var(--border);
+      border-radius: 8px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .stamp.neutral {
+      background: var(--cream);
+      color: var(--muted);
+      border-style: dashed;
+      box-shadow: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .stamp.wrong { background: var(--burgundy); color: var(--cream); }
+    .stamp.correct { background: var(--green); color: var(--cream); }
+    .flip-arrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: var(--mustard);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
     }
 
     .accepted-box {
@@ -272,112 +394,132 @@
       border-radius: 8px;
       padding: 10px 12px;
       font-size: 14px;
+      flex: 1;
     }
-    .accepted-box strong { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; display: block; color: var(--muted); margin-bottom: 2px; }
-
-    .stamp-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 4px;
-    }
-    .key-status-note {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin: 0;
-    }
-    .stamp {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 46px;
-      padding: 8px 18px;
-      border: var(--border);
-      border-radius: 8px;
-      font-family: var(--font-display);
-      font-size: 24px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      box-shadow: 2px 2px 0 var(--ink);
-      transition: transform 0.18s ease, background-color 0.18s ease;
-    }
-    .stamp.wrong { background: var(--burgundy); color: var(--paper); }
-    .stamp.correct { background: var(--green); color: var(--paper); }
-    .stamp.flipping { transform: scale(1.04); }
-    .flip-arrow {
+    .accepted-box strong {
       font-family: var(--font-mono);
       font-size: 12px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: var(--mustard);
-      color: var(--ink);
-      border: 1.5px solid var(--ink);
+      text-transform: uppercase;
+      display: block;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .key-status-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
     }
 
     /* Bottom Dumbbell + Drawers Strip */
     .bottom-strip {
       display: grid;
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-      gap: 16px;
+      grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
+      gap: 14px;
       align-items: stretch;
+    }
+    .glossary-line {
+      margin: 0;
+      padding: 7px 10px;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .chart-gate {
+      background: var(--paper);
+      border: 1.5px dashed var(--ink);
+      border-radius: 10px;
+      padding: 14px 12px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .dumbbell-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .db-row {
       display: grid;
-      grid-template-columns: 150px 1fr 90px;
+      grid-template-columns: 144px 1fr 88px;
       gap: 10px;
       align-items: center;
-      font-size: 14px;
+      font-size: 13.5px;
     }
-    .db-name { font-family: var(--font-mono); font-weight: 700; font-size: 12.5px; }
+    .db-name {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
     .db-track {
       position: relative;
-      height: 24px;
+      height: 26px;
       background: var(--paper);
       border: 1.5px solid var(--ink);
       border-radius: 999px;
     }
     .db-axis {
       display: grid;
-      grid-template-columns: 150px 1fr 90px;
+      grid-template-columns: 144px 1fr 88px;
       gap: 10px;
       align-items: center;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
     }
     .db-axis-ticks {
-      display: flex;
-      justify-content: space-between;
-      padding: 0 2px;
+      position: relative;
+      height: 20px;
+      border-top: 1.5px solid var(--ink);
     }
+    .db-tick {
+      position: absolute;
+      top: 3px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    .db-tick.edge-start { transform: none; }
+    .db-tick.edge-end { transform: translateX(-100%); }
     .db-line {
       position: absolute;
       top: 50%;
       height: 4px;
       transform: translateY(-50%);
       border-radius: 2px;
+      z-index: 1;
     }
     .db-dot {
       position: absolute;
       top: 50%;
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       transform: translate(-50%, -50%);
       border: 2px solid var(--ink);
+      z-index: 2;
+    }
+    .db-dot.new-key {
+      width: 12px;
+      height: 12px;
+      z-index: 3;
     }
     .db-dot.hollow {
+      width: 18px;
+      height: 18px;
       background: transparent;
-      border: 2px dashed var(--ink);
-      width: 15px;
-      height: 15px;
+      border: 2.5px solid var(--burgundy);
+      box-shadow: 0 0 0 1.5px var(--cream);
+      z-index: 4;
     }
     .db-delta {
       font-family: var(--font-mono);
@@ -388,28 +530,39 @@
     .db-delta.pos { color: var(--green); }
     .db-delta.neg { color: var(--burgundy); }
     .db-legend {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 6px 14px;
+      line-height: 1.4;
+    }
+    .legend-hollow {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2.5px solid var(--burgundy);
+      vertical-align: -1px;
+      margin-right: 3px;
     }
 
     .drawer-actions {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .btn-secondary {
       min-height: 44px;
-      padding: 10px 14px;
+      min-width: 44px;
+      padding: 8px 12px;
       border: var(--border);
       border-radius: 10px;
       background: var(--paper);
       color: var(--ink);
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: left;
@@ -417,20 +570,25 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       box-shadow: 2px 2px 0 var(--ink);
+    }
+    .btn-secondary > span:last-child {
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .btn-secondary:hover { background: var(--mustard); }
 
     /* Modal / Drawer */
     dialog {
-      max-width: 620px;
-      width: calc(100% - 28px);
+      max-width: 660px;
+      width: calc(100% - 24px);
       border: var(--border);
       border-radius: 14px;
       box-shadow: 6px 6px 0 var(--ink);
       background: var(--cream);
       color: var(--ink);
-      padding: 20px;
+      padding: 18px;
     }
     dialog::backdrop { background: rgba(29, 26, 23, 0.55); }
     .dlg-head {
@@ -444,7 +602,7 @@
     }
     .dlg-head h2 {
       font-family: var(--font-display);
-      font-size: 26px;
+      font-size: 24px;
       margin: 0;
       text-transform: uppercase;
     }
@@ -454,20 +612,56 @@
       border: var(--border);
       border-radius: 8px;
       background: var(--burgundy);
-      color: var(--paper);
+      color: var(--cream);
       font-family: var(--font-mono);
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
-    .flaw-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+    .flaw-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+    }
 
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .stage { grid-template-columns: 1fr; }
       .bottom-strip { grid-template-columns: 1fr; }
-      .db-row { grid-template-columns: 120px 1fr 78px; }
+      .photo-frame { max-height: 220px; }
+    }
+    @media (max-width: 480px) {
+      .shell { padding: 12px 12px 18px; }
+      .db-row {
+        grid-template-columns: 1fr auto;
+        row-gap: 4px;
+      }
+      .db-track {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+      .db-axis {
+        grid-template-columns: 1fr;
+      }
+      .db-axis > span:first-child,
+      .db-axis > span:last-child {
+        display: none;
+      }
+      .specimen-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -477,200 +671,384 @@
       <div>
         <span class="kicker">ReImageNet Explainer · arXiv:2608.13783</span>
         <h1>The Key Changed, Not the Model</h1>
-        <p class="subhead">Lock a model's prediction in place and switch only the answer key from 2009 ImageNet to 2026 ReImageNet.</p>
+        <p class="subhead">Guess (or reveal) a frozen top-1 prediction, then flip only the answer key from 2009 single-label ImageNet to 2026 multi-label ReImageNet.</p>
       </div>
       <nav class="specimen-bar" aria-label="Specimen selector">
-        <button class="spec-btn" data-idx="0" aria-pressed="true">Specimen 1</button>
-        <button class="spec-btn" data-idx="1" aria-pressed="false">Specimen 2</button>
-        <button class="spec-btn" data-idx="2" aria-pressed="false">Specimen 3</button>
-        <button class="spec-btn" data-idx="3" aria-pressed="false">Specimen 4</button>
+        <button class="spec-btn" data-idx="0" type="button" aria-pressed="true">Specimen 1</button>
+        <button class="spec-btn" data-idx="1" type="button" aria-pressed="false">Specimen 2</button>
+        <button class="spec-btn" data-idx="2" type="button" aria-pressed="false">Specimen 3</button>
+        <button class="spec-btn" data-idx="3" type="button" aria-pressed="false">Specimen 4</button>
       </nav>
     </header>
 
     <section class="stage" aria-label="Interactive key-flip explorer">
-      <!-- Column 1: Photo + Optional Human Guess -->
+      <!-- Step 1: Photo + Human Guess or Reveal -->
       <article class="card">
-        <span class="card-kicker">1. Same Pixels</span>
+        <span class="card-kicker">1. Guess What Is In Frame</span>
         <div class="photo-frame" id="photoFrame"></div>
         <div class="quiz-row">
-          <input class="quiz-input" id="guessInput" type="text" placeholder="Optional: type what you see..." aria-label="Your guess for this specimen" />
+          <input class="quiz-input" id="guessInput" type="text" placeholder="Type an object label..." aria-label="Your guess for this specimen" />
           <button class="btn-primary" id="checkBtn" type="button">Check</button>
+          <button class="btn-ghost" id="revealBtn" type="button">Reveal</button>
         </div>
+        <p class="license-note" id="licenseNote"></p>
         <div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></div>
       </article>
 
-      <!-- Column 2: Locked Model Prediction -->
+      <!-- Step 2 & 4: Locked Model Prediction + Flip Explanation -->
       <article class="card">
         <span class="card-kicker">2. Frozen Model Output</span>
         <div class="locked-box">
           <span class="model-name" id="modelName"></span>
-          <div class="pred-label" id="predLabel"></div>
-          <p class="lock-note">Weights &amp; prediction are locked. Nothing in the model changes when you toggle the key.</p>
+          <div class="pred-label is-hidden" id="predLabel"></div>
         </div>
-        <p class="flip-caption" id="flipCaption"></p>
+        <div class="lock-meta">
+          <div class="meta-pill"><strong>Weights</strong>Frozen (0 updates)</div>
+          <div class="meta-pill"><strong>Rule</strong>Top-1 in key set</div>
+        </div>
+        <div class="explain-box" id="explainBox">
+          <span class="explain-kicker" id="explainKicker"></span>
+          <p class="flip-caption" id="flipCaption"></p>
+        </div>
       </article>
 
-      <!-- Column 3: Answer Key Toggle & Verdict Stamp -->
+      <!-- Step 3: Answer Key Toggle & Verdict Stamp -->
       <article class="card">
         <span class="card-kicker">3. Grade With Answer Key</span>
         <div class="key-toggle" role="group" aria-label="Answer key selector">
-          <button class="key-btn" id="origKeyBtn" type="button" aria-pressed="true">Original Key (2009)</button>
-          <button class="key-btn" id="newKeyBtn" type="button" aria-pressed="false">New Key (2026)</button>
-        </div>
-        <div class="accepted-box">
-          <strong id="acceptedTitle">Accepted Labels (Original 2009 Key)</strong>
-          <span id="acceptedLabels"></span>
+          <button class="key-btn" id="origKeyBtn" type="button" aria-pressed="false" disabled>Original Key (2009)</button>
+          <button class="key-btn" id="newKeyBtn" type="button" aria-pressed="false" disabled>New Key (2026)</button>
         </div>
         <div class="stamp-wrap">
-          <div class="stamp wrong" id="verdictStamp">WRONG</div>
+          <div class="stamp neutral" id="verdictStamp">LOCKED</div>
           <span class="flip-arrow" id="flipBadge" hidden></span>
         </div>
-        <p class="key-status-note" id="keyStatusNote">Toggle to <strong>New Key (2026)</strong> above to see if this frozen prediction flips.</p>
+        <div class="accepted-box">
+          <strong id="acceptedTitle">Accepted Labels</strong>
+          <span id="acceptedLabels"></span>
+        </div>
+        <p class="key-status-note" id="keyStatusNote"></p>
       </article>
     </section>
 
-    <section class="bottom-strip" aria-label="Aggregate impact and background drawers">
+    <section class="bottom-strip" aria-label="Aggregate impact and companion links">
       <div class="card">
-        <span class="card-kicker">Upstream A\N Rule on Dec 2026 Release · n = 47,979 (4× Modal L40S · 7.97 min)</span>
-        <div class="dumbbell-list">
-          <div class="db-row">
-            <span class="db-name">SigLIP 2 SO400M</span>
-            <div class="db-track" aria-label="SigLIP 2 moved from 73.81% to 76.55% on 70 to 95 percent scale">
-              <!-- Scaled to 70%..95% (span=25): 73.81% -> 15.24%, 76.55% -> 26.20% -->
-              <div class="db-line" style="left: 15.24%; width: 10.96%; background: var(--green);"></div>
-              <div class="db-dot" style="left: 15.24%; background: var(--paper);" title="Original key: 73.81%"></div>
-              <div class="db-dot" style="left: 26.20%; background: var(--green);" title="New key (upstream A\N, n=47,979): 76.55% (+2.74 ± 0.26 pp McNemar 95% CI)"></div>
-            </div>
-            <span class="db-delta pos">+2.74 pp</span>
-          </div>
-          <div class="db-row">
-            <span class="db-name">EVA-02-Large</span>
-            <div class="db-track" aria-label="EVA-02-Large moved from 91.39% to 91.80% on 70 to 95 percent scale">
-              <!-- Scaled to 70%..95% (span=25): 91.39% -> 85.56%, 91.80% -> 87.20%, paper 91.38% -> 85.52% -->
-              <div class="db-line" style="left: 85.56%; width: 1.64%; background: var(--green);"></div>
-              <div class="db-dot" style="left: 85.56%; background: var(--paper);" title="Original key: 91.39%"></div>
-              <div class="db-dot" style="left: 87.20%; background: var(--green);" title="New key (upstream A\N, n=47,979): 91.80% (+0.41 ± 0.27 pp McNemar 95% CI)"></div>
-              <div class="db-dot hollow" style="left: 85.52%;" title="Paper v1 EVA-02 new key (n=48,114): 91.38% (+0.05 pp; NeurIPS blog +0.70 pp)"></div>
-            </div>
-            <span class="db-delta pos">+0.41 pp</span>
-          </div>
-          <div class="db-axis" aria-hidden="true">
-            <span></span>
-            <div class="db-axis-ticks"><span>70%</span><span>78%</span><span>86%</span><span>95%</span></div>
-            <span></span>
-          </div>
+        <span class="card-kicker" id="chartKicker">5. Aggregate Top-1 Shift Across Validation Set</span>
+        <p class="glossary-line">
+          <strong>Plain-English terms:</strong> <code>ImGT</code> = original 2009 single-label ImageNet answer key · <code>ReGT</code> = revised 2026 multi-label ReImageNet answer key · <code>A\N</code> = all 50,000 validation photos (<code>A</code>) minus 2,021 photos with no valid ImageNet-1k object (<code>N</code>: 949 empty + 1,072 uncertain-only), leaving <code>n = 47,979</code>.
+        </p>
+        <div class="chart-gate" id="chartGate" role="status">
+          Step 5 locked: submit a guess (or click Reveal) and toggle New Key (2026) above to reveal the 47,979-image aggregate totals.
         </div>
-        <div class="db-legend">
-          <span>○ Original Key</span>
-          <span>● New Key (upstream A\N, n=47,979 · ±0.26–0.27 pp CI)</span>
-          <span>◌ Our strict subset (n=45,759, -2,220 uncertain): SigLIP 2 +3.10 pp, EVA-02 +0.95 pp · Paper v1 (n=48,114): +2.61 / +0.05 pp</span>
+        <div id="chartContent" hidden>
+          <div class="dumbbell-list" id="dumbbellRows"></div>
+          <div class="db-legend" id="chartLegend"></div>
         </div>
       </div>
 
       <div class="card drawer-actions">
-        <span class="card-kicker">Go Deeper</span>
+        <span class="card-kicker">Go Deeper &amp; Sources</span>
         <button class="btn-secondary" id="openWhyBtn" type="button">
-          <span>Why was the 2009 key incomplete?</span>
+          <span>Scope, limits &amp; why the 2009 key missed</span>
           <span>Open ↗</span>
         </button>
-        <a class="btn-secondary" href="https://github.com/MacakMatous/HF-hackathon/tree/main/reimagenet-repro" target="_blank" rel="noopener">
-          <span>How it was rerun on Modal</span>
-          <span>Repo ↗</span>
+        <a class="btn-secondary" href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-repro" target="_blank" rel="noopener">
+          <span>Companion Repro Space (tables &amp; subsets)</span>
+          <span>Space ↗</span>
+        </a>
+        <a class="btn-secondary" href="https://www.image-net.org/" target="_blank" rel="noopener">
+          <span>Official ImageNet Images (licensing)</span>
+          <span>Site ↗</span>
         </a>
       </div>
     </section>
   </main>
 
-  <dialog id="whyDialog" aria-labelledby="whyTitle">
+  <dialog id="whyDialog" aria-labelledby="whyTitle" aria-describedby="whyList">
     <div class="dlg-head">
-      <h2 id="whyTitle">Why the 2009 Key Was Incomplete</h2>
-      <button class="dlg-close" id="closeWhyBtn" type="button" aria-label="Close">✕</button>
+      <h2 id="whyTitle">Why the 2009 Key Missed &amp; Scope Limits</h2>
+      <button class="dlg-close" id="closeWhyBtn" type="button" aria-label="Close dialog">✕</button>
     </div>
-    <ol class="flaw-list">
-      <li><strong>One label per photo:</strong> ImageNet-1k forced a single answer even when two clear objects appear together (like a tractor pulling a plow, or a Dalmatian behind cherries).</li>
-      <li><strong>Narrow synonyms &amp; non-expert workers:</strong> 2009 crowd workers had to pick from 1,000 unfamiliar classes, causing near-miss labels (like <em>stopwatch</em> instead of <em>digital watch</em>) and species errors (<em>Dungeness crab</em> vs. <em>rock crab</em>).</li>
-      <li><strong>Why zero-shot models jump more:</strong> Zero-shot language-vision models like SigLIP 2 gain substantially more (+2.74 pp on upstream <code>A\N</code>; +3.10 pp on strict) than ImageNet-supervised EVA-02 (+0.41 pp / +0.95 pp), consistent with broader visual-language pretraining aligning more often with newly credited secondary objects.</li>
+    <ol class="flaw-list" id="whyList">
+      <li><strong>Plain-English terms:</strong> <code>ImGT</code> is the 2009 single-label ImageNet ground truth; <code>ReGT</code> is the 2026 multi-label ReImageNet ground truth; <code>A\N</code> means all 50,000 validation images (<code>A</code>) excluding <code>N</code> (2,021 images with no clear class: 949 empty + 1,072 uncertain-only), leaving <code>n = 47,979</code> (and <code>n = 45,759</code> strict after excluding 2,220 mixed uncertain images).</li>
+      <li><strong>Single-label &amp; narrow-synset errors in 2009:</strong> ImageNet-1k forced one label per photo even when two objects share the frame (tractor + plow; cucumber + plate) and used crowd verification on single queries, leaving near-misses (<em>stopwatch</em> vs. <em>digital watch</em>) and species mix-ups (<em>Dungeness crab</em> vs. <em>rock crab</em> in <code>ILSVRC2012_val_00033712</code>).</li>
+      <li><strong>Consistent with broader pretraining:</strong> On <code>A\N</code> (<code>n = 47,979</code>), zero-shot SigLIP 2 shifts from 73.81% to 76.55% (+2.74 ± 0.263 pp; strict 74.16% to 77.26%, +3.10 ± 0.261 pp) while supervised EVA-02 shifts from 91.39% to 91.80% (+0.41 ± 0.274 pp; strict 91.63% to 92.58%, +0.95 ± 0.272 pp), consistent with zero-shot language-vision predictions aligning more often with newly credited secondary objects.</li>
+      <li><strong>Scope &amp; tolerance verdict (<span id="dialogVerdict"></span>):</strong> Evaluates 2 models only with one SigLIP 2 prompt template (<code>"a photo of a {class}."</code>) on <code>vrg-prague/ReImageNet@4230bf2</code> (4× Modal L40S, 7.8 min). Paper subset <code>48,114</code> (<code>arXiv:2608.13783v1</code> Table 1) is not reachable on any released dataset commit; following the 7 Dec 2026 dataset update (5,931 images modified), EVA-02 (+0.41 pp) sits below the 0.7–1.4 pp tolerance band while passing the &gt;1.5 pp directional gap check.</li>
+      <li><strong>Image sources &amp; licenses (zero raw ImageNet JPEGs hosted):</strong> Specimen 1 <code>assets/plow_tractor.webp</code> (Wikimedia Commons stand-in, CC BY-SA 4.0); Specimen 2 <code>assets/digital_watch.webp</code> (Wikimedia Commons stand-in, CC BY-SA 4.0); Specimen 3 inline SVG (author-drawn illustration stand-in, CC BY 4.0; prediction from real validation JPEG <code>ILSVRC2012_val_00035698.JPEG</code>); Specimen 4 <code>assets/rock_crab.webp</code> (Wikimedia Commons stand-in, CC BY-SA 2.0). Official validation images live at image-net.org.</li>
     </ol>
   </dialog>
 
   <script>
+    /* Mirrors reimagenet-repro/harbor_task/results.json */
+    const RESULTS_DATA = {
+      dataset_revision: "4230bf2b5f558681e4fd04078bbd5de5137d84f6",
+      hardware: "4× Modal L40S",
+      runtime_min: 7.8,
+      total_seen: 50000,
+      empty_raw_count: 949,
+      only_neg1_count: 1072,
+      an_count: 47979,
+      strict_an_count: 45759,
+      strict_neg1_excluded_n: 2220,
+      reported: {
+        source: "arXiv:2608.13783v1, Table 1",
+        an_count: 48114,
+        siglip2_imgt_top1: 85.82,
+        siglip2_regt_top1: 88.43,
+        siglip2_delta_pp: 2.61,
+        eva02_imgt_top1: 91.33,
+        eva02_regt_top1: 91.38,
+        eva02_delta_pp: 0.05
+      },
+      measured: {
+        an_count: 47979,
+        siglip2_delta_pp: 2.74,
+        eva02_delta_pp: 0.41
+      },
+      tolerance: {
+        siglip2_delta_abs_tol_pp: 0.5,
+        supervised_delta_range_pp: [0.7, 1.4],
+        directional_min_lang_delta_pp: 1.5,
+        directional_min_gap_pp: 1.5
+      },
+      rows: [
+        {
+          id: "siglip2_so400m",
+          name: "SigLIP 2 SO400M",
+          imgt_top1: 73.81,
+          regt_top1: 76.55,
+          delta: 2.74,
+          ci95_pp: 0.263,
+          strict_delta: 3.10,
+          strict_ci95_pp: 0.261,
+          paper_delta_pp: 2.61,
+          paper_note: "single-template run vs. multi-template Table 1 Δ +2.61 pp (85.82% → 88.43%)"
+        },
+        {
+          id: "eva02_large",
+          name: "EVA-02-Large",
+          imgt_top1: 91.39,
+          regt_top1: 91.80,
+          delta: 0.41,
+          ci95_pp: 0.274,
+          strict_delta: 0.95,
+          strict_ci95_pp: 0.272,
+          paper_delta_pp: 0.05,
+          paper_note: "Table 1 Δ +0.05 pp (91.33% → 91.38%)"
+        }
+      ]
+    };
+
+    function evaluateVerdict(d) {
+      const m = d.measured;
+      const r = d.reported;
+      const t = d.tolerance;
+      const sigOk = Math.abs(m.siglip2_delta_pp - r.siglip2_delta_pp) <= t.siglip2_delta_abs_tol_pp;
+      const evaOk = m.eva02_delta_pp >= t.supervised_delta_range_pp[0] && m.eva02_delta_pp <= t.supervised_delta_range_pp[1];
+      const nOk = m.an_count === r.an_count;
+      if (sigOk && evaOk && nOk) return "reproduced";
+      const dirOk = m.siglip2_delta_pp >= t.directional_min_lang_delta_pp &&
+                    m.siglip2_delta_pp > m.eva02_delta_pp + t.directional_min_gap_pp;
+      return dirOk ? "partially reproduced" : "not reproduced";
+    }
+
+    function renderChart() {
+      const d = RESULTS_DATA;
+      const verdict = evaluateVerdict(d);
+      document.getElementById("dialogVerdict").textContent = verdict;
+      document.getElementById("chartKicker").textContent =
+        `5. Measured Top-1 Shift · n = ${d.an_count.toLocaleString("en-US")} A\\N (${d.hardware} · ${d.runtime_min.toFixed(1)} min)`;
+
+      const pts = d.rows.flatMap((r) => [r.imgt_top1, r.regt_top1, r.imgt_top1 + r.paper_delta_pp]);
+      const step = 5;
+      const pad = 1;
+      const axisMin = Math.floor((Math.min(...pts) - pad) / step) * step;
+      const axisMax = Math.ceil((Math.max(...pts) + pad) / step) * step;
+      const span = axisMax - axisMin;
+      const toPct = (v) => ((v - axisMin) / span) * 100;
+
+      const rowsEl = document.getElementById("dumbbellRows");
+      const rowHtml = d.rows.map((r) => {
+        const xOrig = toPct(r.imgt_top1);
+        const xNew = toPct(r.regt_top1);
+        const paperTargetVal = Number((r.imgt_top1 + r.paper_delta_pp).toFixed(2));
+        const xPaperDelta = toPct(paperTargetVal);
+        const lineLeft = Math.min(xOrig, xNew);
+        const lineWidth = Math.abs(xNew - xOrig);
+        const sign = r.delta >= 0 ? "+" : "";
+        const paperSign = r.paper_delta_pp >= 0 ? "+" : "";
+        const aria = `${r.name}: Original 2009 key (ImGT) ${r.imgt_top1.toFixed(2)}%, New 2026 key (ReGT) ${r.regt_top1.toFixed(2)}%, measured shift ${sign}${r.delta.toFixed(2)} percentage points (±${r.ci95_pp.toFixed(3)} pp 95% CI); baseline-anchored paper delta target (${d.reported.source}) ${paperSign}${r.paper_delta_pp.toFixed(2)} percentage points at ${paperTargetVal.toFixed(2)}%.`;
+
+        return `
+          <div class="db-row">
+            <span class="db-name">${r.name}</span>
+            <div class="db-track" role="img" aria-label="${aria}">
+              <div class="db-line" style="left: ${lineLeft.toFixed(2)}%; width: ${lineWidth.toFixed(2)}%; background: var(--green);"></div>
+              <div class="db-dot" style="left: ${xOrig.toFixed(2)}%; background: var(--cream);" title="Original 2009 key (ImGT): ${r.imgt_top1.toFixed(2)}%"></div>
+              <div class="db-dot new-key" style="left: ${xNew.toFixed(2)}%; background: var(--green);" title="New 2026 key (ReGT, n = ${d.an_count.toLocaleString("en-US")}): ${r.regt_top1.toFixed(2)}% (${sign}${r.delta.toFixed(2)} ± ${r.ci95_pp.toFixed(3)} pp)"></div>
+              <div class="db-dot hollow" style="left: ${xPaperDelta.toFixed(2)}%;" title="Paper Δ target (${d.reported.source}, n = ${d.reported.an_count.toLocaleString("en-US")}): ImGT + ${paperSign}${r.paper_delta_pp.toFixed(2)} pp = ${paperTargetVal.toFixed(2)}% (${r.paper_note})"></div>
+            </div>
+            <span class="db-delta ${r.delta >= 0 ? "pos" : "neg"}">${sign}${r.delta.toFixed(2)} pp</span>
+          </div>`;
+      }).join("");
+
+      const ticks = [];
+      for (let t = axisMin; t <= axisMax; t += step) {
+        const pct = toPct(t);
+        const edgeCls = t === axisMin ? " edge-start" : (t === axisMax ? " edge-end" : "");
+        ticks.push(`<span class="db-tick${edgeCls}" style="left: ${pct.toFixed(2)}%;">${t}%</span>`);
+      }
+
+      rowsEl.innerHTML = `${rowHtml}
+        <div class="db-axis">
+          <span>Axis (Top-1 %)</span>
+          <div class="db-axis-ticks">${ticks.join("")}</div>
+          <span>Δ (ReGT−ImGT)</span>
+        </div>`;
+
+      const sig = d.rows[0];
+      const eva = d.rows[1];
+      document.getElementById("chartLegend").innerHTML = `
+        <span>○ Original 2009 Key (ImGT)</span>
+        <span>● New 2026 Key (ReGT, n = ${d.an_count.toLocaleString("en-US")}: SigLIP 2 ±${sig.ci95_pp.toFixed(3)} pp, EVA-02 ±${eva.ci95_pp.toFixed(3)} pp 95% CI)</span>
+        <span><span class="legend-hollow" aria-hidden="true"></span>Paper Δ Target (${d.reported.source}, n = ${d.reported.an_count.toLocaleString("en-US")}: ImGT + ${sig.paper_delta_pp.toFixed(2)} / +${eva.paper_delta_pp.toFixed(2)} pp)</span>
+        <span>Strict subset (n = ${d.strict_an_count.toLocaleString("en-US")}): SigLIP 2 +${sig.strict_delta.toFixed(2)} ± ${sig.strict_ci95_pp.toFixed(3)} pp, EVA-02 +${eva.strict_delta.toFixed(2)} ± ${eva.strict_ci95_pp.toFixed(3)} pp · Verdict: <strong id="computedVerdict">${verdict}</strong></span>
+      `;
+    }
+
     const CASES = [
       {
         tag: "Specimen 1 · ILSVRC2012_val_00027610",
         img: "assets/plow_tractor.webp",
-        alt: "A tractor pulling a plow across a field",
-        model: "SigLIP 2 (Zero-Shot)",
+        alt: "Stand-in photo of a tractor pulling a plow across a field",
+        credit: "Stand-in photo: Wikimedia Commons (CC BY-SA 4.0) · Prediction from ILSVRC2012_val_00027610.JPEG.",
+        model: "SigLIP 2 SO400M (Zero-Shot)",
         pred: "tractor",
         origAccepted: "plow",
         newAccepted: "plow, tractor",
+        origList: ["plow"],
+        newList: ["plow", "tractor"],
+        synonyms: {
+          "plough": "plow",
+          "farm plow": "plow",
+          "farm plough": "plow",
+          "farm tractor": "tractor",
+          "agricultural tractor": "tractor"
+        },
         origOk: false,
         newOk: true,
         flipLabel: "WRONG → CORRECT",
-        caption: "Both a tractor and a plow are clearly visible. The 2009 key only listed 'plow', so SigLIP 2 was marked wrong until the key was fixed."
+        caption: "Both a tractor and a plow appear in frame. The 2009 key only listed 'plow', marking SigLIP 2 wrong until ReImageNet credited both objects."
       },
       {
         tag: "Specimen 2 · ILSVRC2012_val_00049993",
         img: "assets/digital_watch.webp",
-        alt: "Close-up of a digital wristwatch",
-        model: "SigLIP 2 (Zero-Shot)",
+        alt: "Stand-in close-up photo of a digital wristwatch",
+        credit: "Stand-in photo: Wikimedia Commons (CC BY-SA 4.0) · Prediction from ILSVRC2012_val_00049993.JPEG.",
+        model: "SigLIP 2 SO400M (Zero-Shot)",
         pred: "digital watch",
         origAccepted: "stopwatch",
         newAccepted: "digital watch",
+        origList: ["stopwatch"],
+        newList: ["digital watch"],
+        synonyms: {
+          "stop watch": "stopwatch",
+          "timer": "stopwatch",
+          "watch": "digital watch",
+          "wristwatch": "digital watch",
+          "wrist watch": "digital watch",
+          "digital wristwatch": "digital watch"
+        },
         origOk: false,
         newOk: true,
         flipLabel: "WRONG → CORRECT",
-        caption: "The 2009 key picked the narrow label 'stopwatch'. Updating the key to 'digital watch' flips the exact same prediction to correct."
+        caption: "The 2009 key assigned the narrow label 'stopwatch'. Updating the key to 'digital watch' flips the exact same frozen prediction to correct."
       },
       {
-        tag: "Specimen 3 · Beyer et al. (2020) Classic",
-        svg: `<svg viewBox="0 0 400 300" role="img" aria-label="Illustration of a Dalmatian dog behind a bowl of cherries">
-          <rect width="400" height="300" fill="#F8F4EC"/>
-          <ellipse cx="200" cy="125" rx="75" ry="62" fill="#FFFDF8" stroke="#1D1A17" stroke-width="3"/>
-          <circle cx="170" cy="110" r="9" fill="#1D1A17"/><circle cx="230" cy="110" r="9" fill="#1D1A17"/>
-          <ellipse cx="145" cy="115" rx="18" ry="34" fill="#1D1A17"/>
-          <ellipse cx="255" cy="115" rx="18" ry="34" fill="#1D1A17"/>
-          <circle cx="200" cy="138" r="10" fill="#1D1A17"/>
-          <circle cx="185" cy="88" r="6" fill="#1D1A17"/><circle cx="218" cy="95" r="5" fill="#1D1A17"/>
-          <path d="M125 225 Q200 265 275 225 L260 260 Q200 280 140 260 Z" fill="#D0A840" stroke="#1D1A17" stroke-width="3"/>
-          <circle cx="180" cy="215" r="16" fill="#80253B" stroke="#1D1A17" stroke-width="2.5"/>
-          <circle cx="215" cy="215" r="16" fill="#80253B" stroke="#1D1A17" stroke-width="2.5"/>
-          <path d="M180 199 Q198 168 205 172 Q212 185 215 199" fill="none" stroke="#2E6B4F" stroke-width="3"/>
+        tag: "Specimen 3 · ILSVRC2012_val_00035698 · Illustration Only",
+        svg: `<svg viewBox="0 0 400 250" role="img" aria-label="Illustration stand-in showing sliced cucumbers arranged on a ceramic plate">
+          <rect width="400" height="250" fill="#F8F4EC"/>
+          <ellipse cx="200" cy="136" rx="134" ry="74" fill="#FFFDF8" stroke="#1D1A17" stroke-width="3.5"/>
+          <ellipse cx="200" cy="136" rx="98" ry="50" fill="#F1EAD8" stroke="#1D1A17" stroke-width="2"/>
+          <rect x="118" y="106" width="112" height="32" rx="16" fill="#215E43" stroke="#1D1A17" stroke-width="3"/>
+          <circle cx="242" cy="126" r="22" fill="#D0A840" stroke="#215E43" stroke-width="6"/>
+          <circle cx="212" cy="146" r="22" fill="#FFFDF8" stroke="#215E43" stroke-width="6"/>
+          <circle cx="176" cy="148" r="21" fill="#FFFDF8" stroke="#215E43" stroke-width="6"/>
+          <circle cx="212" cy="146" r="7" fill="#D0A840"/>
+          <circle cx="176" cy="148" r="7" fill="#D0A840"/>
         </svg>`,
-        model: "Zero-Shot / Human Eye",
-        pred: "dalmatian",
-        origAccepted: "cherry",
-        newAccepted: "cherry, dalmatian",
+        credit: "Illustration only: author-drawn SVG stand-in (CC BY 4.0) · Prediction from real val JPEG ILSVRC2012_val_00035698.JPEG (not run on SVG).",
+        model: "SigLIP 2 SO400M (Zero-Shot)",
+        pred: "plate",
+        origAccepted: "cucumber",
+        newAccepted: "plate, cucumber",
+        origList: ["cucumber"],
+        newList: ["plate", "cucumber"],
+        synonyms: {
+          "cuke": "cucumber",
+          "cucumbers": "cucumber",
+          "sliced cucumber": "cucumber",
+          "dish": "plate",
+          "platter": "plate",
+          "dinner plate": "plate"
+        },
         origOk: false,
         newOk: true,
         flipLabel: "WRONG → CORRECT",
-        caption: "A Dalmatian and cherries share the frame, but ImageNet-1k only allowed one label ('cherry'). Multi-label grading fixes this."
+        caption: "In ILSVRC2012_val_00035698.JPEG, cucumbers sit on a plate. The 2009 key credited only 'cucumber', so SigLIP 2's 'plate' prediction flipped from wrong to correct once ReImageNet credited both."
       },
       {
         tag: "Specimen 4 · ILSVRC2012_val_00033712",
         img: "assets/rock_crab.webp",
-        alt: "A rock crab on a coastal surface",
+        alt: "Stand-in photo of an Atlantic rock crab on a coastal rock",
+        credit: "Stand-in photo: Wikimedia Commons (CC BY-SA 2.0) · Prediction from ILSVRC2012_val_00033712.JPEG.",
         model: "EVA-02-Large (Supervised)",
         pred: "Dungeness crab",
         origAccepted: "Dungeness crab",
-        newAccepted: "rock crab, seashore, lakeside, sweatshirt",
+        newAccepted: "rock crab, sweatshirt, lakeside, seashore",
+        origList: ["Dungeness crab"],
+        newList: ["rock crab", "sweatshirt", "lakeside", "seashore"],
+        synonyms: {
+          "cancer magister": "Dungeness crab",
+          "cancer irroratus": "rock crab",
+          "atlantic rock crab": "rock crab",
+          "crab": "rock crab",
+          "coast": "seashore",
+          "seacoast": "seashore",
+          "sea coast": "seashore",
+          "beach": "seashore",
+          "shore": "seashore",
+          "lakeshore": "lakeside",
+          "hoodie": "sweatshirt",
+          "sweater": "sweatshirt"
+        },
         origOk: true,
         newOk: false,
         flipLabel: "CORRECT → WRONG",
-        caption: "Not every flip is upward! ImageNet-1k mislabeled this rock crab as 'Dungeness crab'. Supervised EVA-02 matched the 2009 label, so fixing the key flips it to wrong (included in both n=47,979 and strict n=45,759 subsets)."
+        caption: "Flips go both ways: 2009 crowd workers mislabeled this rock crab as 'Dungeness crab'. Supervised EVA-02 predicted 'Dungeness crab', so fixing the key flips its grade from correct to wrong."
       }
     ];
 
+    /* Enforced progression:
+       stepState 0: initial / reset (prediction hidden, key toggle disabled, stamp/labels neutral, flip explanation hidden, aggregate chart locked)
+       stepState 1: guess submitted or Reveal clicked (prediction shown, 2009 key verdict & label shown, key toggle enabled; flip explanation & aggregate chart still locked)
+       stepState 2: New Key (2026) toggled (flip explanation shown & aggregate dumbbell chart unlocked) */
     let currentIdx = 0;
+    let stepState = 0;
     let useNewKey = false;
-    let hasRevealed = false;
+    let dialogOpener = null;
 
     const specBtns = document.querySelectorAll(".spec-btn");
     const photoFrame = document.getElementById("photoFrame");
+    const licenseNote = document.getElementById("licenseNote");
     const guessInput = document.getElementById("guessInput");
     const checkBtn = document.getElementById("checkBtn");
+    const revealBtn = document.getElementById("revealBtn");
     const quizFeedback = document.getElementById("quizFeedback");
     const modelName = document.getElementById("modelName");
     const predLabel = document.getElementById("predLabel");
+    const explainBox = document.getElementById("explainBox");
+    const explainKicker = document.getElementById("explainKicker");
     const flipCaption = document.getElementById("flipCaption");
     const origKeyBtn = document.getElementById("origKeyBtn");
     const newKeyBtn = document.getElementById("newKeyBtn");
@@ -679,7 +1057,39 @@
     const verdictStamp = document.getElementById("verdictStamp");
     const flipBadge = document.getElementById("flipBadge");
     const keyStatusNote = document.getElementById("keyStatusNote");
+    const chartGate = document.getElementById("chartGate");
+    const chartContent = document.getElementById("chartContent");
     const whyDialog = document.getElementById("whyDialog");
+    const openWhyBtn = document.getElementById("openWhyBtn");
+    const closeWhyBtn = document.getElementById("closeWhyBtn");
+
+    function normalizeTerm(str) {
+      return str
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, " ")
+        .replace(/-/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function resolveTerm(rawPart, c) {
+      const norm = normalizeTerm(rawPart);
+      if (!norm) return null;
+      for (const lbl of c.origList) {
+        if (normalizeTerm(lbl) === norm) {
+          return { canonical: lbl, viaSynonym: false };
+        }
+      }
+      for (const lbl of c.newList) {
+        if (normalizeTerm(lbl) === norm) {
+          return { canonical: lbl, viaSynonym: false };
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(c.synonyms, norm)) {
+        return { canonical: c.synonyms[norm], viaSynonym: true, typed: norm };
+      }
+      return null;
+    }
 
     function render() {
       const c = CASES[currentIdx];
@@ -690,68 +1100,184 @@
       } else {
         photoFrame.innerHTML = `${c.svg}<span class="specimen-tag">${c.tag}</span>`;
       }
+      licenseNote.textContent = c.credit;
 
-      modelName.textContent = c.model;
-      predLabel.textContent = `"${c.pred}"`;
-      flipCaption.textContent = hasRevealed
-        ? c.caption
-        : "This prediction is frozen. Toggle the answer key in Panel 3 to see whether the grade flips.";
+      if (stepState === 0) {
+        modelName.textContent = "Step 2 Locked · No Spoiler";
+        predLabel.textContent = "Commit a guess or click Reveal to unlock";
+        predLabel.classList.add("is-hidden");
 
-      origKeyBtn.setAttribute("aria-pressed", String(!useNewKey));
-      newKeyBtn.setAttribute("aria-pressed", String(useNewKey));
-      acceptedTitle.textContent = useNewKey ? "Accepted Labels (Revised 2026 Key)" : "Accepted Labels (Original 2009 Key)";
-      acceptedLabels.textContent = useNewKey ? c.newAccepted : c.origAccepted;
+        explainBox.classList.remove("revealed");
+        explainKicker.textContent = "4. Flip Explanation (Locked)";
+        flipCaption.textContent = "Unlock Step 2 first, then toggle New Key (2026) in Panel 3 to see why the grade changes.";
 
-      const isOk = useNewKey ? c.newOk : c.origOk;
-      verdictStamp.textContent = isOk ? "CORRECT" : "WRONG";
-      verdictStamp.className = `stamp ${isOk ? "correct" : "wrong"} flipping`;
-      setTimeout(() => verdictStamp.classList.remove("flipping"), 180);
-      flipBadge.hidden = !hasRevealed;
-      flipBadge.textContent = c.flipLabel;
-      keyStatusNote.innerHTML = hasRevealed
-        ? "Same model prediction, different grading key."
-        : "Toggle to <strong>New Key (2026)</strong> above to see if this frozen prediction flips.";
+        origKeyBtn.disabled = true;
+        newKeyBtn.disabled = true;
+        origKeyBtn.setAttribute("aria-pressed", "false");
+        newKeyBtn.setAttribute("aria-pressed", "false");
+
+        verdictStamp.textContent = "AWAITING GUESS";
+        verdictStamp.className = "stamp neutral";
+        flipBadge.hidden = true;
+        acceptedTitle.textContent = "Accepted Labels (Hidden Before Guess)";
+        acceptedLabels.textContent = "Hidden to avoid spoilers — enter a guess or click Reveal.";
+        keyStatusNote.textContent = "Step 3 unlocks as soon as you commit a guess or click Reveal.";
+      } else {
+        modelName.textContent = c.model;
+        predLabel.textContent = `"${c.pred}"`;
+        predLabel.classList.remove("is-hidden");
+
+        origKeyBtn.disabled = false;
+        newKeyBtn.disabled = false;
+        origKeyBtn.setAttribute("aria-pressed", String(!useNewKey));
+        newKeyBtn.setAttribute("aria-pressed", String(useNewKey));
+
+        const isOk = useNewKey ? c.newOk : c.origOk;
+        verdictStamp.textContent = isOk ? "CORRECT" : "WRONG";
+        verdictStamp.className = `stamp ${isOk ? "correct" : "wrong"}`;
+        flipBadge.hidden = !useNewKey;
+        flipBadge.textContent = c.flipLabel;
+
+        acceptedTitle.textContent = useNewKey
+          ? "Accepted Labels (Revised 2026 Key)"
+          : "Accepted Labels (Original 2009 Key)";
+        acceptedLabels.textContent = useNewKey ? c.newAccepted : c.origAccepted;
+
+        if (useNewKey && stepState >= 2) {
+          explainBox.classList.add("revealed");
+          explainKicker.textContent = "4. Why the Grade Flipped (2026 Key)";
+          flipCaption.textContent = c.caption;
+          keyStatusNote.textContent = "Same frozen model output, re-graded against the multi-label 2026 key.";
+        } else {
+          explainBox.classList.remove("revealed");
+          explainKicker.textContent = "4. Flip Explanation (Toggle 2026 Key)";
+          flipCaption.textContent = "Weights and top-1 prediction stay frozen. Click New Key (2026) in Panel 3 to reveal why the grade flips.";
+          keyStatusNote.innerHTML = "Now click <strong>New Key (2026)</strong> above to re-grade this frozen prediction and unlock the aggregate chart.";
+        }
+      }
+
+      const showAggregate = stepState >= 2;
+      chartGate.hidden = showAggregate;
+      chartContent.hidden = !showAggregate;
+    }
+
+    function resetSpecimen(idx) {
+      currentIdx = idx;
+      stepState = 0;
+      useNewKey = false;
+      guessInput.value = "";
+      quizFeedback.classList.remove("show");
+      quizFeedback.textContent = "";
+      render();
     }
 
     specBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        currentIdx = Number(btn.dataset.idx);
-        useNewKey = false;
-        hasRevealed = false;
-        guessInput.value = "";
-        quizFeedback.classList.remove("show");
-        quizFeedback.textContent = "";
-        render();
+        resetSpecimen(Number(btn.dataset.idx));
       });
     });
 
-    origKeyBtn.addEventListener("click", () => { useNewKey = false; render(); });
-    newKeyBtn.addEventListener("click", () => { useNewKey = true; hasRevealed = true; render(); });
+    origKeyBtn.addEventListener("click", () => {
+      if (stepState < 1) return;
+      useNewKey = false;
+      render();
+    });
+
+    newKeyBtn.addEventListener("click", () => {
+      if (stepState < 1) return;
+      useNewKey = true;
+      if (stepState < 2) stepState = 2;
+      render();
+    });
 
     function checkGuess() {
-      const val = guessInput.value.trim().toLowerCase();
+      const raw = guessInput.value.trim();
       const c = CASES[currentIdx];
-      if (!val) {
-        quizFeedback.textContent = `Original 2009 key: "${c.origAccepted}". Revised 2026 key: "${c.newAccepted}".`;
-      } else if (c.origAccepted.includes(val)) {
-        quizFeedback.textContent = `✓ Matches the 2009 key ("${c.origAccepted}"). Revised 2026 key accepts: "${c.newAccepted}".`;
-      } else if (c.newAccepted.includes(val)) {
-        quizFeedback.textContent = `✗ Marked wrong by 2009 key (only accepted "${c.origAccepted}"), but ✓ accepted by the 2026 key ("${c.newAccepted}")!`;
-      } else {
-        quizFeedback.textContent = `You wrote "${val}". 2009 key: "${c.origAccepted}" · 2026 key: "${c.newAccepted}".`;
+      if (!raw) {
+        quizFeedback.textContent = "Type a whole-word label guess first, or click Reveal to unlock the frozen model prediction.";
+        quizFeedback.classList.add("show");
+        return;
       }
+
+      if (stepState < 1) {
+        stepState = 1;
+        useNewKey = false;
+      }
+
+      const parts = raw.split(/\b(?:and)\b|[,/&+]+/i).map((p) => p.trim()).filter(Boolean);
+      const candidates = parts.length > 1 ? [raw, ...parts] : [raw];
+      let matched = null;
+      for (const cand of candidates) {
+        const res = resolveTerm(cand, c);
+        if (res) {
+          matched = res;
+          break;
+        }
+      }
+
+      if (matched) {
+        const inOrig = c.origList.some((l) => normalizeTerm(l) === normalizeTerm(matched.canonical));
+        const inNew = c.newList.some((l) => normalizeTerm(l) === normalizeTerm(matched.canonical));
+        const matchNote = matched.viaSynonym
+          ? `Matched "${matched.canonical}" (via synonym "${matched.typed}")`
+          : `Matched exact label "${matched.canonical}"`;
+
+        if (inOrig && inNew) {
+          quizFeedback.textContent = `${matchNote}: accepted by the 2009 key ("${c.origAccepted}") and retained in 2026. Toggle New Key (2026) in Panel 3 to see every accepted label.`;
+        } else if (inOrig && !inNew) {
+          quizFeedback.textContent = `${matchNote}: accepted by the 2009 key ("${c.origAccepted}"), which 2026 revises. Toggle New Key (2026) in Panel 3 to compare!`;
+        } else {
+          quizFeedback.textContent = `${matchNote}: marked WRONG by the single-label 2009 key ("${c.origAccepted}"), and credited under the 2026 key! Toggle New Key (2026) in Panel 3.`;
+        }
+      } else {
+        quizFeedback.textContent = `No exact or synonym match for "${raw}" (whole-word matching only, not substrings). 2009 key accepted "${c.origAccepted}" — toggle New Key (2026) in Panel 3 to compare.`;
+      }
+
       quizFeedback.classList.add("show");
+      render();
+    }
+
+    function revealPrediction() {
+      if (stepState < 1) {
+        stepState = 1;
+        useNewKey = false;
+      }
+      const c = CASES[currentIdx];
+      quizFeedback.textContent = `Revealed frozen prediction (${c.model}: "${c.pred}"). Toggle New Key (2026) in Panel 3 to re-grade it.`;
+      quizFeedback.classList.add("show");
+      render();
     }
 
     checkBtn.addEventListener("click", checkGuess);
-    guessInput.addEventListener("keydown", (e) => { if (e.key === "Enter") checkGuess(); });
+    revealBtn.addEventListener("click", revealPrediction);
+    guessInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        checkGuess();
+      }
+    });
 
-    document.getElementById("openWhyBtn").addEventListener("click", () => whyDialog.showModal());
-    document.getElementById("closeWhyBtn").addEventListener("click", () => whyDialog.close());
+    openWhyBtn.addEventListener("click", () => {
+      dialogOpener = document.activeElement;
+      whyDialog.showModal();
+      closeWhyBtn.focus();
+    });
+
+    closeWhyBtn.addEventListener("click", () => {
+      whyDialog.close();
+    });
+
     whyDialog.addEventListener("click", (e) => {
       if (e.target === whyDialog) whyDialog.close();
     });
 
+    whyDialog.addEventListener("close", () => {
+      if (dialogOpener && typeof dialogOpener.focus === "function") {
+        dialogOpener.focus();
+      }
+    });
+
+    renderChart();
     render();
   </script>
 </body>

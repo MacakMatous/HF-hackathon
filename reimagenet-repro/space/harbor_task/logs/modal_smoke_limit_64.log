@@ -1,0 +1,163 @@
+✓ Initialized. View run at 
+https://modal.com/apps/macakmatous/main/ap-V2cqWrNNV7b4ZtWqmxJF8F
+✓ Created objects.
+├── ✓ Uploaded 
+│   <HOME>/HF-hackathon/reimagenet-repro/harbor_task/modal_runner.py
+├── ✓ Created Function run_eval_shard.
+└── ✓ Created Function run_eval.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+{
+  "claim_id": "reimagenet_imgt_to_regt_shift",
+  "dataset_repo": "vrg-prague/ReImageNet",
+  "dataset_revision": "4230bf2b5f558681e4fd04078bbd5de5137d84f6",
+  "git_commit": "5c2779efa43a4b0448cc7de9e62675da6385ce64",
+  "seed": 42,
+  "reported": {
+    "claim": "On A \\ N (48,114 images), switching from original single-label ImGT to multilabel ReGT raises top-1 accuracy substantially more for zero-shot language-vision models than for supervised ImageNet classifiers (supervised top-1 rises 0.7-1.4 pp in camera-ready abstract).",
+    "source": "arXiv:2608.13783v1, Table 1 (p. 7) & NeurIPS 2026 camera-ready abstract",
+    "an_count": 48114,
+    "siglip2_imgt_top1": 85.82,
+    "siglip2_regt_top1": 88.43,
+    "siglip2_delta_pp": 2.61,
+    "eva02_imgt_top1": 91.33,
+    "eva02_regt_top1": 91.38,
+    "eva02_delta_pp": 0.05,
+    "supervised_delta_range_pp": [
+      0.7,
+      1.4
+    ],
+    "secondary_notes": {
+      "neurips_blog_table": {
+        "source": "NeurIPS 2026 project blog table (secondary reference only)",
+        "siglip2_delta_pp": 3.56,
+        "eva02_delta_pp": 0.7
+      }
+    }
+  },
+  "measured": {
+    "siglip2_delta_pp": -1.61,
+    "eva02_delta_pp": -6.45,
+    "an_count": 62
+  },
+  "tolerance": {
+    "siglip2_delta_abs_tol_pp": 0.5,
+    "supervised_delta_range_pp": [
+      0.7,
+      1.4
+    ],
+    "directional_min_lang_delta_pp": 1.5,
+    "directional_min_gap_pp": 1.5,
+    "rule": "reproduced iff |siglip2_delta_pp - reported.siglip2_delta_pp| <= 0.5, 0.7 <= eva02_delta_pp <= 1.4, and an_count == reported.an_count; partially reproduced iff directional falsification check (siglip2_delta_pp >= 1.5 and siglip2_delta_pp > eva02_delta_pp + 1.5) passes while supervised range or exact A\\N count misses; not reproduced otherwise."
+  },
+  "verdict": "not reproduced",
+  "verdict_reason": "Directional falsification criterion failed.",
+  "entrypoint": "bash harbor_task/run.sh",
+  "hardware": "1x Modal L40S",
+  "runtime_min": 2.47,
+  "smoke": true,
+  "strict_an": false,
+  "subset_mode": "no_strict_an",
+  "subset_n": 62,
+  "neg1_excluded_n": 0,
+  "num_shards": 1,
+  "total_seen": 64,
+  "an_count": 62,
+  "empty_raw_count": 2,
+  "only_neg1_count": 0,
+  "any_ge0_count": 62,
+  "neg1_excluded_count": 0,
+  "models": {
+    "eva02_large": {
+      "imgt_top1": 98.39,
+      "regt_top1": 91.94,
+      "delta": -6.45,
+      "n01_wrong_to_right": 1,
+      "n10_right_to_wrong": 5,
+      "mcnemar_ci95_pp": 7.575
+    },
+    "siglip2_so400m": {
+      "imgt_top1": 79.03,
+      "regt_top1": 77.42,
+      "delta": -1.61,
+      "n01_wrong_to_right": 2,
+      "n10_right_to_wrong": 3,
+      "mcnemar_ci95_pp": 7.057
+    }
+  },
+  "subsets": {
+    "no_strict_an": {
+      "description": "Upstream eval_reimagenet A\\N definition: valid_labels = reannotated_labels - {-1}, len(valid_labels) >= 1 (excludes empty [] and [-1]-only rows in N; retains images mixing >=0 with -1).",
+      "subset_n": 62,
+      "neg1_excluded_n": 0,
+      "eva02_delta_pp": -6.45,
+      "eva02_mcnemar_ci95_pp": 7.575,
+      "siglip2_delta_pp": -1.61,
+      "siglip2_mcnemar_ci95_pp": 7.057,
+      "models": {
+        "eva02_large": {
+          "imgt_top1": 98.39,
+          "regt_top1": 91.94,
+          "delta": -6.45,
+          "n01_wrong_to_right": 1,
+          "n10_right_to_wrong": 5,
+          "mcnemar_ci95_pp": 7.575
+        },
+        "siglip2_so400m": {
+          "imgt_top1": 79.03,
+          "regt_top1": 77.42,
+          "delta": -1.61,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 3,
+          "mcnemar_ci95_pp": 7.057
+        }
+      }
+    },
+    "strict_an": {
+      "description": "Strict subset: len(valid_labels) >= 1 and zero -1 ('not sure') boxes on the image (excludes all 2,220 mixed valid + -1 images in addition to N).",
+      "subset_n": 61,
+      "neg1_excluded_n": 1,
+      "eva02_delta_pp": -6.56,
+      "eva02_mcnemar_ci95_pp": 7.697,
+      "siglip2_delta_pp": -1.64,
+      "siglip2_mcnemar_ci95_pp": 7.173,
+      "models": {
+        "eva02_large": {
+          "imgt_top1": 98.36,
+          "regt_top1": 91.8,
+          "delta": -6.56,
+          "n01_wrong_to_right": 1,
+          "n10_right_to_wrong": 5,
+          "mcnemar_ci95_pp": 7.697
+        },
+        "siglip2_so400m": {
+          "imgt_top1": 78.69,
+          "regt_top1": 77.05,
+          "delta": -1.64,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 3,
+          "mcnemar_ci95_pp": 7.173
+        }
+      }
+    }
+  },
+  "sup_deltas": [
+    -6.45
+  ],
+  "lang_deltas": [
+    -1.61
+  ],
+  "eval_seconds": 11.49,
+  "total_seconds": 148.49,
+  "projected_50k_seconds": 8973.3
+}
+Stopping app - local entrypoint completed.
+Fatal Python error: PyGILState_Release: thread state 0x2baa40003660 must be current when releasing
+Python runtime state: finalizing (tstate=0x00002ba6f0a03c18)
+
+Thread 0x00002ba6f0d2f340 (most recent call first):
+  <no Python frame>
+
+Extension modules: multidict._multidict, google._upb._message, _cbor2, numpy._core._multiarray_umath, numpy.linalg._umath_linalg, pyarrow.lib, numpy.random._common, numpy.random.bit_generator, numpy.random._bounded_integers, numpy.random._mt19937, numpy.random.mtrand, numpy.random._philox, numpy.random._pcg64, numpy.random._sfc64, numpy.random._generator, pandas._libs.tslibs.ccalendar, pandas._libs.tslibs.np_datetime, pandas._libs.tslibs.dtypes, pandas._libs.tslibs.base, pandas._libs.tslibs.nattype, pandas._libs.tslibs.timezones, pandas._libs.tslibs.fields, pandas._libs.tslibs.timedeltas, pandas._libs.tslibs.tzconversion, pandas._libs.tslibs.timestamps, pandas._libs.properties, pandas._libs.tslibs.offsets, pandas._libs.tslibs.strptime, pandas._libs.tslibs.parsing, pandas._libs.tslibs.conversion, pandas._libs.tslibs.period, pandas._libs.tslibs.vectorized, pandas._libs.ops_dispatch, pandas._libs.missing, pandas._libs.hashtable, pandas._libs.algos, pandas._libs.interval, pandas._libs.lib, pyarrow._compute, pandas._libs.ops, pandas._libs.hashing, pandas._libs.arrays, pandas._libs.tslib, pandas._libs.sparse, pandas._libs.internals, pandas._libs.indexing, pandas._libs.index, pandas._libs.writers, pandas._libs.join, pandas._libs.window.aggregations, pandas._libs.window.indexers, pandas._libs.reshape, pandas._libs.groupby, pandas._libs.json, pandas._libs.parsers, pandas._libs.testing, charset_normalizer.md, charset_normalizer.cd, requests.packages.charset_normalizer.md, requests.packages.chardet.md, requests.packages.charset_normalizer.cd, requests.packages.chardet.cd, yaml._yaml, pyarrow._parquet, pyarrow._fs, pyarrow._azurefs, pyarrow._hdfs, pyarrow._gcsfs, pyarrow._s3fs, yarl._quoting_c, propcache._helpers_c, aiohttp._http_writer, aiohttp._http_parser, aiohttp._websocket.mask, aiohttp._websocket.reader_c, frozenlist._frozenlist, xxhash._xxhash, pyarrow._json, pyarrow._acero, pyarrow._csv, pyarrow._substrait, pyarrow._dataset, pyarrow._dataset_orc, pyarrow._parquet_encryption, pyarrow._dataset_parquet_encryption, pyarrow._dataset_parquet, PIL._imaging, torch._C, torch._C._dynamo.autograd_compiler, torch._C._dynamo.eval_frame, torch._C._dynamo.guards, torch._C._dynamo.utils, torch._C._fft, torch._C._linalg, torch._C._nested, torch._C._nn, torch._C._sparse, torch._C._special, PIL._imagingft, markupsafe._speedups, sentencepiece._sentencepiece, PIL._imagingmath (total: 102)
+Runner aborted (SIGABRT), exit code: 134
+✓ App completed. View run at 
+https://modal.com/apps/macakmatous/main/ap-V2cqWrNNV7b4ZtWqmxJF8F

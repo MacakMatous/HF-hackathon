@@ -1,0 +1,257 @@
+✓ Initialized. View run at 
+https://modal.com/apps/macakmatous/main/ap-W2U73CKu0VSQBH32rmkR7E
+Building image im-0h9pKtEYQtZXJ5xiDXyIyA
+
+=> Step 0: FROM base
+
+=> Step 1: RUN python -m pip install huggingface-hub==0.30.2
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Collecting huggingface-hub==0.30.2
+  Downloading huggingface_hub-0.30.2-py3-none-any.whl.metadata (13 kB)
+Collecting filelock (from huggingface-hub==0.30.2)
+  Downloading filelock-4.5.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting fsspec>=2023.5.0 (from huggingface-hub==0.30.2)
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Requirement already satisfied: packaging>=20.9 in ./usr/local/lib/python3.11/site-packages (from huggingface-hub==0.30.2) (26.3)
+Collecting pyyaml>=5.1 (from huggingface-hub==0.30.2)
+  Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting requests (from huggingface-hub==0.30.2)
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting tqdm>=4.42.1 (from huggingface-hub==0.30.2)
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting typing-extensions>=3.7.4.3 (from huggingface-hub==0.30.2)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting charset_normalizer<4,>=2 (from requests->huggingface-hub==0.30.2)
+  Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting idna<4,>=2.5 (from requests->huggingface-hub==0.30.2)
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3<3,>=1.26 (from requests->huggingface-hub==0.30.2)
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting certifi>=2023.5.7 (from requests->huggingface-hub==0.30.2)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Downloading huggingface_hub-0.30.2-py3-none-any.whl (481 kB)
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 768.7 MB/s  0:00:00
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading filelock-4.5.0-py3-none-any.whl (249 kB)
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Installing collected packages: urllib3, typing-extensions, tqdm, pyyaml, idna, fsspec, filelock, charset_normalizer, certifi, requests, huggingface-hub
+
+Successfully installed certifi-2026.11.20 charset_normalizer-3.5.3 filelock-4.5.0 fsspec-2026.9.0 huggingface-hub-0.30.2 idna-3.22 pyyaml-6.0.4 requests-2.34.2 tqdm-4.70.1 typing-extensions-4.16.0 urllib3-2.8.0
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Saving image...
+Image saved, took 6.38s
+
+Built image im-0h9pKtEYQtZXJ5xiDXyIyA in 9.26s
+
+
+✓ Created objects.
+├── ✓ Uploaded 
+│   <HOME>/.gemini/antigravity/brain/b12e8dab-bebc-4f35-b3be-034cbb6f5971
+│   /scratch/inspect_reann.py
+└── ✓ Created Function inspect.
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/utils/_http.py", line 409, in hf_raise_for_status
+    response.raise_for_status()
+  File "/usr/local/lib/python3.11/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 401 Client Error: Unauthorized for url: https://huggingface.co/datasets/vrg-prague/ReImageNet/resolve/main/reannotation.jsonl
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/pkg/modal/_runtime/container_io_manager.py", line 1000, in handle_input_exception
+    yield
+  File "/pkg/modal/_container_entrypoint.py", line 189, in run_input_sync
+    values = io_context.call_function_sync()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pkg/modal/_runtime/container_io_manager.py", line 275, in call_function_sync
+    expected_value_or_values = self.finalized_function.callable(*args, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/inspect_reann.py", line 14, in inspect
+    reann_path = hf_hub_download("vrg-prague/ReImageNet", "reannotation.jsonl", repo_type="dataset", token=token)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 961, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 1068, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 1596, in _raise_on_head_call_error
+    raise head_call_error
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 1484, in _get_metadata_or_catch_error
+    metadata = get_hf_file_metadata(
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 1401, in get_hf_file_metadata
+    r = _request_wrapper(
+        ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 285, in _request_wrapper
+    response = _request_wrapper(
+               ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 309, in _request_wrapper
+    hf_raise_for_status(response)
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/utils/_http.py", line 426, in hf_raise_for_status
+    raise _format(GatedRepoError, message, response) from e
+huggingface_hub.errors.GatedRepoError: 401 Client Error. (Request ID: Root=1-6b1c2343-10491ed376d4d5801c405679;5da10479-7c05-4dfb-9c7d-c8d5a70c1a53)
+
+Cannot access gated repo for url https://huggingface.co/datasets/vrg-prague/ReImageNet/resolve/main/reannotation.jsonl.
+Access to dataset c1rcuslegend/ReImageNet is restricted. You must have access to it and be authenticated to access it. Please log in.
+Stopping app - uncaught exception raised locally: ExecutionError('Could not deserialize remote exception due to local error:\nEncountered an error when deserializing an object in the local environment (see above for details).\nThis can happen if your local environment does not have the remote exception definitions.\nHere is the remote traceback:\nTraceback (most recent call last):\n  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/utils/_http.py", line 409, in hf_raise_for_status\n    response.raise_for_status()\n  File "/usr/local/lib/python3.11/site-packages/requests/models.py", line 1167, in raise_for_status\n    raise HTTPError(http_error_msg, response=self)\nrequests.exceptions.HTTPError: 401 Client Error: Unauthorized for url: https://huggingface.co/datasets/vrg-prague/ReImageNet/resolve/main/reannotation.jsonl\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File "/pkg/modal/_runtime/container_io_manager.py", line 1000, in handle_input_exception\n    .
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ <HOME>/HF-hackathon/.venv/lib/python3.14/site-packages/modal/_seriali │
+│ zation.py:117 in deserialize                                                 │
+│                                                                              │
+│   116 │   try:                                                               │
+│ ❱ 117 │   │   return Unpickler(client, io.BytesIO(s)).load()                 │
+│   118 │   except AttributeError as exc:                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+TypeError: HfHubHTTPError.__init__() missing 1 required keyword-only argument: 
+'response'
+
+The above exception was the direct cause of the following exception:
+
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ <HOME>/.gemini/antigravity/brain/b12e8dab-bebc-4f35-b3be-034cbb6f5971 │
+│ /scratch/inspect_reann.py:53 in main                                         │
+│                                                                              │
+│   52 def main():                                                             │
+│ ❱ 53 │   inspect.remote()                                                    │
+│   54                                                                         │
+│                                                                              │
+│ <HOME>/HF-hackathon/.venv/lib/python3.14/site-packages/modal/_object. │
+│ py:49 in wrapped                                                             │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ <HOME>/HF-hackathon/.venv/lib/python3.14/site-packages/modal/_functio │
+│ ns.py:2106 in remote                                                         │
+│                                                                              │
+│   2105 │   │                                                                 │
+│ ❱ 2106 │   │   return await self._call_function(args, kwargs)                │
+│   2107                                                                       │
+│                                                                              │
+│ <HOME>/HF-hackathon/.venv/lib/python3.14/site-packages/modal/_functio │
+│ ns.py:2041 in _call_function                                                 │
+│                                                                              │
+│   2040 │   │                                                                 │
+│ ❱ 2041 │   │   return await invocation.run_function()                        │
+│   2042                                                                       │
+│                                                                              │
+│ <HOME>/HF-hackathon/.venv/lib/python3.14/site-packages/modal/_functio │
+│ ns.py:456 in run_function                                                    │
+│                                                                              │
+│    455 │   │   │   # No more retries left.                                   │
+│ ❱  456 │   │   │   return await _process_result(                             │
+│    457 │   │   │   │   await_response.output.result, await_response.output.d │
+│                                                                              │
+│ <HOME>/HF-hackathon/.venv/lib/python3.14/site-packages/modal/_utils/f │
+│ unction_utils.py:563 in _process_result                                      │
+│                                                                              │
+│   562 │   │   │   except DeserializationError as deser_exc:                  │
+│ ❱ 563 │   │   │   │   raise ExecutionError(                                  │
+│   564 │   │   │   │   │   "Could not deserialize remote exception due to loc │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ExecutionError: Could not deserialize remote exception due to local error:
+Encountered an error when deserializing an object in the local environment (see 
+above for details).
+This can happen if your local environment does not have the remote exception 
+definitions.
+Here is the remote traceback:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/utils/_http.py",
+line 409, in hf_raise_for_status
+    response.raise_for_status()
+  File "/usr/local/lib/python3.11/site-packages/requests/models.py", line 1167, 
+in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 401 Client Error: Unauthorized for url: 
+https://huggingface.co/datasets/vrg-prague/ReImageNet/resolve/main/reannotation.
+jsonl
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/pkg/modal/_runtime/container_io_manager.py", line 1000, in 
+handle_input_exception
+    yield
+  File "/pkg/modal/_container_entrypoint.py", line 189, in run_input_sync
+    values = io_context.call_function_sync()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pkg/modal/_runtime/container_io_manager.py", line 275, in 
+call_function_sync
+    expected_value_or_values = self.finalized_function.callable(*args, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/inspect_reann.py", line 14, in inspect
+    reann_path = hf_hub_download("vrg-prague/ReImageNet", "reannotation.jsonl", 
+repo_type="dataset", token=token)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File 
+"/usr/local/lib/python3.11/site-packages/huggingface_hub/utils/_validators.py", 
+line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File 
+"/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line
+961, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File 
+"/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line
+1068, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File 
+"/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line
+1596, in _raise_on_head_call_error
+    raise head_call_error
+  File 
+"/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line
+1484, in _get_metadata_or_catch_error
+    metadata = get_hf_file_metadata(
+               ^^^^^^^^^^^^^^^^^^^^^
+  File 
+"/usr/local/lib/python3.11/site-packages/huggingface_hub/utils/_validators.py", 
+line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File 
+"/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line
+1401, in get_hf_file_metadata
+    r = _request_wrapper(
+        ^^^^^^^^^^^^^^^^^
+  File 
+"/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line
+285, in _request_wrapper
+    response = _request_wrapper(
+               ^^^^^^^^^^^^^^^^^
+  File 
+"/usr/local/lib/python3.11/site-packages/huggingface_hub/file_download.py", line
+309, in _request_wrapper
+    hf_raise_for_status(response)
+  File "/usr/local/lib/python3.11/site-packages/huggingface_hub/utils/_http.py",
+line 426, in hf_raise_for_status
+    raise _format(GatedRepoError, message, response) from e
+huggingface_hub.errors.GatedRepoError: 401 Client Error. (Request ID: 
+Root=1-6b1c2343-10491ed376d4d5801c405679;5da10479-7c05-4dfb-9c7d-c8d5a70c1a53)
+
+Cannot access gated repo for url 
+https://huggingface.co/datasets/vrg-prague/ReImageNet/resolve/main/reannotation.
+jsonl.
+Access to dataset c1rcuslegend/ReImageNet is restricted. You must have access to
+it and be authenticated to access it. Please log in.
+

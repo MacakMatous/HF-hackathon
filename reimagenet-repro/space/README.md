@@ -9,65 +9,63 @@ app_file: app.py
 pinned: false
 ---
 
-# Same Photo. Different Grade. — ReImageNet Explainer (`arXiv:2608.13783`)
+# ReImageNet Reproduction & Diagnostics (`arXiv:2608.13783`)
 
-*Field-guide warm-up: an example of single-label ambiguity in ImageNet (`n02123159` "tiger cat"), before testing plow/tractor, digital watch, and rock crab specimens interactively in the app.*
+*Field-guide warm-up: single-label ambiguity in ImageNet (`n02123159` "tiger cat"), followed by interactive validation diagnostics and side-by-side subset tables.*
 
 ![What is a tiger cat? — Four-panel annotated field-guide contact sheet](./tiger-cat-cover.svg)
 
-## What confused me, and why flipping the key clears it up
+## Companion Artifacts & Public Links
 
-When I first ran an unstripped check on an earlier dataset snapshot (`n = 48,484` on commit `f0bcc5f`, before stripping `-1` "not sure" labels), **EVA-02-Large** appeared to dip (`-0.61 pp`) while **SigLIP 2** gained (`+1.99 pp`). Re-evaluating on the December 2026 release (`vrg-prague/ReImageNet@4230bf2`) under both the upstream `eval_reimagenet` `A\N` rule (`--no-strict-an`, `n = 47,979`) and our strict `-1`-free filter (`--strict-an`, `n = 45,759`) flips EVA-02 positive (`+0.41 pp` and `+0.95 pp`) while SigLIP 2 gains substantially more (`+2.74 pp` and `+3.10 pp`).
+- **Explainer Space (Static HTML, one screen):** [`Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-explainer`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-explainer)
+- **Reproduction Space (Gradio, this app):** [`Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-repro`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-repro)
+- **Per-Image Predictions Dataset (both subsets):** [`Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-predictions`](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-predictions)
+- **Scrubbed Agent Trace Dataset (`format:agent-traces`):** [`Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-traces`](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-traces)
+- **GitHub Repository:** [`MacakMatous/HF-hackathon`](https://github.com/MacakMatous/HF-hackathon)
 
-Locking the model's guess in place and flipping only the **answer key** (`Original` vs. `Revised`) makes clear why subset definitions matter: the model weights never move, while *Wrong -> Correct* and *Correct -> Wrong* flips trade off across images.
+## Claim evaluated
 
-## Claim reproduced
+From *Doomed to Re-Annotate, Forever: The ImageNet Story* ([arXiv:2608.13783](https://arxiv.org/abs/2608.13783), Table 1 p. 7 & NeurIPS 2026 camera-ready abstract): on the ImageNet-1k validation images with at least one valid class (`A \ N`, `48,114` images in arXiv v1 Table 1), switching from original single-label ImageNet-1k ground truth (`ImGT`) to multilabel ReImageNet annotations (`ReGT`) raises top-1 accuracy substantially more for zero-shot language-vision models (`SigLIP 2`: `85.82% -> 88.43%`, `+2.61 pp`) than for ImageNet-supervised classifiers (`EVA-02`: `91.33% -> 91.38%`, `+0.05 pp` in Table 1; `0.7–1.4 pp` supervised range in the camera-ready abstract). *(Secondary note: the NeurIPS 2026 project blog table reports `+3.56 pp` for SigLIP 2 and `+0.70 pp` for EVA-02.)*
 
-From *Doomed to Re-Annotate, Forever: The ImageNet Story* (`arXiv:2608.13783`, `harbor_task/instruction.md`): on the ImageNet-1k validation images with at least one valid class (`A \ N`, `48,114` images in the arXiv v1 draft), switching from original single-label ImageNet-1k ground truth (`ImGT`) to multilabel ReImageNet annotations (`ReGT`) increases top-1 accuracy substantially more for language-supervised / zero-shot models (`SigLIP 2`: `+2.61 pp`) than for ImageNet-supervised classifiers (`EVA-02-Large`: `91.33% -> 91.38%`, `+0.05 pp`; `+0.70 pp` in the NeurIPS 2026 blog table).
+## What ran on Modal
 
-## What I ran
-
-- **Models:** `google/siglip2-so400m-patch14-384` (zero-shot, single prompt `"a photo of a {class}."` on the first comma-delimited synset name) and `timm:eva02_large_patch14_448.mim_m38m_ft_in22k_in1k` (ImageNet-supervised).
-- **Datasets:** `vrg-prague/ReImageNet@4230bf2` (`reannotation.jsonl`, `class_update_config.json`) and `ILSVRC/imagenet-1k` (validation split, `50,000` images).
-- **Compute & Harness:** 4× Modal L40S GPUs (`478.20s` wall-clock, `453.50s` shard eval) via `reimagenet-repro/harbor_task/modal_runner.py`, recording paired McNemar 95% CIs across both `--no-strict-an` (`n = 47,979`, `neg1_excluded_n = 0`) and `--strict-an` (`n = 45,759`, `neg1_excluded_n = 2,220`).
+- **Entrypoint:** `bash harbor_task/run.sh` (from `reimagenet-repro/`)
+- **Models:** `google/siglip2-so400m-patch14-384` (zero-shot, single prompt `"a photo of a {class}."` on the primary synset name) and `timm:eva02_large_patch14_448.mim_m38m_ft_in22k_in1k` (ImageNet-supervised).
+- **Datasets:** `vrg-prague/ReImageNet@4230bf2b5f558681e4fd04078bbd5de5137d84f6` (`reannotation.jsonl`, `class_update_config.json`) and `ILSVRC/imagenet-1k` (validation split, `50,000` images).
+- **Compute & Harness:** 4x Modal L40S GPUs (~8 min wall-clock) via `harbor_task/modal_runner.py`, recording paired McNemar 95% CIs across both `--no-strict-an` (`n = 47,979`, `neg1_excluded_n = 0`) and `--strict-an` (`n = 45,759`, `neg1_excluded_n = 2,220`), plus per-image predictions with `in_no_strict_an` and `in_strict_an` flags.
 
 ## Result (Side-by-Side Subset Comparison)
 
-| Model (`ImGT -> ReGT`) | Paper v1 (`n = 48,114`) | Upstream `A\N` (`--no-strict-an`, `n = 47,979`) | Strict `-1`-free (`--strict-an`, `n = 45,759`) | Earlier unstripped (`f0bcc5f`, `n = 48,484`) |
+| Model (`ImGT -> ReGT`) | Paper Target (`arXiv:2608.13783v1` Table 1, `n = 48,114`) | Headline Upstream `A\N` (`--no-strict-an`, `n = 47,979`) | Strict `-1`-free (`--strict-an`, `n = 45,759`) | Earlier unstripped (`f0bcc5f`, `n = 48,484`) |
 |---|---:|---:|---:|---:|
-| `SigLIP 2 SO400M` | `— -> —` (`+2.61 pp`; blog `+3.56 pp`) | `73.81% -> 76.55%` (`+2.74 ± 0.26 pp`) | `74.16% -> 77.26%` (`+3.10 ± 0.26 pp`) | `73.64% -> 75.63%` (`+1.99 pp`) |
-| `EVA-02-Large` | `91.33% -> 91.38%` (`+0.05 pp`; blog `+0.70 pp`) | `91.39% -> 91.80%` (`+0.41 ± 0.27 pp`) | `91.63% -> 92.58%` (`+0.95 ± 0.27 pp`) | `91.25% -> 90.64%` (`-0.61 pp`) |
+| `SigLIP 2 SO400M` | `85.82% -> 88.43%` (`+2.61 pp`; blog note `+3.56 pp`) | `73.81% -> 76.55%` (`+2.74 ± 0.263 pp`) | `74.16% -> 77.26%` (`+3.10 ± 0.261 pp`) | `73.64% -> 75.63%` (`+1.99 pp`) |
+| `EVA-02-Large` | `91.33% -> 91.38%` (`+0.05 pp`; abstract `0.7–1.4 pp`; blog note `+0.70 pp`) | `91.39% -> 91.80%` (`+0.41 ± 0.274 pp`) | `91.63% -> 92.58%` (`+0.95 ± 0.272 pp`) | `91.25% -> 90.64%` (`-0.61 pp`) |
 
-## Verdict
+## Verdict: `partially reproduced` (submission form category: `verified`)
 
-**Falsification check passed (`reward = 1`)** per `harbor_task/tests/test.sh` (`lang_delta >= 1.5` and `lang_delta > sup_delta + 1.5`, with exact declared-subset and 50,000-image partition checks) under **both** `--no-strict-an` (`2.74 > 0.41 + 1.5`) and `--strict-an` (`3.10 > 0.95 + 1.5`). These results are consistent with language-supervised zero-shot models benefiting more when valid multi-object predictions stop being penalized.
-
-## Evidence
-
-- **Paper:** [arXiv:2608.13783](https://arxiv.org/abs/2608.13783)
-- **Official Repo:** [klarajanouskova/ImageNet](https://github.com/klarajanouskova/ImageNet) (`origin/neurips-analysis` `eval_reimagenet/`)
-- **Dataset:** [vrg-prague/ReImageNet](https://huggingface.co/datasets/vrg-prague/ReImageNet)
-- **Harbor Task & Modal Runner:** [`harbor_task/`](https://github.com/MacakMatous/HF-hackathon/tree/main/reimagenet-repro/harbor_task) · [`modal_runner.py`](https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/harbor_task/modal_runner.py)
-- **Results & Automated Checks:** [`results.json`](https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/space/results.json) · [`test.sh`](https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/harbor_task/tests/test.sh) · [`check_numbers.py`](https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/space/check_numbers.py) · [`smoke_test.py`](https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/space/smoke_test.py)
+- **Tolerance & directional check:** Derived directly from the `tolerance` field in `results.json`. The directional claim is **verified** (`reward = 1` per `harbor_task/tests/test.sh`: `lang_delta >= 1.5` and `lang_delta > sup_delta + 1.5`, with `2.74 > 0.41 + 1.5` on `--no-strict-an` and `3.10 > 0.95 + 1.5` on `--strict-an`). These shifts are consistent with zero-shot language-vision models benefiting more when valid secondary objects and updated synset definitions stop being penalized.
+- **Why partially reproduced (not a full numerical match):** On the headline upstream `A\N` subset (`n = 47,979`), `EVA-02` gains `+0.41 ± 0.274 pp`, which falls below the `0.7–1.4 pp` camera-ready supervised range (while exceeding Table 1's `+0.05 pp`). On **7 Dec 2026**, `vrg-prague/ReImageNet` updated its verification-pass annotations (**5,931 images modified** in commit `441949d`/`4230bf2`), changing `A\N` from `47,984` (`f0bcc5f`) to `47,979` (`45,759` strict).
 
 ## How to rerun
 
 ```bash
-# 1. Verify all displayed Space statistics, subset invariants, and callbacks locally (< 2s)
-cd reimagenet-repro/space
-python check_numbers.py
-python smoke_test.py
-gradio app.py
+# 1. Full 50k 4x Modal L40S evaluation (~8 min; default --no-strict-an, also accepts --strict-an)
+cd reimagenet-repro
+bash harbor_task/run.sh
 
-# 2. Verify Harbor reward logic on the committed results (< 1s)
-bash ../harbor_task/tests/test.sh ../harbor_task/results.json ../harbor_task/reward.txt
+# 2. Fast 1x Modal L40S smoke pass on a small image limit
+bash harbor_task/run.sh --limit 64
 
-# 3. Rerun full 50k 4x Modal L40S evaluation (~8 min; accepts --no-strict-an or --strict-an)
-bash ../harbor_task/run.sh --no-strict-an
+# 3. Run automated reward, number-parity, and UI smoke checks locally (< 2s)
+bash harbor_task/tests/test.sh harbor_task/results.json harbor_task/reward.txt
+python3 space/check_numbers.py
+python3 space/smoke_test.py
 ```
 
 ## Scope & Limitations
 
-- **Why 48,114 is not hit exactly:** On upstream branch `origin/neurips-analysis` (`eval_reimagenet/annotations.py` & `metrics.py`), `A\N` strips `-1` (*"not sure"*) from `reannotated_labels` rather than excluding the image, dropping only `N` where `|valid_labels| == 0` (`[]` or `[-1]`). (`base_dataset.py`'s `A/B/M/Z` categories on `main` belong to the authors' prior 2025 consolidation of older external correction sets.) Across all three public Hugging Face revisions of `vrg-prague/ReImageNet`, that upstream `A\N` rule yields `47,660` (`dec62a8`, May 2026), `47,984` (`f0bcc5f`, Aug 2026 NeurIPS camera-ready), and `47,979` (`441949d`/`4230bf2`, Dec 2026 NeurIPS poster release: `50,000` minus `949` empty `[]` and `1,072` `[-1]`-only rows). No released commit yields `48,114` (an unpinned pre-`f0bcc5f` arXiv v1 snapshot); `--no-strict-an` (`n = 47,979`) is the exact upstream code rule and closest match.
-- **Model & prompt scope:** Evaluated `SigLIP 2 SO400M` (single prompt template) and `EVA-02-Large`, omitting `Gemma 4`, `Qwen3-VL`, `EfficientNet-L2`, and multi-template SigLIP 2 prompts.
-- **Specimens:** Specimen photos are CC-licensed Wikimedia stand-ins paired with real validation predictions; Specimen 4 uses included row `ILSVRC2012_val_00033712.JPEG` (since `ILSVRC2012_val_00049598.JPEG` moved to empty `N` in commit `441949d`).
+- **Single SigLIP 2 prompt template:** Zero-shot `google/siglip2-so400m-patch14-384` uses a single prompt template (`"a photo of a {class}."`), accounting for its lower absolute top-1 baseline (`73.81%`) compared with the paper's multi-template `so400M/16-384` setup (`85.82%`) while matching the `ImGT -> ReGT` gain (`+2.74 pp` vs. `+2.61 pp`).
+- **2 models only:** Evaluates `SigLIP 2 SO400M` and `EVA-02-Large`, omitting `GPT-5.4`, `Qwen3-VL-235B`, `Gemma-4-31B`, and `EfficientNet-L2`.
+- **`48,114` subset not reachable on released commits:** On upstream branch `origin/neurips-analysis` (`eval_reimagenet/`), `A\N` strips `-1` (*"not sure"*) from `reannotated_labels` rather than excluding the image, dropping only `N` where `|valid_labels| == 0` (`[]` or `[-1]`). Across all three public Hugging Face revisions of `vrg-prague/ReImageNet`, that exact rule yields `47,660` (`dec62a8`, May 2026), `47,984` (`f0bcc5f`, Aug 2026 camera-ready), and `47,979` (`441949d`/`4230bf2`, Dec 2026 poster release: `50,000` minus `949` empty `[]` and `1,072` `[-1]`-only rows). No released commit yields `48,114`.
+- **Dataset revision change (7 Dec 2026):** Commit `441949d` (7 Dec 2026) modified `5,931` validation rows relative to `f0bcc5f`. Earlier unstripped runs (`n = 48,484` on `f0bcc5f`, before `-1` stripping) gave `-0.61 pp` for EVA-02 (500 `[-1]`-only `N` rows could never match a `0..999` prediction).
+- **Image licensing:** Specimen thumbnails are small CC-licensed Wikimedia stand-ins paired with real validation predictions (`ILSVRC2012_val_00027610`, `ILSVRC2012_val_00049993`, `ILSVRC2012_val_00033712`); official validation images are hosted at [ImageNet](https://www.image-net.org/).

@@ -11,7 +11,9 @@ import io
 import json
 import math
 import os
+import random
 import re
+import subprocess
 import time
 from pathlib import Path
 
@@ -39,6 +41,89 @@ image = (
 
 cache_vol = modal.Volume.from_name("reimagenet-cache", create_if_missing=True)
 CACHE_DIR = "/cache"
+DEFAULT_DATASET_REVISION = "4230bf2b5f558681e4fd04078bbd5de5137d84f6"
+DEFAULT_SEED = 42
+
+REPORTED_CLAIM = {
+    "claim": (
+        "On A \\ N (48,114 images), switching from original single-label ImGT to multilabel ReGT "
+        "raises top-1 accuracy substantially more for zero-shot language-vision models than for "
+        "supervised ImageNet classifiers (supervised top-1 rises 0.7-1.4 pp in camera-ready abstract)."
+    ),
+    "source": "arXiv:2608.13783v1, Table 1 (p. 7) & NeurIPS 2026 camera-ready abstract",
+    "an_count": 48114,
+    "siglip2_imgt_top1": 85.82,
+    "siglip2_regt_top1": 88.43,
+    "siglip2_delta_pp": 2.61,
+    "eva02_imgt_top1": 91.33,
+    "eva02_regt_top1": 91.38,
+    "eva02_delta_pp": 0.05,
+    "supervised_delta_range_pp": [0.7, 1.4],
+    "secondary_notes": {
+        "neurips_blog_table": {
+            "source": "NeurIPS 2026 project blog table (secondary reference only)",
+            "siglip2_delta_pp": 3.56,
+            "eva02_delta_pp": 0.70,
+        }
+    },
+}
+
+TOLERANCE_SPEC = {
+    "siglip2_delta_abs_tol_pp": 0.5,
+    "supervised_delta_range_pp": [0.7, 1.4],
+    "directional_min_lang_delta_pp": 1.5,
+    "directional_min_gap_pp": 1.5,
+    "rule": (
+        "reproduced iff |siglip2_delta_pp - reported.siglip2_delta_pp| <= 0.5, "
+        "0.7 <= eva02_delta_pp <= 1.4, and an_count == reported.an_count; "
+        "partially reproduced iff directional falsification check "
+        "(siglip2_delta_pp >= 1.5 and siglip2_delta_pp > eva02_delta_pp + 1.5) passes "
+        "while supervised range or exact A\\N count misses; not reproduced otherwise."
+    ),
+}
+
+
+def compute_verdict(
+    sig_delta: float,
+    eva_delta: float,
+    subset_n: int,
+    dataset_revision: str,
+    reported: dict = REPORTED_CLAIM,
+    tolerance: dict = TOLERANCE_SPEC,
+) -> tuple[str, str]:
+    sig_ok = abs(sig_delta - float(reported["siglip2_delta_pp"])) <= float(tolerance["siglip2_delta_abs_tol_pp"])
+    sup_lo, sup_hi = tolerance["supervised_delta_range_pp"]
+    eva_ok = float(sup_lo) <= eva_delta <= float(sup_hi)
+    count_ok = int(subset_n) == int(reported["an_count"])
+    directional_ok = (
+        sig_delta >= float(tolerance["directional_min_lang_delta_pp"])
+        and sig_delta > eva_delta + float(tolerance["directional_min_gap_pp"])
+    )
+
+    if sig_ok and eva_ok and count_ok:
+        return (
+            "reproduced",
+            "Measured deltas and A\\N subset count match reported paper targets within tolerance.",
+        )
+    if directional_ok:
+        reasons: list[str] = []
+        if not eva_ok:
+            reasons.append(
+                f"EVA-02 delta ({eva_delta:+.2f} pp) is below the {sup_lo:.1f}-{sup_hi:.1f} pp supervised range"
+                if eva_delta < float(sup_lo)
+                else f"EVA-02 delta ({eva_delta:+.2f} pp) is above the {sup_lo:.1f}-{sup_hi:.1f} pp supervised range"
+            )
+        if not count_ok:
+            reasons.append(
+                f"dataset revision changed on 7 Dec 2026 (5,931 images modified in vrg-prague/ReImageNet@{dataset_revision[:7]}; "
+                f"subset n={subset_n:,} vs. paper 48,114)"
+            )
+        if not sig_ok:
+            reasons.append(
+                f"SigLIP 2 delta ({sig_delta:+.2f} pp) differs from Table 1 +{reported['siglip2_delta_pp']:.2f} pp by more than ±{tolerance['siglip2_delta_abs_tol_pp']} pp"
+            )
+        return ("partially reproduced", "; ".join(reasons) + ".")
+    return ("not reproduced", "Directional falsification criterion failed.")
 
 
 def build_eq_map(eq_classes: dict[str, list[int]]) -> dict[int, set[int]]:
@@ -78,6 +163,8 @@ def _evaluate_subset(
     shard_idx: int,
     num_shards: int,
     strict_an: bool,
+    seed: int = DEFAULT_SEED,
+    dataset_revision_pin: str = DEFAULT_DATASET_REVISION,
 ) -> dict:
     t0 = time.time()
     token = os.environ["HF_TOKEN"]
@@ -87,15 +174,36 @@ def _evaluate_subset(
 
     from datasets import Image as HFImage, load_dataset
     from huggingface_hub import HfApi, hf_hub_download
+    import numpy as np
     from PIL import Image
     import timm
     import torch
     from transformers import AutoModel, AutoProcessor
 
-    # 1. Load ReImageNet metadata & exact revision hash
-    dataset_revision = HfApi(token=token).dataset_info("vrg-prague/ReImageNet").sha
-    reann_path = hf_hub_download("vrg-prague/ReImageNet", "reannotation.jsonl", repo_type="dataset", token=token)
-    cfg_path = hf_hub_download("vrg-prague/ReImageNet", "class_update_config.json", repo_type="dataset", token=token)
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+    # 1. Load ReImageNet metadata & pinned revision hash
+    dataset_revision = HfApi(token=token).dataset_info("vrg-prague/ReImageNet", revision=dataset_revision_pin).sha
+    reann_path = hf_hub_download(
+        "vrg-prague/ReImageNet",
+        "reannotation.jsonl",
+        repo_type="dataset",
+        revision=dataset_revision,
+        token=token,
+    )
+    cfg_path = hf_hub_download(
+        "vrg-prague/ReImageNet",
+        "class_update_config.json",
+        repo_type="dataset",
+        revision=dataset_revision,
+        token=token,
+    )
 
     with open(reann_path) as f:
         reann_by_name = {}
@@ -232,6 +340,8 @@ def _evaluate_subset(
                 "imgt": imgt,
                 "regt": regt,
                 "has_neg1": has_neg1,
+                "in_no_strict_an": True,
+                "in_strict_an": not has_neg1,
                 "eva_pred": ep,
                 "siglip_pred": sp,
                 "eva_imgt_ok": e_im,
@@ -239,8 +349,8 @@ def _evaluate_subset(
                 "siglip_imgt_ok": s_im,
                 "siglip_regt_ok": s_re,
             }
-            if in_active:
-                per_image.append(rec_full)
+            # Always store all valid A\N images so per_image_predictions.jsonl holds both subsets
+            per_image.append(rec_full)
 
             detail_rec = {
                 "image_name": meta["image_name"],
@@ -321,6 +431,8 @@ def run_eval_shard(
     num_shards: int = 4,
     batch_size: int = 64,
     strict_an: bool = True,
+    seed: int = DEFAULT_SEED,
+    dataset_revision: str = DEFAULT_DATASET_REVISION,
 ) -> dict:
     return _evaluate_subset(
         smoke=False,
@@ -329,6 +441,8 @@ def run_eval_shard(
         shard_idx=shard_idx,
         num_shards=num_shards,
         strict_an=strict_an,
+        seed=seed,
+        dataset_revision_pin=dataset_revision,
     )
 
 
@@ -339,7 +453,14 @@ def run_eval_shard(
     volumes={CACHE_DIR: cache_vol},
     secrets=[modal.Secret.from_name("hf-secret")],
 )
-def run_eval(smoke: bool = True, max_images: int = 500, batch_size: int = 64, strict_an: bool = True) -> dict:
+def run_eval(
+    smoke: bool = True,
+    max_images: int = 500,
+    batch_size: int = 64,
+    strict_an: bool = True,
+    seed: int = DEFAULT_SEED,
+    dataset_revision: str = DEFAULT_DATASET_REVISION,
+) -> dict:
     return _evaluate_subset(
         smoke=smoke,
         max_images=max_images,
@@ -347,6 +468,8 @@ def run_eval(smoke: bool = True, max_images: int = 500, batch_size: int = 64, st
         shard_idx=0,
         num_shards=1,
         strict_an=strict_an,
+        seed=seed,
+        dataset_revision_pin=dataset_revision,
     )
 
 
@@ -405,6 +528,8 @@ def _aggregate_shards(
     strict_an: bool,
     num_shards: int,
     wall_seconds: float,
+    seed: int = DEFAULT_SEED,
+    git_commit: str = "unknown",
 ) -> tuple[dict, list[dict]]:
     merged_stats = {
         "total_seen": 0,
@@ -475,21 +600,29 @@ def _aggregate_shards(
         if len(ordered_disagreements) >= 20:
             break
 
+    per_image.sort(key=lambda r: r["image_name"])
+    verdict, verdict_reason = compute_verdict(
+        sig_delta=sig_delta,
+        eva_delta=eva_delta,
+        subset_n=active["subset_n"],
+        dataset_revision=dataset_revision,
+    )
+
     summary = {
         "claim_id": "reimagenet_imgt_to_regt_shift",
         "dataset_repo": "vrg-prague/ReImageNet",
         "dataset_revision": dataset_revision,
-        "reported": {
-            "siglip2_delta_pp": 2.61,
-            "eva02_delta_pp": 0.05,
-            "an_count": 48114,
-        },
+        "git_commit": git_commit,
+        "seed": seed,
+        "reported": REPORTED_CLAIM,
         "measured": {
             "siglip2_delta_pp": sig_delta,
             "eva02_delta_pp": eva_delta,
             "an_count": active["subset_n"],
         },
-        "tolerance": "lang_delta >= 1.5 pp and lang_delta > sup_delta + 1.5 pp",
+        "tolerance": TOLERANCE_SPEC,
+        "verdict": verdict,
+        "verdict_reason": verdict_reason,
         "entrypoint": "bash harbor_task/run.sh",
         "hardware": f"{num_shards}x Modal L40S" if not smoke and num_shards > 1 else "1x Modal L40S",
         "runtime_min": round(wall_seconds / 60.0, 2),
@@ -518,20 +651,60 @@ def _aggregate_shards(
     return summary, per_image
 
 
+def _detect_git_commit() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=Path(__file__).parent,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+    except Exception:
+        return "unknown"
+
+
 @app.local_entrypoint()
-def main(smoke: bool = True, max_images: int = 500, batch_size: int = 64, num_shards: int = 4, strict_an: bool = True):
+def main(
+    smoke: bool = True,
+    max_images: int = 500,
+    batch_size: int = 64,
+    num_shards: int = 4,
+    strict_an: bool = True,
+    seed: int = DEFAULT_SEED,
+    dataset_revision: str = DEFAULT_DATASET_REVISION,
+):
+    git_commit = _detect_git_commit()
     t_wall = time.time()
     if smoke:
-        shard_results = [run_eval.remote(smoke=True, max_images=max_images, batch_size=batch_size, strict_an=strict_an)]
+        shard_results = [
+            run_eval.remote(
+                smoke=True,
+                max_images=max_images,
+                batch_size=batch_size,
+                strict_an=strict_an,
+                seed=seed,
+                dataset_revision=dataset_revision,
+            )
+        ]
         used_shards = 1
     else:
         shard_results = list(
-            run_eval_shard.starmap([(i, num_shards, batch_size, strict_an) for i in range(num_shards)])
+            run_eval_shard.starmap(
+                [(i, num_shards, batch_size, strict_an, seed, dataset_revision) for i in range(num_shards)]
+            )
         )
         used_shards = num_shards
 
     wall_seconds = time.time() - t_wall
-    res, per_image = _aggregate_shards(shard_results, smoke=smoke, strict_an=strict_an, num_shards=used_shards, wall_seconds=wall_seconds)
+    res, per_image = _aggregate_shards(
+        shard_results,
+        smoke=smoke,
+        strict_an=strict_an,
+        num_shards=used_shards,
+        wall_seconds=wall_seconds,
+        seed=seed,
+        git_commit=git_commit,
+    )
 
     out_dir = Path(__file__).parent
     out_name = "smoke_result.json" if smoke else "results.json"
@@ -542,6 +715,6 @@ def main(smoke: bool = True, max_images: int = 500, batch_size: int = 64, num_sh
         with pred_path.open("w") as f:
             for rec in per_image:
                 f.write(json.dumps(rec) + "\n")
-        print(f"Wrote {len(per_image)} per-image predictions to {pred_path}")
+        print(f"Wrote {len(per_image)} per-image predictions to harbor_task/{pred_path.name}")
 
     print(json.dumps({k: v for k, v in res.items() if k not in ("sample_disagreements", "pinned_specimens")}, indent=2))

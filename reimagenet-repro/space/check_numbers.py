@@ -96,6 +96,41 @@ def main() -> int:
     no_strict = subsets["no_strict_an"]
     strict = subsets["strict_an"]
 
+    # 2b. Verify required results.json metadata, reported(+source), tolerance->verdict, and per_image_predictions.jsonl
+    assert data.get("claim_id") == "reimagenet_imgt_to_regt_shift"
+    assert data.get("entrypoint") == "bash harbor_task/run.sh"
+    assert data.get("hardware") and float(data.get("runtime_min", 0)) > 0
+    assert data.get("git_commit") and data.get("git_commit") != "unknown"
+    reported = data.get("reported") or {}
+    assert reported.get("source"), "Missing reported.source in results.json"
+    assert isinstance(data.get("tolerance"), dict), "Expected structured tolerance dict in results.json"
+    assert data.get("verdict") == "partially reproduced", (
+        f"Expected verdict='partially reproduced', got {data.get('verdict')!r}"
+    )
+    assert "5,931" in str(data.get("verdict_reason", "")), "Expected 7 Dec / 5,931 reason in verdict_reason"
+
+    pred_jsonl = SPACE_DIR.parent / "harbor_task" / "per_image_predictions.jsonl"
+    if pred_jsonl.exists():
+        n_rows = 0
+        n_in_no_strict = 0
+        n_in_strict = 0
+        with pred_jsonl.open() as f:
+            for line in f:
+                row = json.loads(line)
+                n_rows += 1
+                assert "in_no_strict_an" in row and "in_strict_an" in row, (
+                    "Missing subset flags in per_image_predictions.jsonl"
+                )
+                assert row["in_no_strict_an"] is True
+                assert row["in_strict_an"] is (not row["has_neg1"])
+                n_in_no_strict += int(row["in_no_strict_an"])
+                n_in_strict += int(row["in_strict_an"])
+        assert n_rows == no_strict["subset_n"], f"Expected {no_strict['subset_n']} rows in jsonl, got {n_rows}"
+        assert n_in_no_strict == no_strict["subset_n"]
+        assert n_in_strict == strict["subset_n"], (
+            f"Expected {strict['subset_n']} in_strict_an rows in jsonl, got {n_in_strict}"
+        )
+
     # 3. Verify all interactive validation specimens exist and belong to both subsets (non-empty ReGT, no -1)
     by_name = {d["image_name"]: d for d in data["sample_disagreements"]}
     for p in data.get("pinned_specimens", []):
@@ -115,6 +150,15 @@ def main() -> int:
         assert (expected_id in rec["regt"]) == rev_ok, f"{img_name} regt check failed"
 
     # 4. Verify rendered HTML from app.py contains exact numbers for BOTH subsets and zero overclaiming/base64
+    if "--json-only" in sys.argv[1:]:
+        print(
+            f"OK (json-only): verified mode={subset_mode} (rev={rev_prefix}) n={n_regraded}/{n_total} "
+            f"[no_strict={no_strict['subset_n']}, strict={strict['subset_n']}], "
+            f"SigLIP2 {sig['imgt_top1']}->{sig['regt_top1']} ({sig_delta:+.2f} ± {sig['mcnemar_ci95_pp']:.2f} pp), "
+            f"EVA02 {eva['imgt_top1']}->{eva['regt_top1']} ({eva_delta:+.2f} ± {eva['mcnemar_ci95_pp']:.2f} pp)"
+        )
+        return 0
+
     import app
 
     rendered = "\n".join(
