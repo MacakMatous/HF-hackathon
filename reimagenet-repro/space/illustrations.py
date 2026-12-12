@@ -18,8 +18,10 @@ ASSETS_DIR = Path(__file__).parent / "assets"
 
 
 def _asset_url(filename: str) -> str:
-    """Return Gradio static-path URL for an optimized WebP asset."""
-    return f"/gradio_api/file=assets/{filename}"
+    """Return Gradio static-path URL for an optimized WebP asset with cache-busting."""
+    asset_path = ASSETS_DIR / filename
+    version = int(asset_path.stat().st_mtime) if asset_path.exists() else 0
+    return f"/gradio_api/file={asset_path.resolve()}?v={version}"
 
 
 def kubasta_svg_defs() -> str:
@@ -44,104 +46,87 @@ def kubasta_svg_defs() -> str:
 
 
 def story_panel_svg(panel_idx: int) -> str:
-    """Return one of the 4 Kubašta-style 'Cow on a Beach' story panels."""
+    """Return one of the 4 story panels (clean vector cow plates for 1-2, vector SVGs for 3-4)."""
     if panel_idx == 1:
-        # Panel 1: Cow in a Meadow (organic silhouette, hatching, separated fills/lines)
         return """
-<svg viewBox="0 0 240 148" width="100%" role="img" aria-label="A cow standing on green grass; AI predicts cow">
-  <rect width="240" height="148" fill="#FCFCFB"/>
-  <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
-    <rect x="6" y="6" width="228" height="72" rx="3" fill="#BBCAD0"/>
-    <path d="M 6,78 Q 120,69 234,78 L 234,142 L 6,142 Z" fill="#8E9E4F"/>
-    <path d="M 6,104 Q 120,97 234,106 L 234,142 L 6,142 Z" fill="#AD9C67"/>
-    <!-- Organic cow body & head in fills layer -->
-    <path d="M 66,64 Q 68,54 78,52 L 86,52 Q 92,56 96,58 L 136,56 Q 148,57 148,70 L 146,88 Q 144,94 138,94 L 94,94 Q 84,94 82,82 L 74,74 Q 66,73 66,64 Z" fill="#FCFCFB"/>
-    <ellipse cx="106" cy="70" rx="8" ry="5.5" fill="#433C35"/>
-    <ellipse cx="129" cy="78" rx="6.5" ry="4.5" fill="#433C35"/>
-    <ellipse cx="117" cy="86" rx="5" ry="3" fill="#433C35"/>
-    <!-- Clipboard & speech tag -->
-    <rect x="44" y="88" width="11" height="13" fill="#FCFCFB"/>
-    <polygon points="150,14 226,14 226,38 164,38 156,46 156,38 150,38" fill="#E2CF47"/>
+<svg viewBox="0 0 320 180" width="100%" role="img" aria-label="Clean vector illustration of a brown and white cow standing in a green alpine meadow">
+  <rect width="320" height="180" fill="#FAF6EE"/>
+  <!-- Sky & distant alpine peaks -->
+  <path d="M0 105 L65 48 L125 92 L195 38 L265 88 L320 55 L320 120 L0 120 Z" fill="#EFE6D8"/>
+  <path d="M0 105 L65 48 L125 92 L195 38 L265 88 L320 55" fill="none" stroke="#1E1A17" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Green alpine meadow -->
+  <path d="M0 112 Q90 98 180 110 T320 104 L320 180 L0 180 Z" fill="#6D8B58"/>
+  <path d="M0 112 Q90 98 180 110 T320 104" fill="none" stroke="#1E1A17" stroke-width="1.5"/>
+  <!-- Wooden fence posts -->
+  <g stroke="#1E1A17" stroke-width="1.5" fill="#EFE6D8">
+    <rect x="22" y="102" width="6" height="32" rx="1"/>
+    <rect x="78" y="100" width="6" height="32" rx="1"/>
+    <line x1="12" y1="111" x2="96" y2="109"/>
+    <line x1="12" y1="122" x2="96" y2="120"/>
   </g>
-  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Horizon & pasture hatching -->
-    <path d="M 6,78 Q 44,74 82,76 M 150,76 Q 192,74 234,78"/>
-    <path d="M 18,122 L 16,114 M 22,122 L 24,115 M 60,130 L 58,123 M 64,130 L 67,124 M 186,124 L 184,116 M 191,124 L 194,117 M 208,116 L 207,109"/>
-    <!-- User-replaceable cow slot (ink outlines + belly hatching only) -->
-    <g id="user-illustration-slot-cow-meadow">
-      <path d="M 66,64 Q 68,54 78,52 L 86,52 Q 92,56 96,58 L 136,56 Q 148,57 148,70 L 146,88 Q 144,94 138,94 L 94,94 Q 84,94 82,82 L 74,74 Q 66,73 66,64 Z"/>
-      <!-- Horns, ear, eye, nostril -->
-      <path d="M 73,53 Q 69,46 72,44 M 82,52 Q 86,45 84,43"/>
-      <path d="M 85,56 Q 90,56 89,61"/>
-      <circle cx="74" cy="60" r="1.4" fill="#181517"/>
-      <circle cx="69" cy="68" r="1" fill="#181517"/>
-      <!-- Legs + hooves + tail -->
-      <path d="M 92,94 L 90,114 M 99,94 L 101,114 M 128,94 L 126,114 M 139,94 L 141,114"/>
-      <path d="M 88,114 L 92,114 M 99,114 L 103,114 M 124,114 L 128,114 M 139,114 L 143,114" stroke-width="2.2"/>
-      <path d="M 148,64 Q 158,70 155,84 L 153,88"/>
-      <!-- Belly hatching -->
-      <path d="M 96,91 L 99,87 M 104,91 L 107,87 M 112,91 L 115,87" stroke="#433C35" stroke-width="1"/>
-    </g>
-    <!-- Stick-figure researcher -->
-    <circle cx="33" cy="84" r="5.5"/>
-    <path d="M 33,90 L 33,112 M 33,98 L 46,94 M 33,98 L 22,106 M 33,112 L 26,130 M 33,112 L 41,130"/>
-    <rect x="44" y="88" width="11" height="13"/>
-    <polygon points="150,14 226,14 226,38 164,38 156,46 156,38 150,38"/>
+  <!-- Clean geometric cow -->
+  <g transform="translate(118, 66)">
+    <!-- Legs -->
+    <rect x="18" y="54" width="8" height="28" rx="2" fill="#FAF6EE" stroke="#1E1A17" stroke-width="1.6"/>
+    <rect x="34" y="54" width="8" height="28" rx="2" fill="#EFE6D8" stroke="#1E1A17" stroke-width="1.6"/>
+    <rect x="74" y="54" width="8" height="28" rx="2" fill="#FAF6EE" stroke="#1E1A17" stroke-width="1.6"/>
+    <rect x="88" y="54" width="8" height="28" rx="2" fill="#EFE6D8" stroke="#1E1A17" stroke-width="1.6"/>
+    <!-- Tail -->
+    <path d="M100 22 Q115 28 112 52" fill="none" stroke="#1E1A17" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="112" cy="54" rx="3.5" ry="5" fill="#1E1A17"/>
+    <!-- Body -->
+    <rect x="12" y="16" width="90" height="44" rx="14" fill="#FAF6EE" stroke="#1E1A17" stroke-width="1.8"/>
+    <!-- Brown spots -->
+    <path d="M36 17 Q54 17 58 32 Q46 42 32 34 Z" fill="#8B4A2B"/>
+    <path d="M72 30 Q88 26 94 42 Q80 54 68 44 Z" fill="#8B4A2B"/>
+    <!-- Head & muzzle -->
+    <rect x="-12" y="10" width="34" height="28" rx="9" fill="#FAF6EE" stroke="#1E1A17" stroke-width="1.8"/>
+    <rect x="-14" y="25" width="24" height="14" rx="6" fill="#EFE6D8" stroke="#1E1A17" stroke-width="1.5"/>
+    <!-- Ears & horns -->
+    <path d="M10 10 Q16 2 22 9" fill="none" stroke="#1E1A17" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="22" cy="17" rx="6" ry="3.5" fill="#8B4A2B" stroke="#1E1A17" stroke-width="1.4"/>
+    <circle cx="2" cy="19" r="2" fill="#1E1A17"/>
+    <!-- Bell -->
+    <path d="M14 38 L22 38 L24 46 L12 46 Z" fill="#D9A62E" stroke="#1E1A17" stroke-width="1.4"/>
   </g>
-  <g font-family="ui-monospace, Menlo, monospace">
-    <text x="188" y="30" text-anchor="middle" font-size="9.5" font-weight="800" fill="#181517">COW · HIGH</text>
-  </g>
-  <rect width="240" height="148" pointer-events="none" fill="none"/>
 </svg>
 """
     if panel_idx == 2:
-        # Panel 2: Cow on a Beach (Cobalt sea + wave crests, sand stipples, organic cow in fills/lines)
         return """
-<svg viewBox="0 0 240 148" width="100%" role="img" aria-label="Same cow standing on a sandy beach; AI predicts beach and water instead of cow">
-  <rect width="240" height="148" fill="#FCFCFB"/>
-  <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
-    <rect x="6" y="6" width="228" height="44" rx="3" fill="#BBCAD0"/>
-    <rect x="6" y="50" width="228" height="28" fill="#1477CB"/>
-    <path d="M 6,62 Q 36,57 66,62 T 126,62 T 186,62 T 234,62 L 234,68 L 6,68 Z" fill="#BBCAD0"/>
-    <path d="M 6,78 Q 120,72 234,78 L 234,142 L 6,142 Z" fill="#E2CF47"/>
-    <!-- Cow silhouette in fills -->
-    <path d="M 38,65 Q 40,55 50,53 L 58,53 Q 64,57 68,59 L 106,57 Q 116,58 116,71 L 114,88 Q 112,94 106,94 L 66,94 Q 56,94 54,83 L 46,75 Q 38,74 38,65 Z" fill="#FCFCFB"/>
-    <ellipse cx="77" cy="71" rx="7.5" ry="5" fill="#433C35"/>
-    <ellipse cx="98" cy="79" rx="6" ry="4.5" fill="#433C35"/>
-    <!-- Circular zoom callout fill -->
-    <circle cx="178" cy="68" r="44" fill="#FCFCFB"/>
+<svg viewBox="0 0 320 180" width="100%" role="img" aria-label="Clean vector illustration of a brown and white cow standing on a sandy beach by the ocean">
+  <rect width="320" height="180" fill="#FAF6EE"/>
+  <!-- Sun -->
+  <circle cx="268" cy="38" r="18" fill="#D9A62E" stroke="#1E1A17" stroke-width="1.5"/>
+  <!-- Ocean band -->
+  <rect x="0" y="88" width="320" height="34" fill="#2F6B7A"/>
+  <line x1="0" y1="88" x2="320" y2="88" stroke="#1E1A17" stroke-width="1.5"/>
+  <path d="M18 102 Q36 97 54 102 T90 102 M210 106 Q228 101 246 106 T282 106" fill="none" stroke="#FAF6EE" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Sandy beach -->
+  <path d="M0 118 Q100 108 210 118 T320 114 L320 180 L0 180 Z" fill="#EFE6D8"/>
+  <path d="M0 118 Q100 108 210 118 T320 114" fill="none" stroke="#1E1A17" stroke-width="1.5"/>
+  <!-- Small sailboat in background -->
+  <path d="M46 88 L68 88 L64 95 L50 95 Z" fill="#8B1A3A" stroke="#1E1A17" stroke-width="1.3"/>
+  <path d="M56 88 L56 64 L68 84 Z" fill="#FAF6EE" stroke="#1E1A17" stroke-width="1.3" stroke-linejoin="round"/>
+  <!-- Clean geometric cow on sand -->
+  <g transform="translate(118, 68)">
+    <rect x="18" y="54" width="8" height="28" rx="2" fill="#FAF6EE" stroke="#1E1A17" stroke-width="1.6"/>
+    <rect x="34" y="54" width="8" height="28" rx="2" fill="#EFE6D8" stroke="#1E1A17" stroke-width="1.6"/>
+    <rect x="74" y="54" width="8" height="28" rx="2" fill="#FAF6EE" stroke="#1E1A17" stroke-width="1.6"/>
+    <rect x="88" y="54" width="8" height="28" rx="2" fill="#EFE6D8" stroke="#1E1A17" stroke-width="1.6"/>
+    <path d="M100 22 Q115 28 112 52" fill="none" stroke="#1E1A17" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="112" cy="54" rx="3.5" ry="5" fill="#1E1A17"/>
+    <rect x="12" y="16" width="90" height="44" rx="14" fill="#FAF6EE" stroke="#1E1A17" stroke-width="1.8"/>
+    <path d="M36 17 Q54 17 58 32 Q46 42 32 34 Z" fill="#8B4A2B"/>
+    <path d="M72 30 Q88 26 94 42 Q80 54 68 44 Z" fill="#8B4A2B"/>
+    <rect x="-12" y="10" width="34" height="28" rx="9" fill="#FAF6EE" stroke="#1E1A17" stroke-width="1.8"/>
+    <rect x="-14" y="25" width="24" height="14" rx="6" fill="#EFE6D8" stroke="#1E1A17" stroke-width="1.5"/>
+    <path d="M10 10 Q16 2 22 9" fill="none" stroke="#1E1A17" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="22" cy="17" rx="6" ry="3.5" fill="#8B4A2B" stroke="#1E1A17" stroke-width="1.4"/>
+    <circle cx="2" cy="19" r="2" fill="#1E1A17"/>
+    <!-- Question mark speech badge -->
+    <circle cx="-20" cy="-2" r="10" fill="#8B1A3A" stroke="#1E1A17" stroke-width="1.4"/>
+    <text x="-20" y="2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="800" fill="#FAF6EE">?</text>
   </g>
-  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Horizon & shoreline continuing cleanly past cow -->
-    <path d="M 6,50 L 130,50"/>
-    <path d="M 14,59 Q 24,56 34,59 M 104,56 Q 118,53 130,56" stroke="#FCFCFB" stroke-width="1.3"/>
-    <path d="M 6,78 L 40,78 M 116,78 L 132,78"/>
-    <!-- Sand stipples & beach hatching -->
-    <path d="M 48,128 L 52,128 M 62,132 L 66,132 M 136,126 L 140,126 M 156,133 L 160,133 M 192,129 L 196,129" stroke="#685E49" stroke-width="1.5"/>
-    <!-- User-replaceable cow-on-beach slot (ink lines only) -->
-    <g id="user-illustration-slot-cow-beach">
-      <path d="M 38,65 Q 40,55 50,53 L 58,53 Q 64,57 68,59 L 106,57 Q 116,58 116,71 L 114,88 Q 112,94 106,94 L 66,94 Q 56,94 54,83 L 46,75 Q 38,74 38,65 Z"/>
-      <path d="M 45,54 Q 41,47 44,45 M 54,53 Q 58,46 56,44"/>
-      <circle cx="46" cy="61" r="1.4" fill="#181517"/>
-      <path d="M 62,94 L 60,114 M 70,94 L 72,114 M 96,94 L 94,114 M 106,94 L 108,114"/>
-      <path d="M 58,114 L 62,114 M 70,114 L 74,114 M 92,114 L 96,114 M 106,114 L 110,114" stroke-width="2.2"/>
-      <path d="M 116,65 Q 124,72 121,85"/>
-    </g>
-    <!-- Stick figure -->
-    <circle cx="20" cy="100" r="5"/>
-    <path d="M 20,105 L 20,124 M 20,111 L 31,100 M 20,111 L 11,118 M 20,124 L 14,137 M 20,124 L 26,137"/>
-    <!-- Circular inset callout + leader arrow -->
-    <circle cx="178" cy="68" r="44" stroke-width="2"/>
-    <path d="M 122,82 L 135,74" stroke-dasharray="3,2"/>
-    <path d="M 164,34 Q 171,31 178,34 T 192,34" stroke="#1477CB" stroke-width="1.4"/>
-  </g>
-  <g font-family="ui-monospace, Menlo, monospace">
-    <text x="178" y="51" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1477CB">AI READS:</text>
-    <text x="178" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">BEACH · 97%</text>
-    <text x="178" y="78" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">WATER · 97%</text>
-    <text x="178" y="95" text-anchor="middle" font-size="8.5" font-weight="800" fill="#D90908">NO COW</text>
-  </g>
-  <rect width="240" height="148" pointer-events="none" fill="none"/>
 </svg>
 """
     if panel_idx == 3:
@@ -246,6 +231,47 @@ def story_panel_svg(panel_idx: int) -> str:
 """
 
 
+def dalmatian_cherries_svg() -> str:
+    """Spoiler-free Kubašta-styled illustration of a Dalmatian with cherries in the foreground."""
+    return """
+<svg viewBox="0 0 360 230" width="100%" role="img" aria-label="Illustration of a Dalmatian dog sitting behind two bright red cherries in the foreground">
+  <rect width="360" height="230" rx="12" fill="#EFECE2"/>
+  <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
+    <!-- Soft meadow/floor wash -->
+    <ellipse cx="180" cy="196" rx="145" ry="22" fill="#CFC6A8"/>
+    <!-- Seated Dalmatian silhouette -->
+    <path d="M 118,192 L 126,120 Q 126,96 144,82 L 144,54 Q 148,36 168,36 Q 188,36 192,54 L 194,82 Q 212,96 216,124 L 222,192 Z" fill="#FCFCFB"/>
+    <rect x="142" y="76" width="52" height="9" rx="3" fill="#D90908"/>
+    <circle cx="146" cy="110" r="6" fill="#181517"/>
+    <circle cx="182" cy="102" r="7" fill="#181517"/>
+    <circle cx="164" cy="136" r="5" fill="#181517"/>
+    <circle cx="192" cy="146" r="6" fill="#181517"/>
+    <circle cx="142" cy="162" r="4.5" fill="#181517"/>
+    <circle cx="176" cy="174" r="5" fill="#181517"/>
+    <!-- Foreground cherries + leaf -->
+    <path d="M 244,116 Q 268,104 280,120 Q 264,132 244,116 Z" fill="#8E9E4F"/>
+    <circle cx="216" cy="178" r="20" fill="#D90908"/>
+    <circle cx="256" cy="184" r="20" fill="#B84A39"/>
+  </g>
+  <g id="lines" class="kubasta-ink" filter="url(#kubasta-ink-wobble)" fill="none" stroke="#181517" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 118,192 L 126,120 Q 126,96 144,82 L 144,54 Q 148,36 168,36 Q 188,36 192,54 L 194,82 Q 212,96 216,124 L 222,192"/>
+    <path d="M 144,50 Q 124,64 130,88 Q 138,92 144,78 M 192,50 Q 212,64 206,88 Q 198,92 192,78"/>
+    <rect x="142" y="76" width="52" height="9" rx="3"/>
+    <circle cx="158" cy="56" r="2.2" fill="#181517"/>
+    <circle cx="178" cy="56" r="2.2" fill="#181517"/>
+    <ellipse cx="168" cy="67" rx="5" ry="3.5" fill="#181517"/>
+    <path d="M 154,192 L 154,146 M 182,192 L 182,146"/>
+    <path d="M 70,192 L 296,192" stroke="#433C35" stroke-width="1.3"/>
+    <!-- Cherries + stems + leaf -->
+    <circle cx="216" cy="178" r="20"/>
+    <circle cx="256" cy="184" r="20"/>
+    <path d="M 216,158 Q 234,122 244,116 Q 252,138 256,164"/>
+    <path d="M 244,116 Q 268,104 280,120 Q 264,132 244,116 Z"/>
+  </g>
+</svg>
+"""
+
+
 def pipeline_flow_svg(
     sig_imgt: float,
     sig_regt: float,
@@ -269,11 +295,11 @@ def pipeline_flow_svg(
     <!-- Swallowtail Ribbon Header -->
     <polygon points="26,18 202,18 195,30 202,42 26,42 33,30" fill="#D90908"/>
     <!-- Flow Bands -->
-    <path d="M 208,86 L 316,86 L 364,66 L 690,66 L 690,104 L 364,104 L 316,112 L 208,112 Z" fill="#DBDACF"/>
-    <path d="M 208,132 L 316,132 L 364,152 L 690,152 L 690,190 L 364,190 L 316,158 L 208,158 Z" fill="#DBDACF"/>
+    <path d="M 208,86 L 308,86 L 342,66 L 690,66 L 690,104 L 342,104 L 308,112 L 208,112 Z" fill="#DBDACF"/>
+    <path d="M 208,132 L 308,132 L 342,152 L 690,152 L 690,190 L 342,190 L 308,158 L 208,158 Z" fill="#DBDACF"/>
     <!-- Model Stations -->
-    <rect x="356" y="46" width="198" height="74" rx="4" fill="#BBCAD0"/>
-    <rect x="356" y="136" width="198" height="74" rx="4" fill="#DBDACF"/>
+    <rect x="340" y="46" width="228" height="74" rx="4" fill="#BBCAD0"/>
+    <rect x="340" y="136" width="228" height="74" rx="4" fill="#DBDACF"/>
     <!-- Outcome Badges -->
     <circle cx="746" cy="85" r="42" fill="#1477CB"/>
     <circle cx="746" cy="171" r="42" fill="#D90908"/>
@@ -283,21 +309,21 @@ def pipeline_flow_svg(
     <path d="M 20,34 L 208,34 L 208,186 L 178,214 L 50,214 L 20,186 Z"/>
     <polygon points="26,18 202,18 195,30 202,42 26,42 33,30"/>
     <line x1="36" y1="128" x2="192" y2="128" stroke-width="1.4" stroke-dasharray="4,3"/>
-    <!-- Flow Bands outlines (stop at station box edges x=356 and resume at x=554 so lines never cross text) -->
-    <path d="M 208,86 L 316,86 L 356,70 M 356,104 L 316,112 L 208,112"/>
-    <path d="M 554,66 L 690,66 L 690,104 L 554,104"/>
-    <path d="M 208,132 L 316,132 L 356,148 M 356,184 L 316,158 L 208,158"/>
-    <path d="M 554,152 L 690,152 L 690,190 L 554,190"/>
+    <!-- Flow Bands outlines (stop at station box edges x=340 and resume at x=568 so lines never cross text) -->
+    <path d="M 208,86 L 308,86 L 340,70 M 340,104 L 308,112 L 208,112"/>
+    <path d="M 568,66 L 690,66 L 690,104 L 568,104"/>
+    <path d="M 208,132 L 308,132 L 340,148 M 340,184 L 308,158 L 208,158"/>
+    <path d="M 568,152 L 690,152 L 690,190 L 568,190"/>
     <!-- Flow arrows inside bands -->
-    <path d="M 288,99 L 312,99 M 306,94 L 314,99 L 306,104"/>
-    <path d="M 288,145 L 312,145 M 306,140 L 314,145 L 306,150"/>
-    <path d="M 562,92 L 674,92 M 666,87 L 676,92 L 666,97"/>
-    <path d="M 562,178 L 674,178 M 666,173 L 676,178 L 666,183"/>
+    <path d="M 284,99 L 308,99 M 302,94 L 310,99 L 302,104"/>
+    <path d="M 284,145 L 308,145 M 302,140 L 310,145 L 302,150"/>
+    <path d="M 576,92 L 674,92 M 666,87 L 676,92 L 666,97"/>
+    <path d="M 576,178 L 674,178 M 666,173 L 676,178 L 666,183"/>
     <!-- Model Stations + cylindrical edge hatching -->
-    <rect x="356" y="46" width="198" height="74" rx="4"/>
-    <path d="M 362,52 L 362,114 M 366,54 L 366,112" stroke="#433C35" stroke-width="1"/>
-    <rect x="356" y="136" width="198" height="74" rx="4"/>
-    <path d="M 362,142 L 362,204 M 366,144 L 366,202" stroke="#433C35" stroke-width="1"/>
+    <rect x="340" y="46" width="228" height="74" rx="4"/>
+    <path d="M 346,52 L 346,114 M 350,54 L 350,112" stroke="#433C35" stroke-width="1"/>
+    <rect x="340" y="136" width="228" height="74" rx="4"/>
+    <path d="M 346,142 L 346,204 M 350,144 L 350,202" stroke="#433C35" stroke-width="1"/>
     <!-- Outcome Circles -->
     <circle cx="746" cy="85" r="42" stroke-width="2"/>
     <circle cx="746" cy="171" r="42" stroke-width="2"/>
@@ -309,25 +335,25 @@ def pipeline_flow_svg(
   <g id="labels" font-family="ui-monospace, Menlo, monospace">
     <text x="114" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FCFCFB">MODAL L40S · RUN</text>
     <text x="114" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#181517">{an_count:,}</text>
-    <text x="114" y="95" text-anchor="middle" font-size="10" font-weight="700" fill="#181517">RE-GRADED PHOTOS</text>
-    <text x="114" y="112" text-anchor="middle" font-size="9.5" fill="#433C35">(out of {total_seen:,} val images)</text>
-    <text x="114" y="150" text-anchor="middle" font-size="10.5" font-weight="800" fill="#181517">TEST.SH = PASS</text>
+    <text x="114" y="95" text-anchor="middle" font-size="10" font-weight="700" fill="#181517">SAME IMAGES</text>
+    <text x="114" y="112" text-anchor="middle" font-size="9.2" fill="#433C35">(of {total_seen:,} · paper A\\N: 48,114)</text>
+    <text x="114" y="150" text-anchor="middle" font-size="10.5" font-weight="800" fill="#181517">ImGT → ReGT</text>
     <text x="114" y="168" text-anchor="middle" font-size="10" fill="#433C35">Runtime: {total_seconds:.0f}s</text>
-    <text x="114" y="196" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">SAME IMAGES · TWO KEYS</text>
+    <text x="114" y="196" text-anchor="middle" font-size="9" font-weight="700" fill="#181517">TWO ARCHITECTURES</text>
 
     <text x="248" y="102" text-anchor="middle" font-size="8" font-weight="800" fill="#181517">{an_count:,}</text>
     <text x="248" y="148" text-anchor="middle" font-size="8" font-weight="800" fill="#181517">{an_count:,}</text>
 
-    <text x="460" y="69" text-anchor="middle" font-size="10" font-weight="800" fill="#181517">SIGLIP 2 (ZERO-SHOT)</text>
-    <text x="460" y="89" text-anchor="middle" font-size="11" font-weight="800" fill="#181517">{sig_imgt:.2f}% → {sig_regt:.2f}%</text>
-    <text x="460" y="107" text-anchor="middle" font-size="8.5" fill="#433C35">Paper delta: +2.61 pp</text>
+    <text x="456" y="65" text-anchor="middle" font-size="9" font-weight="800" fill="#181517">ARCH 1 · SIGLIP 2 (ZERO-SHOT)</text>
+    <text x="456" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#181517">{sig_imgt:.2f}% → {sig_regt:.2f}%</text>
+    <text x="456" y="102" text-anchor="middle" font-size="7.8" fill="#433C35">Language-supervised · Paper: +2.61 pp</text>
 
-    <text x="460" y="159" text-anchor="middle" font-size="10" font-weight="800" fill="#181517">EVA-02-LARGE (SUPERVISED)</text>
-    <text x="460" y="179" text-anchor="middle" font-size="11" font-weight="800" fill="#B84A39">{eva_imgt:.2f}% → {eva_regt:.2f}%</text>
-    <text x="460" y="197" text-anchor="middle" font-size="8.5" fill="#433C35">Paper delta: +0.05 pp</text>
+    <text x="456" y="155" text-anchor="middle" font-size="8.6" font-weight="800" fill="#181517">ARCH 2 · EVA-02-LARGE (SUPERVISED)</text>
+    <text x="456" y="174" text-anchor="middle" font-size="11" font-weight="800" fill="#B84A39">{eva_imgt:.2f}% → {eva_regt:.2f}%</text>
+    <text x="456" y="192" text-anchor="middle" font-size="7.8" fill="#433C35">ImageNet-trained · Paper: +0.05 pp</text>
 
-    <text x="618" y="80" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">RE-CREDITED</text>
-    <text x="618" y="166" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">SLIGHT DIP</text>
+    <text x="625" y="80" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">RE-CREDITED</text>
+    <text x="625" y="166" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">{"MODEST GAIN" if eva_delta >= 0 else "SLIGHT DIP"}</text>
 
     <text x="746" y="82" text-anchor="middle" font-size="15" font-weight="800" fill="#FCFCFB">{sig_delta:+.2f}</text>
     <text x="746" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCFCFB">PTS</text>
@@ -340,47 +366,68 @@ def pipeline_flow_svg(
 """
 
 
-def render_specimen_plate(case_key: str) -> str:
-    """Return a static specimen photo plate (never re-rendered on answer-key flip)."""
+def render_specimen_plate(case_key: str, show_caption: bool = False) -> str:
+    """Return a clean, spoiler-free zine specimen card with ID header and 16:10 frame."""
+    if case_key == "dalmatian_cherries":
+        return f"""
+<div class="zine-specimen-card">
+  <div class="zine-specimen-top">
+    <span class="zine-specimen-ribbon">SPECIMEN #3</span>
+    <span class="zine-specimen-id">Beyer et al. (2020) · ReaL Audit</span>
+  </div>
+  <div class="zine-specimen-frame">
+    {dalmatian_cherries_svg()}
+  </div>
+  <div class="zine-specimen-foot">
+    <span>7-annotator consensus</span>
+    <span>Vector Illustration · ImageNet-1k Val</span>
+  </div>
+</div>
+"""
     specs = {
         "plow_tractor": (
             "plow_tractor.webp",
-            "ILSVRC2012_val_00027610",
-            "CC BY-SA 4.0 · WIKIMEDIA",
-            "Both a tractor and a plow appear in the frame.",
+            "SPECIMEN #1",
+            "ID: ILSVRC2012_val_00027610",
+            "CC BY-SA 4.0 · Wikimedia",
+            "Farm scene from the ImageNet validation set",
         ),
         "stopwatch_watch": (
             "digital_watch.webp",
-            "ILSVRC2012_val_00049993",
-            "CC BY-SA 4.0 · WIKIMEDIA",
-            "A digital wristwatch with an alarm/chronograph mode.",
+            "SPECIMEN #2",
+            "ID: ILSVRC2012_val_00049993",
+            "CC BY-SA 4.0 · Wikimedia",
+            "Timepiece from the ImageNet validation set",
         ),
         "crab_species": (
             "rock_crab.webp",
-            "ILSVRC2012_val_00049598",
-            "CC BY-SA 2.0 · WIKIMEDIA",
-            "Symmetrical claws and notched carapace: an Atlantic rock crab (Cancer irroratus).",
+            "SPECIMEN #4",
+            "ID: ILSVRC2012_val_00033712",
+            "CC BY-SA 2.0 · Wikimedia",
+            "Crustacean from the ImageNet validation set",
         ),
         "crab_eva_reverse": (
             "rock_crab.webp",
-            "ILSVRC2012_val_00049598",
-            "CC BY-SA 2.0 · WIKIMEDIA",
-            "Atlantic rock crab (Cancer irroratus) with symmetrical claws, graded here for EVA-02-Large.",
+            "SPECIMEN #4",
+            "ID: ILSVRC2012_val_00033712",
+            "CC BY-SA 2.0 · Wikimedia",
+            "Crustacean from the ImageNet validation set",
         ),
     }
-    filename, specimen_id, credit, caption = specs[case_key]
+    filename, ribbon_label, val_label, credit, alt_text = specs[case_key]
     img_url = _asset_url(filename)
     return f"""
-<div class="fg-specimen-card">
-  <div class="fg-specimen-top">
-    <span class="fg-mono fg-specimen-id">STAND-IN FOR · {specimen_id}</span>
-    <span class="fg-mono fg-specimen-credit">{credit}</span>
+<div class="zine-specimen-card">
+  <div class="zine-specimen-top">
+    <span class="zine-specimen-ribbon">{ribbon_label}</span>
+    <span class="zine-specimen-id">{val_label}</span>
   </div>
-  <div class="fg-photo-frame">
-    <img src="{img_url}" alt="{html.escape(caption, quote=True)}" class="fg-specimen-img" loading="eager" />
+  <div class="zine-specimen-frame">
+    <img src="{img_url}" alt="{html.escape(alt_text, quote=True)}" class="zine-specimen-photo" loading="eager" />
   </div>
-  <div class="fg-reconstruction-note">
-    <strong>Representative photo</strong> (CC-licensed stand-in for ImageNet item #{specimen_id.split('_')[-1]}, not the original ILSVRC2012 file) — {html.escape(caption)}
+  <div class="zine-specimen-foot">
+    <span>7-annotator consensus</span>
+    <span>{credit}</span>
   </div>
 </div>
 """
@@ -396,11 +443,11 @@ def render_annotation_overlay(case_key: str, answer_key_mode: str) -> str:
         pred_txt = "On original JPEG, model predicted: digital watch (#531)"
         key_txt = "Revised key: digital watch" if is_revised else "Original key: stopwatch"
     elif case_key == "crab_species":
-        pred_txt = "On original JPEG, model predicted: rock crab (#119)"
-        key_txt = "Revised key: rock crab" if is_revised else "Original key: fiddler crab"
+        pred_txt = "On original JPEG, EVA-02 predicted: Dungeness crab (#118)"
+        key_txt = "Revised key: rock crab + coast (#119, #978)" if is_revised else "Original key: Dungeness crab (#118)"
     else:
-        pred_txt = "On original JPEG, EVA-02 predicted: fiddler crab (#120)"
-        key_txt = "Revised key: rock crab (#119)" if is_revised else "Original key: fiddler crab (#120)"
+        pred_txt = "On original JPEG, EVA-02 predicted: Dungeness crab (#118)"
+        key_txt = "Revised key: rock crab + coast (#119, #978)" if is_revised else "Original key: Dungeness crab (#118)"
 
     key_cls = "fg-callout-revised" if is_revised else "fg-callout-orig"
     return f"""

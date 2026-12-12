@@ -20,28 +20,31 @@ def main() -> int:
         p = ASSETS_DIR / webp_name
         assert p.exists() and p.stat().st_size > 1000, f"Missing or empty WebP asset: {p}"
 
-    # 2. Exercise all 4 cases through case change (must reset to Original), CTA click, and key flip
+    # 2. Exercise all 4 specimens through case change, quick button, and text input
+    tried = []
+    hits = 0
     for case in app.CASES:
         pill = case["pill"]
-        reset_key, cta_upd, plate, overlay, pred_box, grade_box = app.on_case_change(pill)
-        assert reset_key == "Original answer key", f"on_case_change did not reset key_switch for {pill}"
-        assert ".webp" in plate, f"Expected WebP src in plate for {pill}"
-        assert 'alt="' in plate, f"Missing alt text in plate for {pill}"
-        assert "LOCKED" in pred_box, f"Missing LOCKED badge for {pill}"
-        assert 'aria-live="polite"' in pred_box and 'aria-live="polite"' in grade_box
-
-        # Flip to Revised via CTA button
-        next_key, cta_upd2, overlay2, grade2 = app.on_cta_click(pill, "Original answer key")
-        assert next_key == "Revised answer key"
-        assert "Reset to Original" in cta_upd2["value"]
-        if case["key"] == "crab_eva_reverse":
-            assert "MARKED WRONG" in grade2, "Expected EVA-02 to flip to MARKED WRONG on revised key"
+        plate, btn1_upd, btn2_upd, cleared_txt, empty_reveal = app.on_case_change(pill)
+        assert cleared_txt == "" and empty_reveal == "", f"Reveal should stay hidden before interaction for {pill}"
+        if case["key"] == "dalmatian_cherries":
+            assert "<svg" in plate, "Expected Dalmatian & Cherries SVG plate"
         else:
-            assert "MARKED CORRECT" in grade2, f"Expected {pill} to flip to MARKED CORRECT on revised key"
+            assert ".webp" in plate, f"Expected WebP src in plate for {pill}"
+            assert 'alt="' in plate, f"Missing alt text in plate for {pill}"
 
-        # Flip back via Radio
-        cta_upd3, overlay3, grade3 = app.on_key_flip(pill, "Original answer key")
-        assert case["cta"] in cta_upd3["value"]
+        reveal_html, score_html, tried, hits = app.on_quick_btn_1(pill, tried, hits)
+        assert "MARKED WRONG BY 2009 KEY" in reveal_html, f"Expected trap rejection for {pill}"
+        assert "`" not in reveal_html, f"Literal backtick leaked into reveal HTML for {pill}"
+
+    assert f"SPECIMENS TESTED: <strong>4 / 4</strong>" in score_html
+    assert "You beat the 2009 answer key!" in score_html
+
+    # 2b. Verify case-insensitive 'plow' Easter egg & 'plow tractor' multi-label rejection
+    plow_upper, _, _, _ = app.on_game_guess("Specimen 1", "  PLOW ", [], 0)
+    assert "ANNOTATOR MATCH!" in plow_upper
+    multi_guess, _, _, _ = app.on_game_guess("Specimen 1", "plow tractor", [], 0)
+    assert "MULTI-LABEL REJECTED" in multi_guess
 
     # 3. Verify DataFrames, Gradio app object, and accessibility CSS
     assert len(app.comparison_df) == 2
@@ -49,6 +52,9 @@ def main() -> int:
     assert app.demo is not None
     assert ".fg-scale-axis { display: none; }" not in app.KUBASTA_CSS, "Scale axis should remain visible on mobile"
     assert ":focus-visible" in app.KUBASTA_CSS, "Missing keyboard focus-visible styles"
+    assert ".dark .gradio-container [data-testid=\"dataframe\"]" in app.KUBASTA_CSS, "Missing dark-mode table overrides"
+    assert "--code-background-fill" in app.KUBASTA_CSS, "Missing dark-mode code background override"
+    assert ".kb-leader-arrow { display: none !important; }" in app.KUBASTA_CSS, "Leader arrow must hide on mobile"
 
     print(f"OK: smoke_test passed across {len(app.CASES)} specimens, 3 WebP assets, and accessibility checks.")
     return 0

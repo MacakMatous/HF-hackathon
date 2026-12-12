@@ -1,47 +1,54 @@
 {
+  "claim_id": "reimagenet_imgt_to_regt_shift",
+  "reported": {
+    "siglip2_delta_pp": 2.61,
+    "eva02_delta_pp": 0.05,
+    "an_count": 48114
+  },
+  "measured": {
+    "siglip2_delta_pp": 3.95,
+    "eva02_delta_pp": 0.44,
+    "an_count": 456
+  },
+  "tolerance": "lang_delta >= 1.5 pp and lang_delta > sup_delta + 1.5 pp",
+  "entrypoint": "bash harbor_task/run.sh",
+  "hardware": "1x Modal L40S",
+  "runtime_min": 1.26,
   "smoke": true,
+  "strict_an": true,
+  "num_shards": 1,
   "total_seen": 500,
-  "an_count": 486,
+  "an_count": 456,
+  "any_ge0_count": 474,
+  "neg1_excluded_count": 18,
   "models": {
     "eva02_large": {
-      "imgt_top1": 92.18,
-      "regt_top1": 90.33,
-      "delta": -1.85
+      "imgt_top1": 92.32,
+      "regt_top1": 92.76,
+      "delta": 0.44,
+      "n01_wrong_to_right": 22,
+      "n10_right_to_wrong": 20,
+      "mcnemar_ci95_pp": 2.785
     },
     "siglip2_so400m": {
-      "imgt_top1": 74.28,
-      "regt_top1": 76.34,
-      "delta": 2.06
+      "imgt_top1": 74.34,
+      "regt_top1": 78.29,
+      "delta": 3.95,
+      "n01_wrong_to_right": 26,
+      "n10_right_to_wrong": 8,
+      "mcnemar_ci95_pp": 2.48
     }
   },
   "sup_deltas": [
-    -1.85
+    0.44
   ],
   "lang_deltas": [
-    2.06
+    3.95
   ],
-  "eval_seconds": 20.82,
-  "total_seconds": 71.71,
-  "projected_50k_seconds": 2082.3,
+  "eval_seconds": 21.22,
+  "total_seconds": 75.31,
+  "projected_50k_seconds": 2121.7,
   "sample_disagreements": [
-    {
-      "image_name": "ILSVRC2012_val_00049598.JPEG",
-      "imgt": [
-        120
-      ],
-      "regt": [
-        119
-      ],
-      "eva_pred": 120,
-      "siglip_pred": 119,
-      "imgt_names": [
-        "fiddler crab"
-      ],
-      "regt_names": [
-        "rock crab, Cancer irroratus"
-      ],
-      "siglip_pred_name": "rock crab, Cancer irroratus"
-    },
     {
       "image_name": "ILSVRC2012_val_00034000.JPEG",
       "imgt": [
@@ -67,7 +74,8 @@
       ],
       "regt": [
         118,
-        700
+        700,
+        868
       ],
       "eva_pred": 118,
       "siglip_pred": 118,
@@ -76,7 +84,8 @@
       ],
       "regt_names": [
         "Dungeness crab, Cancer magister",
-        "paper towel"
+        "paper towel",
+        "tray"
       ],
       "siglip_pred_name": "Dungeness crab, Cancer magister"
     },
@@ -223,9 +232,12 @@
       ],
       "regt": [
         465,
+        479,
+        531,
         597,
         836,
-        837
+        837,
+        919
       ],
       "eva_pred": 465,
       "siglip_pred": 465,
@@ -234,9 +246,12 @@
       ],
       "regt_names": [
         "bulletproof vest",
+        "car wheel",
+        "digital watch",
         "holster",
         "sunglass",
-        "sunglasses, dark glasses, shades"
+        "sunglasses, dark glasses, shades",
+        "street sign"
       ],
       "siglip_pred_name": "bulletproof vest"
     },
@@ -348,7 +363,7 @@
         650
       ],
       "regt": [
-        -1,
+        650,
         819
       ],
       "eva_pred": 819,
@@ -357,7 +372,7 @@
         "microphone, mike"
       ],
       "regt_names": [
-        "toilet tissue, toilet paper, bathroom tissue",
+        "microphone, mike",
         "stage"
       ],
       "siglip_pred_name": "stage"
@@ -387,28 +402,6 @@
       "siglip_pred_name": "computer keyboard, keypad"
     },
     {
-      "image_name": "ILSVRC2012_val_00030107.JPEG",
-      "imgt": [
-        699
-      ],
-      "regt": [
-        541,
-        650,
-        699
-      ],
-      "eva_pred": 699,
-      "siglip_pred": 541,
-      "imgt_names": [
-        "panpipe, pandean pipe, syrinx"
-      ],
-      "regt_names": [
-        "drum, membranophone, tympan",
-        "microphone, mike",
-        "panpipe, pandean pipe, syrinx"
-      ],
-      "siglip_pred_name": "drum, membranophone, tympan"
-    },
-    {
       "image_name": "ILSVRC2012_val_00009595.JPEG",
       "imgt": [
         836,
@@ -431,6 +424,58 @@
         "seashore, coast, seacoast, sea-coast"
       ],
       "siglip_pred_name": "volleyball"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00048684.JPEG",
+      "imgt": [
+        834
+      ],
+      "regt": [
+        834,
+        906
+      ],
+      "eva_pred": 834,
+      "siglip_pred": 906,
+      "imgt_names": [
+        "suit, suit of clothes"
+      ],
+      "regt_names": [
+        "suit, suit of clothes",
+        "Windsor tie"
+      ],
+      "siglip_pred_name": "Windsor tie"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00008286.JPEG",
+      "imgt": [
+        782
+      ],
+      "regt": [
+        508,
+        526,
+        527,
+        632,
+        664,
+        673,
+        810,
+        916
+      ],
+      "eva_pred": 664,
+      "siglip_pred": 527,
+      "imgt_names": [
+        "screen, CRT screen"
+      ],
+      "regt_names": [
+        "computer keyboard, keypad",
+        "desk",
+        "desktop computer",
+        "loudspeaker, speaker, speaker unit, loudspeaker system, speaker system",
+        "monitor",
+        "mouse, computer mouse",
+        "space bar",
+        "web site, website, internet site, site"
+      ],
+      "siglip_pred_name": "desktop computer"
     }
   ]
 }

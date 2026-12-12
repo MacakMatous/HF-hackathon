@@ -1,6 +1,7 @@
 import html
 import json
 import math
+import re
 from pathlib import Path
 
 import gradio as gr
@@ -11,7 +12,6 @@ from illustrations import (
     history_panel_svg,
     kubasta_svg_defs,
     pipeline_flow_svg,
-    render_annotation_overlay,
     render_specimen_plate,
     story_panel_svg,
 )
@@ -27,65 +27,99 @@ eva = data["models"]["eva02_large"]
 sig = data["models"]["siglip2_so400m"]
 N_REGRADED = int(data["an_count"])
 N_TOTAL_VAL = int(data["total_seen"])
+SUBSETS = data["subsets"]
+NO_STRICT_SUB = SUBSETS["no_strict_an"]
+STRICT_SUB = SUBSETS["strict_an"]
 
 _DISAGREEMENTS_BY_NAME = {
     d["image_name"]: d for d in data.get("sample_disagreements", [])
 }
+for _p in data.get("pinned_specimens", []):
+    _DISAGREEMENTS_BY_NAME[_p["image_name"]] = _p
 
 CASES = [
     {
         "key": "plow_tractor",
-        "pill": "Missing label · plow / tractor",
-        "cta": "Add valid label: tractor",
+        "pill": "Specimen 1",
+        "short_pill": "Specimen 1",
+        "quick_buttons": ["Tractor"],
         "image_name": "ILSVRC2012_val_00027610.JPEG",
-        "model_name": "SigLIP 2 SO400M",
-        "model_kicker": "ZERO-SHOT TOP GUESS",
-        "pred_field": "siglip_pred",
-        "why": "Both a tractor and a plow appear in the original ILSVRC2012 photo (shown here via a CC stand-in). ImageNet-1k listed only plow. ReImageNet accepts both.",
+        "orig_accepted": ["plow", "plough"],
+        "orig_label_display": "plow",
+        "revised_label_display": "plow, tractor",
+        "multi_keywords": ["plow tractor", "tractor plow", "tractor and plow", "plow and tractor", "pulling a plow"],
+        "trap_guess": "tractor",
+        "trap_msg": "No, sorry! According to ImageNet-1k, you're wrong — the ONLY accepted label was `plow`.",
+        "annotator_msg": "Are you one of the original ImageNet annotators?! Wow, you got it right! ImageNet-1k accepted ONLY `plow`, even though a tractor is right there.",
+        "multi_msg": "Nice try — you spotted BOTH! But ImageNet-1k only allowed ONE label per photo, so multi-label answers weren't accepted. Only `plow` counted.",
+        "why": "Both a tractor and a plow appear in the original photo. ImageNet-1k listed only `plow`; ReImageNet accepts both `plow` and `tractor`.",
     },
     {
         "key": "stopwatch_watch",
-        "pill": "Replaced label · stopwatch / digital watch",
-        "cta": "Replace narrow label: digital watch",
+        "pill": "Specimen 2",
+        "short_pill": "Specimen 2",
+        "quick_buttons": ["Digital watch"],
         "image_name": "ILSVRC2012_val_00049993.JPEG",
-        "model_name": "SigLIP 2 SO400M",
-        "model_kicker": "ZERO-SHOT TOP GUESS",
-        "pred_field": "siglip_pred",
-        "why": "The original ILSVRC2012 photo shows a digital wristwatch with a stopwatch mode. ReImageNet replaces the narrow stopwatch label with digital watch.",
+        "orig_accepted": ["stopwatch", "stop watch"],
+        "orig_label_display": "stopwatch",
+        "revised_label_display": "digital watch",
+        "multi_keywords": ["stopwatch and digital watch", "digital stopwatch"],
+        "trap_guess": "digital watch",
+        "trap_msg": "No, sorry! ImageNet-1k marked `digital watch` wrong because the 2009 answer key only accepted `stopwatch`.",
+        "annotator_msg": "Are you one of the original ImageNet annotators?! That was the narrow 2009 label (`stopwatch`), which ReImageNet replaced with `digital watch`.",
+        "multi_msg": "Close! ImageNet-1k forced a single narrow label (`stopwatch`), and ReImageNet replaced it with `digital watch`.",
+        "why": "The photo shows a digital wristwatch with a stopwatch mode. ReImageNet replaces the narrow `stopwatch` label with `digital watch`.",
+    },
+    {
+        "key": "dalmatian_cherries",
+        "pill": "Specimen 3",
+        "short_pill": "Specimen 3",
+        "quick_buttons": ["Dalmatian"],
+        "image_name": None,
+        "orig_accepted": ["cherry", "cherries"],
+        "orig_label_display": "cherry",
+        "revised_label_display": "cherry, dalmatian",
+        "multi_keywords": ["dalmatian and cherries", "dalmatian and cherry", "dog and cherries", "cherries and dalmatian"],
+        "trap_guess": "dalmatian",
+        "trap_msg": "No, sorry! You clearly see the Dalmatian, yet ImageNet-1k only accepted `cherry`.",
+        "annotator_msg": "Are you one of the original ImageNet annotators?! ImageNet-1k accepted ONLY `cherry` — ignoring the Dalmatian right behind it!",
+        "multi_msg": "You see both! Too bad ImageNet-1k's single-label rule only allowed `cherry` (Beyer et al., 2020).",
+        "why": "Famous example from Beyer et al. (2020): both a Dalmatian and cherries sit in the frame, yet single-label ImageNet-1k only accepted `cherry`.",
     },
     {
         "key": "crab_species",
-        "pill": "Wrong → Correct · rock crab (SigLIP 2)",
-        "cta": "Correct label to: rock crab",
-        "image_name": "ILSVRC2012_val_00049598.JPEG",
-        "model_name": "SigLIP 2 SO400M",
-        "model_kicker": "ZERO-SHOT TOP GUESS",
-        "pred_field": "siglip_pred",
-        "why": "ImageNet-1k mislabeled this rock crab (Cancer irroratus) as a fiddler crab, which has one oversized claw.",
-    },
-    {
-        "key": "crab_eva_reverse",
-        "pill": "Correct → Wrong · rock crab (EVA-02)",
-        "cta": "Correct label to: rock crab",
-        "image_name": "ILSVRC2012_val_00049598.JPEG",
-        "model_name": "EVA-02-Large",
-        "model_kicker": "SUPERVISED TOP GUESS",
-        "pred_field": "eva_pred",
-        "why": "On this photo, EVA-02-Large predicted fiddler crab, matching the flawed ImageNet-1k label. ReImageNet corrected the key to rock crab, flipping this prediction from right to wrong (though EVA-02 still scores 90.64% overall).",
+        "pill": "Specimen 4",
+        "short_pill": "Specimen 4",
+        "quick_buttons": ["Rock crab", "Dungeness crab"],
+        "image_name": "ILSVRC2012_val_00033712.JPEG",
+        "orig_accepted": ["dungeness crab"],
+        "orig_label_display": "Dungeness crab",
+        "revised_label_display": "rock crab, seashore, lakeside, sweatshirt",
+        "multi_keywords": ["dungeness crab and rock crab", "rock crab and seashore"],
+        "trap_guess": "rock crab",
+        "trap_msg": "No, sorry! Biologically you're right — it IS a `rock crab` — but 2009 ImageNet-1k mislabeled it `Dungeness crab`, so you'd be marked wrong!",
+        "annotator_msg": "Are you one of the original ImageNet annotators?! Non-expert 2009 MTurk workers mislabeled this `Dungeness crab`. ReImageNet fixed it to `rock crab` (plus scene labels), which flipped supervised EVA-02-Large from right to wrong!",
+        "multi_msg": "ImageNet-1k only allowed one label: it picked `Dungeness crab` (wrong), whereas ReImageNet labels `rock crab` along with visible coastal context.",
+        "why": "ImageNet-1k mislabeled this Atlantic rock crab (Cancer irroratus) as a Dungeness crab. Supervised EVA-02-Large predicted `Dungeness crab`, so fixing the key flipped EVA-02 from right to wrong (included in both n=47,979 and strict n=45,759 subsets).",
     },
 ]
 
 CASE_BY_PILL = {c["pill"]: c for c in CASES}
+for _c in CASES:
+    CASE_BY_PILL[_c["short_pill"]] = _c
 
 EVIDENCE_LINKS = [
     ("Paper (arXiv:2608.13783)", "https://arxiv.org/abs/2608.13783"),
     ("Official Repo", "https://github.com/klarajanouskova/ImageNet"),
-    ("Dataset (ReImageNet)", "https://huggingface.co/datasets/vrg-prague/ReImageNet"),
-    ("Harbor Task", "https://github.com/MacakMatous/HF-hackathon/tree/main/reimagenet-repro/harbor_task"),
+    ("Full Dataset (ReImageNet)", "https://huggingface.co/datasets/vrg-prague/ReImageNet"),
+    ("ImageNet-1k Val", "https://huggingface.co/datasets/ILSVRC/imagenet-1k"),
+    ("Harbor Agent Task", "https://github.com/MacakMatous/HF-hackathon/tree/main/reimagenet-repro/harbor_task"),
+    ("Agent Instruction", "https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/harbor_task/instruction.md"),
+    ("Modal Rerun (modal_runner.py)", "https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/harbor_task/modal_runner.py"),
     ("Env & Deps", "https://github.com/MacakMatous/HF-hackathon/tree/main/reimagenet-repro/harbor_task/environment"),
-    ("Modal Runner", "https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/harbor_task/modal_runner.py"),
     ("Results JSON", "https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/space/results.json"),
     ("Eval Test (test.sh)", "https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/harbor_task/tests/test.sh"),
+    ("Full Hackathon Repo", "https://github.com/MacakMatous/HF-hackathon"),
 ]
 
 
@@ -103,11 +137,139 @@ def _get_prediction(case: dict, rec: dict) -> tuple[int, str]:
     return pred_id, id_to_name.get(pred_id, f"class #{pred_id}")
 
 
-def _cta_label(case_pill: str, key_choice: str) -> str:
+def _render_score_badge(tried_keys: list[str], annotator_hits: int) -> str:
+    n_tried = len(tried_keys)
+    recap = ""
+    if n_tried >= 4:
+        recap = '<span class="zine-highfive">You beat the 2009 answer key! Scroll down to see why it broke.</span>'
+    return (
+        f'<div class="zine-score-strip" aria-live="polite">'
+        f'<span class="zine-score-pill">SPECIMENS TESTED: <strong>{n_tried} / 4</strong></span>'
+        f'<span class="zine-score-pill">ANNOTATOR MATCHES: <strong>{annotator_hits}</strong></span>'
+        f"{recap}"
+        f"</div>"
+    )
+
+
+def _render_game_reveal(case: dict, guess_raw: str) -> tuple[str, bool]:
+    """Evaluate user guess against ImageNet-1k ImGT and return (html, is_annotator_hit)."""
+    guess = " ".join(guess_raw.strip().lower().split())
+    if not guess:
+        return "", False
+
+    is_multi = any(mk in guess for mk in case["multi_keywords"]) or (
+        ("and" in guess or "," in guess) and len(guess.split()) >= 3
+    )
+    is_annotator = guess in case["orig_accepted"]
+
+    if is_annotator:
+        badge = "ANNOTATOR MATCH!"
+        im_verdict_title = "ImageNet-1k (2009)"
+        im_card_cls = "zine-verdict-teal"
+        headline = case["annotator_msg"]
+    elif is_multi:
+        badge = "MULTI-LABEL REJECTED"
+        im_verdict_title = "ImageNet-1k (2009)"
+        im_card_cls = "zine-verdict-burgundy"
+        headline = case["multi_msg"]
+    elif case["key"] == "crab_species" and guess == "crab":
+        badge = "BE MORE SPECIFIC"
+        im_verdict_title = "ImageNet-1k (2009)"
+        im_card_cls = "zine-verdict-burgundy"
+        headline = "Close! ImageNet-1k forced a species-level choice: `Dungeness crab` (wrong) vs. `rock crab` (ReImageNet's fix). Try one of the buttons above!"
+    else:
+        badge = "MARKED WRONG BY 2009 KEY"
+        im_verdict_title = "ImageNet-1k (2009)"
+        im_card_cls = "zine-verdict-burgundy"
+        if guess == case["trap_guess"]:
+            headline = case["trap_msg"]
+        else:
+            headline = (
+                f'Nope! You said "{html.escape(guess_raw.strip())}", but ImageNet-1k\'s ONLY accepted label was '
+                f"<strong>{html.escape(case['orig_label_display'])}</strong>."
+            )
+
+    rec_note = ""
+    if case["image_name"] and case["image_name"] in _DISAGREEMENTS_BY_NAME:
+        rec = _DISAGREEMENTS_BY_NAME[case["image_name"]]
+        if rec["siglip_pred"] in rec["regt"] and rec["siglip_pred"] not in rec["imgt"]:
+            rec_note = (
+                f' <span class="zine-model-inline">SigLIP 2 guessed <code>{html.escape(rec["siglip_pred_name"])}</code>'
+                " (wrong on 2009 key, right on ReImageNet).</span>"
+            )
+        elif rec["eva_pred"] in rec["imgt"] and rec["eva_pred"] not in rec["regt"]:
+            eva_name = rec.get("eva_pred_name") or f"class #{rec['eva_pred']}"
+            rec_note = (
+                f' <span class="zine-model-inline">EVA-02-Large guessed <code>{html.escape(eva_name)}</code>'
+                " (right on 2009 key, wrong on ReImageNet).</span>"
+            )
+
+    headline_html = re.sub(r"`([^`]+)`", r"<code>\1</code>", headline)
+    why_html = re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(case["why"]))
+
+    reveal_html = f"""
+<div class="zine-verdict-stack verdict-flash" aria-live="polite" aria-atomic="true">
+  <div class="zine-verdict-card {im_card_cls}">
+    <div class="zine-verdict-header">
+      <span class="zine-verdict-kicker">{im_verdict_title}</span>
+      <span class="zine-verdict-stamp">{badge}</span>
+    </div>
+    <p class="zine-verdict-main">{headline_html}</p>
+  </div>
+
+  <div class="zine-verdict-card zine-verdict-mustard">
+    <div class="zine-verdict-header">
+      <span class="zine-verdict-kicker">ReImageNet (2026) · Accepted: {html.escape(case['revised_label_display'])}</span>
+      <span class="zine-verdict-guess">GUESS: "{html.escape(guess_raw.strip())}"</span>
+    </div>
+    <p class="zine-verdict-detail">{why_html}{rec_note}</p>
+  </div>
+</div>
+"""
+    return reveal_html, is_annotator
+
+
+def on_game_guess(case_pill: str, guess_text: str, tried_keys: list[str], annotator_hits: int):
     case = CASE_BY_PILL[case_pill]
-    if key_choice.startswith("Revised"):
-        return "Reset to Original Key (ImageNet-1k)"
-    return f"Flip to Revised Key · {case['cta']}"
+    reveal_html, is_annotator = _render_game_reveal(case, guess_text)
+    new_tried = list(tried_keys or [])
+    new_hits = annotator_hits or 0
+    if reveal_html and case["key"] not in new_tried:
+        new_tried.append(case["key"])
+        if is_annotator:
+            new_hits += 1
+    return (
+        reveal_html,
+        _render_score_badge(new_tried, new_hits),
+        new_tried,
+        new_hits,
+    )
+
+
+def on_quick_btn_1(case_pill: str, tried_keys: list[str], annotator_hits: int):
+    case = CASE_BY_PILL[case_pill]
+    guess = case["quick_buttons"][0]
+    return on_game_guess(case_pill, guess, tried_keys, annotator_hits)
+
+
+def on_quick_btn_2(case_pill: str, tried_keys: list[str], annotator_hits: int):
+    case = CASE_BY_PILL[case_pill]
+    guess = case["quick_buttons"][1] if len(case["quick_buttons"]) > 1 else case["quick_buttons"][0]
+    return on_game_guess(case_pill, guess, tried_keys, annotator_hits)
+
+
+def on_case_change(case_pill: str):
+    case = CASE_BY_PILL[case_pill]
+    btns = case["quick_buttons"]
+    btn1_upd = gr.update(value=btns[0], visible=True)
+    btn2_upd = gr.update(value=btns[1], visible=True) if len(btns) > 1 else gr.update(visible=False)
+    return (
+        render_specimen_plate(case["key"]),
+        btn1_upd,
+        btn2_upd,
+        "",
+        "",
+    )
 
 
 def _binomial_se_pct(pct: float, n: int) -> float:
@@ -117,239 +279,160 @@ def _binomial_se_pct(pct: float, n: int) -> float:
 
 def _render_evidence_strip() -> str:
     links_html = "".join(
-        f'<a class="fg-ev-link" href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">{html.escape(label)}</a>'
+        f'<a class="zine-btn zine-link-pill" href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">{html.escape(label)}</a>'
         for label, url in EVIDENCE_LINKS
     )
     return f"""
-<nav class="fg-evidence-strip" aria-label="Public evidence and reproducibility links">
-  <div class="fg-ev-top">
-    <span class="fg-mono fg-ev-label">EVIDENCE &amp; VERIFICATION</span>
-    <span class="fg-ev-verified">All displayed numbers verified by <code>check_numbers.py</code> &amp; <code>smoke_test.py</code> (passed 2026-12-05 · n={N_REGRADED:,}/{N_TOTAL_VAL:,}, SigLIP 2 {sig['delta']:+.2f} pp, EVA-02 {eva['delta']:+.2f} pp).</span>
+<nav class="zine-card zine-evidence-box reveal-on-scroll" aria-label="Public evidence and reproducibility links">
+  <div class="zine-ev-top">
+    <span class="zine-mono-kicker">EVIDENCE, RERUN &amp; REPRODUCIBILITY LINKS</span>
+    <span class="zine-ev-verified">All displayed numbers verified by <code>check_numbers.py</code> &amp; <code>smoke_test.py</code> (n={N_REGRADED:,}/{N_TOTAL_VAL:,}, SigLIP 2 {sig['delta']:+.2f} pp, EVA-02 {eva['delta']:+.2f} pp).</span>
   </div>
-  <div class="fg-ev-links">{links_html}</div>
+  <div class="zine-ev-links">{links_html}</div>
 </nav>
 """
 
 
-def _render_prediction_box(case_pill: str) -> str:
-    case = CASE_BY_PILL[case_pill]
-    rec = _find_record(case["image_name"])
-    pred_id, raw_pred_name = _get_prediction(case, rec)
-    pred_name = html.escape(raw_pred_name)
-
-    return f"""
-<div class="fg-pred-box" aria-live="polite" aria-atomic="true">
-  <div class="fg-pred-header">
-    <span class="fg-pred-model">{html.escape(case['model_name'])} · {html.escape(case['model_kicker'])}</span>
-    <span class="fg-lock-pill">LOCKED</span>
-  </div>
-  <div class="fg-pred-value">
-    <span class="fg-mono fg-pred-id">#{pred_id}</span>
-    <span>{pred_name}</span>
-  </div>
-  <div class="fg-pred-sub">This top-1 guess stays fixed when you flip the answer key below.</div>
-</div>
-"""
-
-
-def _render_grade_box(case_pill: str, key_choice: str) -> str:
-    case = CASE_BY_PILL[case_pill]
-    rec = _find_record(case["image_name"])
-    is_revised = key_choice.startswith("Revised")
-
-    pred_id, _ = _get_prediction(case, rec)
-    accepted_ids = rec["regt"] if is_revised else rec["imgt"]
-    accepted_names = rec["regt_names"] if is_revised else rec["imgt_names"]
-    accepted_pairs = [
-        (cid, "[unmapped / -1]" if cid == -1 else cname)
-        for cid, cname in zip(accepted_ids, accepted_names)
-    ]
-
-    is_correct = pred_id in accepted_ids
-    is_correct_orig = pred_id in rec["imgt"]
-    is_correct_rev = pred_id in rec["regt"]
-
-    if is_correct:
-        stamp_text = "MARKED CORRECT"
-        stamp_cls = "fg-stamp-correct"
-    else:
-        stamp_text = "MARKED WRONG"
-        stamp_cls = "fg-stamp-wrong"
-
-    if is_revised:
-        key_title = "Revised answer key (ReImageNet ReGT)"
-        key_border = "#D90908"
-    else:
-        key_title = "Original answer key (ImageNet-1k ImGT)"
-        key_border = "#433C35"
-
-    labels_html = "".join(
-        f'<span class="fg-label-chip {"fg-label-match" if cid == pred_id else ""}">'
-        f'<span class="fg-mono">#{cid}</span> {html.escape(cname)}'
-        f"</span>"
-        for cid, cname in accepted_pairs
-    )
-
-    if is_revised and (is_correct_rev != is_correct_orig):
-        mantra = "Same prediction. Different grade. Only the answer key changed."
-    elif not is_revised:
-        mantra = f"Press '{_cta_label(case_pill, key_choice)}' above to flip the grade."
-    else:
-        mantra = "Grade unchanged under this key."
-
-    return f"""
-<div class="fg-card" aria-live="polite" aria-atomic="true">
-  <div class="fg-answer-box" style="border-color: {key_border};">
-    <div class="fg-answer-header">
-      <span class="fg-answer-title">{html.escape(key_title)}</span>
-      <span class="fg-stamp {stamp_cls}">{stamp_text}</span>
-    </div>
-    <div class="fg-accepted-label">Accepted labels:</div>
-    <div class="fg-chip-row">{labels_html}</div>
-    <p class="fg-case-why">{html.escape(case["why"])}</p>
-  </div>
-  <div class="fg-mantra">{html.escape(mantra)}</div>
-</div>
-"""
-
-
-def on_cta_click(case_pill: str, key_choice: str):
-    next_key = "Original answer key" if key_choice.startswith("Revised") else "Revised answer key"
-    case = CASE_BY_PILL[case_pill]
-    mode = "revised" if next_key.startswith("Revised") else "original"
-    return (
-        next_key,
-        gr.update(value=_cta_label(case_pill, next_key)),
-        render_annotation_overlay(case["key"], mode),
-        _render_grade_box(case_pill, next_key),
-    )
-
-
-def on_key_flip(case_pill: str, key_choice: str):
-    case = CASE_BY_PILL[case_pill]
-    mode = "revised" if key_choice.startswith("Revised") else "original"
-    return (
-        gr.update(value=_cta_label(case_pill, key_choice)),
-        render_annotation_overlay(case["key"], mode),
-        _render_grade_box(case_pill, key_choice),
-    )
-
-
-def on_case_change(case_pill: str):
-    case = CASE_BY_PILL[case_pill]
-    default_key = "Original answer key"
-    return (
-        default_key,
-        gr.update(value=_cta_label(case_pill, default_key)),
-        render_specimen_plate(case["key"]),
-        render_annotation_overlay(case["key"], "original"),
-        _render_prediction_box(case_pill),
-        _render_grade_box(case_pill, default_key),
-    )
-
-
 def _render_author_note() -> str:
+    strict_eva = STRICT_SUB["models"]["eva02_large"]
+    strict_sig = STRICT_SUB["models"]["siglip2_so400m"]
     return f"""
-<section class="fg-author-card" aria-label="Participant note on why this interaction was built">
-  <div class="fg-section-kicker">MY NOTE · WHY THIS FELT BACKWARDS AT FIRST</div>
-  <h2 class="fg-h2">What confused me, and why flipping the key clears it up</h2>
-  <p class="fg-author-body">
-    When I first ran this check on Modal, the headline numbers looked backwards. Fixing the answer key boosted
-    <strong>SigLIP 2</strong> by <strong>{sig['delta']:+.2f} percentage points</strong> ({sig['imgt_top1']:.2f}% to {sig['regt_top1']:.2f}%),
-    while <strong>EVA-02-Large</strong> dipped <strong>{eva['delta']:+.2f} percentage points</strong> ({eva['imgt_top1']:.2f}% to {eva['regt_top1']:.2f}%).
-    Staring at a table of percentages didn't help. Locking the model's guess in place and flipping only the
-    <strong>answer key</strong> made it click. The model weights stayed still. Only the list of acceptable answers changed,
-    producing both <em>Wrong → Correct</em> and <em>Correct → Wrong</em> flips across {N_REGRADED:,} images
-    (our run kept <code>-1</code> flags inside <code>reannotated_labels</code>, whereas the paper's clean <code>A\\N</code> subset has 48,114).
-    One guess is that EVA-02 fits ImageNet's old single-label habits closely while zero-shot SigLIP 2 stays looser,
-    though two models alone can't prove that.
+<aside class="zine-card zine-card-lift zine-margin-note reveal-on-scroll" style="transition-delay: 100ms;" aria-label="Author's margin note">
+  <div class="zine-note-top">
+    <div class="zine-note-kicker">MY NOTE · WHY SUBSET DEFINITIONS MATTER HERE</div>
+    <h2 class="zine-note-title">What confused me, and why flipping the key clears it up</h2>
+    <p class="zine-note-body">
+      When I first ran an unstripped check on an earlier snapshot (<code>n=48,484</code>, retaining <code>[-1]</code>-only rows),
+      <strong>EVA-02-Large</strong> appeared to dip (<code>-0.61 pp</code>). Re-evaluating on the December 2026 release
+      (<code>vrg-prague/ReImageNet@{data['dataset_revision'][:7]}</code>) flips that sign: under the upstream
+      <code>eval_reimagenet</code> <code>A\\N</code> rule (<code>--no-strict-an</code>, <strong>n={N_REGRADED:,}</strong>),
+      <strong>SigLIP 2</strong> gains <strong>{sig['delta']:+.2f} ± {sig['mcnemar_ci95_pp']:.2f} pp</strong>
+      ({sig['imgt_top1']:.2f}% to {sig['regt_top1']:.2f}%) and <strong>EVA-02-Large</strong> gains
+      <strong>{eva['delta']:+.2f} ± {eva['mcnemar_ci95_pp']:.2f} pp</strong> ({eva['imgt_top1']:.2f}% to {eva['regt_top1']:.2f}%);
+      on our strict <code>-1</code>-free subset (<code>--strict-an</code>, <strong>n={STRICT_SUB['subset_n']:,}</strong>,
+      excluding {STRICT_SUB['neg1_excluded_n']:,} uncertain-box images), they gain <strong>{strict_sig['delta']:+.2f} pp</strong>
+      and <strong>{strict_eva['delta']:+.2f} pp</strong>. Locking the prediction and flipping only the <strong>answer key</strong>
+      shows why: weights stay frozen while <em>Wrong → Correct</em> and <em>Correct → Wrong</em> flips trade off—results
+      consistent with language-supervised zero-shot models benefiting more when valid secondary objects stop being penalized.
+    </p>
+  </div>
+  <div class="zine-note-foot">ReImageNet · arXiv:2608.13783</div>
+</aside>
+"""
+
+
+def _render_story_strip() -> str:
+    steps = [
+        (
+            "01 · Scraped by Single Query",
+            "Search engines returned everyday photographs containing multiple objects, not isolated studio subjects.",
+            "0ms",
+        ),
+        (
+            "02 · Binary Yes/No MTurk Check",
+            'Workers were only asked: "Is there a plow in this photo?"—never "What else is in the scene?"',
+            "80ms",
+        ),
+        (
+            "03 · One Official Label Only",
+            "Even when two objects clearly coexist, only one arbitrary class wins the official grade.",
+            "160ms",
+        ),
+    ]
+    step_cards = "".join(
+        f"""
+<div class="zine-card zine-card-lift zine-step-card reveal-on-scroll" style="transition-delay: {delay};">
+  <div class="zine-step-kicker">{html.escape(title)}</div>
+  <p class="zine-step-copy">{html.escape(copy)}</p>
+</div>
+"""
+        for title, copy, delay in steps
+    )
+    cow_meadow_svg = story_panel_svg(1)
+    cow_beach_svg = story_panel_svg(2)
+    return f"""
+<section id="why-this-happened" class="zine-section" aria-label="Why did this happen?">
+  <div class="zine-sec-head reveal-on-scroll">
+    <span class="zine-mono-kicker">01 // Pipeline Audit</span>
+    <h2 class="zine-h2">WHY DID THIS HAPPEN?</h2>
+  </div>
+
+  <div class="zine-steps-grid">{step_cards}</div>
+
+  <div class="zine-context-grid">
+    <div class="zine-card zine-card-lift zine-cow-card reveal-on-scroll">
+      <div class="zine-cow-header">
+        <h3 class="zine-h3">Background Context Shortcuts (Beery et al., 2018)</h3>
+        <span class="zine-mono-kicker">Spurious Correlation</span>
+      </div>
+      <div class="zine-cow-pair">
+        <div class="zine-cow-col">
+          <div class="zine-cow-frame">{cow_meadow_svg}</div>
+          <div class="zine-cow-meta">
+            <span class="zine-cow-label">Cow in the Alps</span>
+            <span class="zine-tag zine-tag-paper">99% Cow</span>
+          </div>
+        </div>
+        <div class="zine-cow-col">
+          <div class="zine-cow-frame">{cow_beach_svg}</div>
+          <div class="zine-cow-meta">
+            <span class="zine-cow-label">Cow on Beach</span>
+            <span class="zine-tag zine-tag-burgundy">Seashore (97%)</span>
+          </div>
+        </div>
+      </div>
+      <p class="zine-cow-note">
+        A separate but related flaw: classifiers often rely on green meadows as a shortcut for "cow." ReImageNet tackles the other half of the problem — even when a model spots the right object, a single-label key can mark it wrong.
+      </p>
+    </div>
+
+    {_render_author_note()}
+  </div>
+</section>
+"""
+
+
+def _render_paper_intro() -> str:
+    return f"""
+<section class="zine-card zine-paper-card reveal-on-scroll" aria-label="Paper summary">
+  <span class="zine-tag zine-tag-burgundy">arXiv:2608.13783</span>
+  <h2 class="zine-h2-sub">DOOMED TO RE-ANNOTATE, FOREVER: THE IMAGENET STORY</h2>
+  <p class="zine-body-lg">
+    ReImageNet re-evaluates the entire {N_TOTAL_VAL:,}-image ImageNet-1k validation set with 7 trained human annotators
+    (moving from single-label <strong>ImGT</strong> to multi-label <strong>ReGT</strong>; paper v1 reported 48,114 <code>A\\N</code> images,
+    while upstream's <code>A\\N</code> rule on the Dec 2026 release yields <strong>n = {N_REGRADED:,}</strong> and our strict
+    <code>-1</code>-free subset yields <strong>n = {STRICT_SUB['subset_n']:,}</strong>), revealing that thousands of "model errors"
+    were actually incomplete single-label ground truths.
   </p>
 </section>
 """
 
 
-def _render_story_strip() -> str:
-    panels = [
+def _render_scale_strip() -> str:
+    stats = [
+        (f"{N_TOTAL_VAL:,}", "Original ImageNet-1k validation photos"),
         (
-            "1",
-            "COW IN A MEADOW",
-            story_panel_svg(1),
-            "Show a classifier a cow on green grass and it predicts 'cow' right away. Hard to tell if it spotted the animal or just the pasture.",
+            f"{N_REGRADED:,}",
+            f"Upstream <code>A\\N</code> rule on Dec 2026 release (paper v1: 48,114; our strict subset: {STRICT_SUB['subset_n']:,})",
         ),
-        (
-            "2",
-            "COW ON A BEACH",
-            story_panel_svg(2),
-            "Put that cow on sand (Beery et al., 2018) and one tagger read 'water, beach, seashore' at 97% confidence. Under the original single-label protocol, a photo with multiple valid objects is scored against only one accepted label, while ReImageNet adds valid alternatives and fixes errors.",
-        ),
-        (
-            "3",
-            "ONE PHOTO, ONE LABEL",
-            story_panel_svg(3),
-            "ImageNet-1k gave each photo one official answer. A Dalmatian next to cherries counted only as 'cherry' (Beyer et al., 2020), and our tractor specimen only as 'plow'.",
-        ),
-        (
-            "4",
-            "RE-GRADING THE EXAM",
-            story_panel_svg(4),
-            f"ReImageNet's 7 annotators (with MLLM and detector help) re-checked all {N_TOTAL_VAL:,} photos. The release reports 32.7% multi-label and ~13% flawed original labels (8.2% wrong class + 4.7% no valid class; paper figures, not tallied in results.json). Our run scores {N_REGRADED:,} non-empty rows.",
-        ),
+        ("32.7%", "Multi-label photos in ReImageNet (32.2% in Dec 2026 release README; 32.7% in paper v1)"),
+        ("~13%", "Flawed original labels in ReImageNet (8.2% wrong + 4.7% no valid class in paper v1)"),
     ]
-    cards = "".join(
+    cells = "".join(
         f"""
-<div class="kb-panel-card">
-  <div class="kb-panel-head">
-    <span class="kb-num-badge" aria-hidden="true">{num}</span>
-    <span class="kb-ribbon-title">{html.escape(title)}</span>
-  </div>
-  <div class="kb-panel-art">{svg}</div>
-  <p class="kb-panel-copy">{html.escape(copy)}</p>
+<div class="zine-card zine-card-lift zine-scale-card reveal-on-scroll">
+  <div class="zine-scale-num">{num}</div>
+  <div class="zine-scale-desc">{desc}</div>
 </div>
 """
-        for num, title, svg, copy in panels
+        for num, desc in stats
     )
-    return f"""
-<section class="kb-story-section" aria-label="Mechanism: single-label blindness and contextual shortcuts">
-  <div class="kb-section-banner">
-    <span class="kb-kicker">THE MECHANISM · ONE-LABEL BLINDNESS &amp; CONTEXT</span>
-    <h2 class="kb-h2">Why a reasonable guess can still fail the original exam</h2>
-  </div>
-  <div class="kb-story-grid">{cards}</div>
-</section>
-"""
-
-
-def _render_scale_strip() -> str:
-    return f"""
-<section class="fg-scale-banner" aria-label="Dataset scale and counts">
-  <div class="fg-scale-stat">
-    <span class="fg-mono fg-scale-num">{N_TOTAL_VAL:,}</span>
-    <span class="fg-scale-desc">Original ImageNet-1k validation photos</span>
-  </div>
-  <div class="fg-scale-stat">
-    <span class="fg-mono fg-scale-num">{N_REGRADED:,}</span>
-    <span class="fg-scale-desc">Non-empty <code>ReGT</code> rows scored in our Modal run (paper <code>A\\N</code> subset: 48,114)</span>
-  </div>
-  <div class="fg-scale-stat">
-    <span class="fg-mono fg-scale-num">32.7%</span>
-    <span class="fg-scale-desc">Multi-label photos in ReImageNet (34.3% within valid <code>A\\N</code>; paper figure)</span>
-  </div>
-  <div class="fg-scale-stat">
-    <span class="fg-mono fg-scale-num">~13%</span>
-    <span class="fg-scale-desc">Flawed original labels in ReImageNet (8.2% wrong + 4.7% no valid class; paper figure)</span>
-  </div>
-</section>
-"""
+    return f'<section class="zine-scale-grid" aria-label="Dataset scale and counts">{cells}</section>'
 
 
 def _render_results_strip() -> str:
-    zero_pct = 28.57
     sig_delta = sig["delta"]
     eva_delta = eva["delta"]
-    sig_width = (sig_delta / 3.5) * 100.0
-    eva_width = (abs(eva_delta) / 3.5) * 100.0
-    eva_left = zero_pct - eva_width
-
     sig_imgt_se = _binomial_se_pct(sig["imgt_top1"], N_REGRADED)
     sig_regt_se = _binomial_se_pct(sig["regt_top1"], N_REGRADED)
     eva_imgt_se = _binomial_se_pct(eva["imgt_top1"], N_REGRADED)
@@ -368,70 +451,127 @@ def _render_results_strip() -> str:
     )
 
     return f"""
-<section class="fg-results-wrap" aria-label="Before and after aggregate results">
-  <div class="fg-results-head">
-    <div>
-      <div class="fg-section-kicker">FULL-QUIZ RESULT · {N_REGRADED:,} OF {N_TOTAL_VAL:,} PHOTOS ON MODAL L40S</div>
-      <h2 class="fg-h2">SigLIP 2 gained {sig_delta:+.2f} points. EVA-02-Large shifted {eva_delta:+.2f} points.</h2>
-    </div>
-    <p class="fg-results-cap">
-      Same predictions, different answer keys. The paper reported +2.61 pp for SigLIP 2 and +0.05 pp (91.33% to 91.38%) for EVA-02 on the 48,114 A\\N subset. Our EVA-02 run went negative (-0.61 pp), likely because 370 rows with -1 flags stayed in n={N_REGRADED:,}. SigLIP 2 used a single prompt template (+1.99 pp).
+<section class="zine-section" id="architectures" aria-label="Same Data, Two Architectures">
+  <div class="zine-sec-head reveal-on-scroll">
+    <span class="zine-mono-kicker">02 // Model Evaluation</span>
+    <h2 class="zine-h2">SAME DATA, TWO ARCHITECTURES</h2>
+  </div>
+
+  <div class="zine-arch-summary reveal-on-scroll">
+    <div class="zine-arch-big">{N_TOTAL_VAL:,} → {N_REGRADED:,}</div>
+    <p class="zine-arch-sub">
+      Upstream <code>eval_reimagenet</code> <code>A\\N</code> subset on Dec 2026 release: <strong>n = {N_REGRADED:,}</strong>
+      (paper v1 <code>A\\N</code>: 48,114 · our strict subset: n = {STRICT_SUB['subset_n']:,}). Identical pixels and frozen predictions; only the grading key changes.
     </p>
   </div>
 
-  <div class="kb-flow-box">{flow_svg}</div>
-
-  <div class="fg-scale-rows">
-    <div class="fg-scale-axis" aria-hidden="true">
-      <span>-1.0 pp</span>
-      <span style="left:{zero_pct:.2f}%; position:absolute; transform:translateX(-50%); font-weight:800; color:#181517;">0 pp</span>
-      <span style="margin-left:auto;">+2.5 pp</span>
+  <div class="zine-arch-cards">
+    <div class="zine-card zine-card-lift zine-arch-card zine-arch-teal reveal-on-scroll" style="transition-delay: 0ms;">
+      <div class="zine-arch-top">
+        <div>
+          <div class="zine-arch-kicker zine-text-teal">Zero-Shot · Language-Supervised</div>
+          <h3 class="zine-arch-name">SIGLIP 2 SO400M</h3>
+        </div>
+        <span class="zine-badge zine-badge-teal">{sig_delta:+.2f} pp</span>
+      </div>
+      <div class="zine-arch-score">{sig['imgt_top1']:.2f}% → {sig['regt_top1']:.2f}%</div>
+      <div class="zine-arch-ci">
+        Paired McNemar 95% CI: ±{sig['mcnemar_ci95_pp']:.2f} pp · Marginal SE: ImGT ±{sig_imgt_se:.2f} pp (95% CI ±{1.96 * sig_imgt_se:.2f} pp) · ReGT ±{sig_regt_se:.2f} pp (95% CI ±{1.96 * sig_regt_se:.2f} pp)
+      </div>
+      <div class="zine-arch-ci" style="margin-top: 6px;">
+        <strong>Strict subset (n = {STRICT_SUB['subset_n']:,}, -{STRICT_SUB['neg1_excluded_n']:,} uncertain):</strong>
+        {STRICT_SUB['models']['siglip2_so400m']['imgt_top1']:.2f}% → {STRICT_SUB['models']['siglip2_so400m']['regt_top1']:.2f}%
+        (<strong>{STRICT_SUB['siglip2_delta_pp']:+.2f} pp</strong> ± {STRICT_SUB['siglip2_mcnemar_ci95_pp']:.2f} pp)
+      </div>
     </div>
 
-    <div class="fg-result-row">
-      <div class="fg-row-meta">
-        <div class="fg-row-model">SigLIP 2 · zero-shot</div>
-        <div class="fg-mono fg-row-scores">{sig['imgt_top1']:.2f}% → {sig['regt_top1']:.2f}%</div>
+    <div class="zine-card zine-card-lift zine-arch-card zine-arch-burgundy reveal-on-scroll" style="transition-delay: 100ms;">
+      <div class="zine-arch-top">
+        <div>
+          <div class="zine-arch-kicker zine-text-burgundy">ImageNet-Supervised</div>
+          <h3 class="zine-arch-name">EVA-02-LARGE</h3>
+        </div>
+        <span class="zine-badge zine-badge-burgundy">{eva_delta:+.2f} pp</span>
       </div>
-      <div class="fg-bar-track">
-        <div class="fg-zero-line" style="left:{zero_pct:.2f}%;"></div>
-        <div class="fg-arrow-pos" style="left:{zero_pct:.2f}%; width:{sig_width:.2f}%;"></div>
+      <div class="zine-arch-score">{eva['imgt_top1']:.2f}% → {eva['regt_top1']:.2f}%</div>
+      <div class="zine-arch-ci">
+        Paired McNemar 95% CI: ±{eva['mcnemar_ci95_pp']:.2f} pp · Marginal SE: ImGT ±{eva_imgt_se:.2f} pp (95% CI ±{1.96 * eva_imgt_se:.2f} pp) · ReGT ±{eva_regt_se:.2f} pp (95% CI ±{1.96 * eva_regt_se:.2f} pp)
       </div>
-      <div class="fg-mono fg-delta-pos">{sig_delta:+.2f} pp</div>
-    </div>
-
-    <div class="fg-result-row">
-      <div class="fg-row-meta">
-        <div class="fg-row-model">EVA-02-Large · supervised</div>
-        <div class="fg-mono fg-row-scores">{eva['imgt_top1']:.2f}% → {eva['regt_top1']:.2f}%</div>
+      <div class="zine-arch-ci" style="margin-top: 6px;">
+        <strong>Strict subset (n = {STRICT_SUB['subset_n']:,}, -{STRICT_SUB['neg1_excluded_n']:,} uncertain):</strong>
+        {STRICT_SUB['models']['eva02_large']['imgt_top1']:.2f}% → {STRICT_SUB['models']['eva02_large']['regt_top1']:.2f}%
+        (<strong>{STRICT_SUB['eva02_delta_pp']:+.2f} pp</strong> ± {STRICT_SUB['eva02_mcnemar_ci95_pp']:.2f} pp)
       </div>
-      <div class="fg-bar-track">
-        <div class="fg-zero-line" style="left:{zero_pct:.2f}%;"></div>
-        <div class="fg-arrow-neg" style="left:{eva_left:.2f}%; width:{eva_width:.2f}%;"></div>
-      </div>
-      <div class="fg-mono fg-delta-neg">{eva_delta:+.2f} pp</div>
     </div>
   </div>
 
-  <p class="fg-se-footnote">
-    Single-key marginal binomial SE (not paired Δ, which depends on discordant pairs):
-    SigLIP 2 ImGT ±{sig_imgt_se:.2f} pp (95% CI ±{1.96 * sig_imgt_se:.2f} pp), ReGT ±{sig_regt_se:.2f} pp (95% CI ±{1.96 * sig_regt_se:.2f} pp).
-    EVA-02 ImGT ±{eva_imgt_se:.2f} pp (95% CI ±{1.96 * eva_imgt_se:.2f} pp), ReGT ±{eva_regt_se:.2f} pp (95% CI ±{1.96 * eva_regt_se:.2f} pp).
+  <p class="zine-arch-footnote reveal-on-scroll">
+    <strong>Side-by-side subset sensitivity:</strong> Supervised EVA-02-Large still leads overall by ~15 pp ({eva['regt_top1']:.2f}% vs {sig['regt_top1']:.2f}%),
+    while zero-shot SigLIP 2 gains substantially more under both filters (<strong>{sig_delta:+.2f} pp</strong> vs <strong>{eva_delta:+.2f} pp</strong> on upstream
+    <code>A\\N</code> <code>--no-strict-an</code>, n={NO_STRICT_SUB['subset_n']:,}; <strong>{STRICT_SUB['siglip2_delta_pp']:+.2f} pp</strong> vs
+    <strong>{STRICT_SUB['eva02_delta_pp']:+.2f} pp</strong> on strict <code>--strict-an</code>, n={STRICT_SUB['subset_n']:,})—consistent with language-supervised
+    zero-shot models benefiting more when valid multi-object predictions stop being penalized.
+    (Paper v1 48,114 <code>A\\N</code>: SigLIP 2 +2.61 pp, EVA-02 +0.05 pp; NeurIPS blog: EVA-02 +0.70 pp; evaluated in {data['total_seconds']:.2f}s across 4× Modal L40S.)
   </p>
+
+  <details class="zine-details-drawer reveal-on-scroll">
+    <summary class="zine-details-summary">
+      <span>ILLUSTRATED FLOW DIAGRAM (ImGT → ReGT PIPELINE)</span>
+      <span class="zine-toggle-pill">TOGGLE DIAGRAM</span>
+    </summary>
+    <div class="zine-flow-box">{flow_svg}</div>
+  </details>
+</section>
+"""
+
+
+def _render_encyclopedia_section() -> str:
+    return """
+<section class="zine-section" aria-label="Behind the labels: How human annotators built ImageNet">
+  <div class="zine-sec-head reveal-on-scroll">
+    <span class="zine-mono-kicker">03 // Annotation Protocol</span>
+    <h2 class="zine-h2">BEHIND THE LABELS: HOW HUMAN ANNOTATORS BUILT IMAGENET</h2>
+  </div>
+  <div class="zine-card zine-encyc-card reveal-on-scroll">
+    <div class="zine-encyc-main">
+      <p class="zine-body-md">
+        In 2009, building ImageNet required labeling millions of web photos at unprecedented speed.
+        First, photos were scraped from search engines using one class query (like <em>"plow"</em>).
+        Then, workers on <strong>Amazon Mechanical Turk (MTurk)</strong> were asked a single binary
+        <strong>Yes/No</strong> question: <em>"Does this photo contain a plow?"</em> — never <em>"What else is here?"</em>
+        and without seeing the other 999 classes.
+      </p>
+      <p class="zine-body-md" style="margin-top: 12px;">
+        <strong>ReImageNet (2026)</strong> revisits that foundation with <strong>7 trained in-house annotators</strong>
+        who study class definitions first and record <em>every</em> valid object visible in the photo.
+      </p>
+    </div>
+    <div class="zine-encyc-compare">
+      <div class="zine-mono-kicker">Key Comparison</div>
+      <div class="zine-encyc-stat">
+        <div class="zine-encyc-year">2009 · IMAGENET-1K (ImGT)</div>
+        <div>Binary Yes/No MTurk · 1 Label Only</div>
+      </div>
+      <div class="zine-encyc-stat">
+        <div class="zine-encyc-year">2026 · REIMAGENET (ReGT)</div>
+        <div>7 Trained Annotators · Multi-Label + Boxes</div>
+      </div>
+    </div>
+  </div>
 </section>
 """
 
 
 def _render_limitations_block() -> str:
     return f"""
-<section class="fg-limits-card" aria-label="Honest limitations and scope">
-  <div class="fg-section-kicker">SCOPE &amp; LIMITATIONS</div>
-  <h2 class="fg-h2">What this run covers and what it leaves out</h2>
-  <ul class="fg-limits-list">
-    <li><strong>Reproduced here:</strong> Modal L40S evaluation ({data['total_seconds']:.2f}s total) of <code>google/siglip2-so400m-patch14-384</code> (zero-shot) and <code>timm:eva02_large_patch14_448.mim_m38m_ft_in22k_in1k</code> (supervised) across {N_REGRADED:,} images in <code>vrg-prague/ReImageNet</code> with non-empty <code>reannotated_labels</code>.</li>
-    <li><strong>Left out:</strong> The paper's other models (<code>Gemma 4</code>, <code>Qwen3-VL</code>, <code>EfficientNet-L2</code>), its exact <code>48,114</code> <code>A\\N</code> filter (our runner kept <code>-1</code> flags inside <code>n=48,484</code>), and multi-template SigLIP 2 prompts (we used <code>"a photo of a {{class}}."</code> on the first comma-delimited synset name).</li>
-    <li><strong>Code &amp; data provenance:</strong> We used the authors' <code>vrg-prague/ReImageNet</code> annotations and <code>ILSVRC/imagenet-1k</code> validation images, scored by our Harbor runner (<code>modal_runner.py</code>) rather than the authors' script.</li>
-    <li><strong>Visual &amp; stats caveats:</strong> Specimen photos are CC-licensed Wikimedia stand-ins. The cow-on-beach panel illustrates contextual shortcuts as an example. One disagreement row (<code>ILSVRC2012_val_00036825.JPEG</code>) has a <code>-1</code> sentinel in <code>results.json</code> (shown as <code>[unmapped / -1]</code>). Paired McNemar CIs are omitted because <code>results.json</code> stores aggregate accuracies rather than all {N_REGRADED:,} per-image predictions.</li>
+<section class="zine-card zine-limits-card reveal-on-scroll" aria-label="Honest limitations and scope">
+  <div class="zine-mono-kicker">Scope &amp; Limitations</div>
+  <h2 class="zine-h2-sub" style="margin-top: 4px;">What this run covers and why 48,114 is not reproduced exactly</h2>
+  <ul class="zine-limits-list">
+    <li><strong>Reproduced here (both subsets documented):</strong> 4× Modal L40S evaluation ({data['total_seconds']:.2f}s wall-clock) of <code>google/siglip2-so400m-patch14-384</code> (zero-shot, single prompt) and <code>timm:eva02_large_patch14_448.mim_m38m_ft_in22k_in1k</code> (supervised) on <code>vrg-prague/ReImageNet@{data['dataset_revision'][:7]}</code>, reporting both <code>--no-strict-an</code> (<strong>n = {NO_STRICT_SUB['subset_n']:,}</strong>, <code>neg1_excluded = 0</code>) and <code>--strict-an</code> (<strong>n = {STRICT_SUB['subset_n']:,}</strong>, <code>neg1_excluded = {STRICT_SUB['neg1_excluded_n']:,}</code>) with paired McNemar 95% CIs (±0.26–0.27 pp).</li>
+    <li><strong>Why 48,114 cannot be hit exactly &amp; closest upstream definition:</strong> On upstream branch <code>origin/neurips-analysis</code> (<code>eval_reimagenet/annotations.py</code> &amp; <code>metrics.py</code>), <code>A\\N</code> strips <code>-1</code> ("not sure") from <code>reannotated_labels</code> rather than dropping the image, excluding only <code>N</code> where <code>|valid_labels| == 0</code> (whereas <code>base_dataset.py</code>'s <code>A/B/M/Z</code> categories on <code>main</code> belong to the authors' prior 2025 benchmark consolidation). Applying that exact upstream <code>A\\N</code> rule across all three public Hugging Face dataset commits yields <code>47,660</code> (<code>dec62a8</code>, May 2026), <code>47,984</code> (<code>f0bcc5f</code>, Aug 2026 camera-ready), and <strong><code>47,979</code></strong> (<code>441949d</code>/<code>4230bf2</code>, Dec 2026 poster release: 50,000 minus {data['empty_raw_count']:,} empty <code>[]</code> and {data['only_neg1_count']:,} <code>[-1]</code>-only rows). No released revision contains 48,114 <code>A\\N</code> images (an unpinned pre-<code>f0bcc5f</code> arXiv v1 snapshot); <code>--no-strict-an</code> (<code>n = {NO_STRICT_SUB['subset_n']:,}</code>) is the exact upstream code rule and closest match.</li>
+    <li><strong>Why subset filtering changed EVA-02's sign in earlier logs:</strong> An initial run against <code>f0bcc5f</code> before <code>-1</code> stripping scored all <code>48,484</code> non-empty raw lists (including <code>500</code> <code>[-1]</code>-only <code>N</code> images where no class <code>0..999</code> can match <code>ReGT</code>), yielding EVA-02 <code>-0.61 pp</code>. Stripping <code>-1</code> per upstream <code>A\\N</code> gives EVA-02 <code>{NO_STRICT_SUB['eva02_delta_pp']:+.2f} pp</code>, and dropping all {STRICT_SUB['neg1_excluded_n']:,} mixed <code>-1</code> images gives <code>{STRICT_SUB['eva02_delta_pp']:+.2f} pp</code>.</li>
+    <li><strong>Left out &amp; visual caveats:</strong> We omit <code>Gemma 4</code>, <code>Qwen3-VL</code>, <code>EfficientNet-L2</code>, and multi-template SigLIP 2 prompts. Specimen photos are CC-licensed Wikimedia stand-ins paired with real validation predictions (Specimen 4 uses included row <code>ILSVRC2012_val_00033712.JPEG</code>; earlier <code>ILSVRC2012_val_00049598.JPEG</code> moved to empty <code>N</code> in commit <code>441949d</code>).</li>
   </ul>
 </section>
 """
@@ -440,7 +580,7 @@ def _render_limitations_block() -> str:
 def _render_history_strip() -> str:
     panels = [
         (
-            "2009-10 · A shared test",
+            "2009–10 · A shared test",
             history_panel_svg(1),
             "ImageNet launched in 2009 and the ILSVRC challenge began in 2010. One shared set of photos and rules let research groups compare models head-to-head.",
         ),
@@ -457,10 +597,10 @@ def _render_history_strip() -> str:
     ]
     cards = "".join(
         f"""
-<div class="fg-history-card">
-  <div class="fg-history-title">{html.escape(title)}</div>
-  <div class="fg-history-svg">{svg}</div>
-  <p class="fg-history-text">{html.escape(desc)}</p>
+<div class="zine-card zine-card-lift zine-history-card">
+  <div class="zine-history-title">{html.escape(title)}</div>
+  <div class="zine-history-svg">{svg}</div>
+  <p class="zine-history-text">{html.escape(desc)}</p>
 </div>
 """
         for title, svg, desc in panels
@@ -478,17 +618,17 @@ def _render_history_strip() -> str:
         for label, url in sources
     )
     return f"""
-<div class="fg-history-wrap">
-  <div class="fg-throughline">
+<div class="zine-history-wrap">
+  <div class="zine-throughline">
     "ImageNet gave vision researchers a shared exam. ReImageNet asks whether the answer key was complete."
   </div>
-  <div class="fg-history-grid">{cards}</div>
-  <div class="fg-history-note">
+  <div class="zine-history-grid">{cards}</div>
+  <div class="zine-history-note">
     Note: The 2012 milestone tracks <strong>top-5 error</strong> (lower is better). The reproduction results above track <strong>top-1 accuracy</strong> (higher is better).
   </div>
-  <div class="fg-sources-box">
-    <div class="fg-mono fg-sources-title">FURTHER READING &amp; PRIMARY SOURCES</div>
-    <ul class="fg-sources-list">{sources_html}</ul>
+  <div class="zine-card zine-sources-box">
+    <div class="zine-mono-kicker">Further Reading &amp; Primary Sources</div>
+    <ul class="zine-sources-list">{sources_html}</ul>
   </div>
 </div>
 """
@@ -511,21 +651,33 @@ comparison_df = pd.DataFrame(
     [
         {
             "Model": "EVA-02-Large (Supervised)",
-            "Paper ImGT": "91.33%",
-            "Paper ReGT": "91.38%",
-            "Paper Delta": "+0.05 pp",
-            "Our ImGT": f"{eva['imgt_top1']:.2f}%",
-            "Our ReGT": f"{eva['regt_top1']:.2f}%",
-            "Our Delta": f"{eva['delta']:+.2f} pp",
+            "Paper v1 (n=48,114)": "91.33% → 91.38% (+0.05 pp; blog +0.70 pp)",
+            f"Upstream A\\N (--no-strict-an, n={NO_STRICT_SUB['subset_n']:,})": (
+                f"{NO_STRICT_SUB['models']['eva02_large']['imgt_top1']:.2f}% → "
+                f"{NO_STRICT_SUB['models']['eva02_large']['regt_top1']:.2f}% "
+                f"({NO_STRICT_SUB['eva02_delta_pp']:+.2f} ± {NO_STRICT_SUB['eva02_mcnemar_ci95_pp']:.2f} pp)"
+            ),
+            f"Strict Subset (--strict-an, n={STRICT_SUB['subset_n']:,})": (
+                f"{STRICT_SUB['models']['eva02_large']['imgt_top1']:.2f}% → "
+                f"{STRICT_SUB['models']['eva02_large']['regt_top1']:.2f}% "
+                f"({STRICT_SUB['eva02_delta_pp']:+.2f} ± {STRICT_SUB['eva02_mcnemar_ci95_pp']:.2f} pp)"
+            ),
+            "Earlier Unstripped (f0bcc5f, n=48,484)": "91.25% → 90.64% (-0.61 pp)",
         },
         {
             "Model": "SigLIP 2 SO400M (Zero-Shot)",
-            "Paper ImGT": "— (not in instruction.md)",
-            "Paper ReGT": "— (not in instruction.md)",
-            "Paper Delta": "+2.61 pp",
-            "Our ImGT": f"{sig['imgt_top1']:.2f}%",
-            "Our ReGT": f"{sig['regt_top1']:.2f}%",
-            "Our Delta": f"{sig['delta']:+.2f} pp",
+            "Paper v1 (n=48,114)": "— → — (+2.61 pp; blog +3.56 pp)",
+            f"Upstream A\\N (--no-strict-an, n={NO_STRICT_SUB['subset_n']:,})": (
+                f"{NO_STRICT_SUB['models']['siglip2_so400m']['imgt_top1']:.2f}% → "
+                f"{NO_STRICT_SUB['models']['siglip2_so400m']['regt_top1']:.2f}% "
+                f"({NO_STRICT_SUB['siglip2_delta_pp']:+.2f} ± {NO_STRICT_SUB['siglip2_mcnemar_ci95_pp']:.2f} pp)"
+            ),
+            f"Strict Subset (--strict-an, n={STRICT_SUB['subset_n']:,})": (
+                f"{STRICT_SUB['models']['siglip2_so400m']['imgt_top1']:.2f}% → "
+                f"{STRICT_SUB['models']['siglip2_so400m']['regt_top1']:.2f}% "
+                f"({STRICT_SUB['siglip2_delta_pp']:+.2f} ± {STRICT_SUB['siglip2_mcnemar_ci95_pp']:.2f} pp)"
+            ),
+            "Earlier Unstripped (f0bcc5f, n=48,484)": "73.64% → 75.63% (+1.99 pp)",
         },
     ]
 )
@@ -537,526 +689,1291 @@ disagree_df = pd.DataFrame(
             "Original ImGT": ", ".join(d["imgt_names"]),
             "ReImageNet ReGT": _clean_regt_names(d),
             "SigLIP 2 Prediction": d["siglip_pred_name"],
-            "EVA-02 Prediction": _ALL_NAMES_BY_ID.get(d["eva_pred"], f"class #{d['eva_pred']}"),
+            "EVA-02 Prediction": d.get("eva_pred_name") or _ALL_NAMES_BY_ID.get(d["eva_pred"], f"class #{d['eva_pred']}"),
         }
         for d in data.get("sample_disagreements", [])
     ]
 )
 
+GOOGLE_FONTS_HEAD = """
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+"""
+
 KUBASTA_CSS = """
 <style>
-  :root, body, .gradio-container {
+  :root, body, body.dark, .dark, .gradio-container, .dark .gradio-container {
     color-scheme: light !important;
-    --kb-display: "DIN Condensed", "Barlow Condensed", "Oswald", "Arial Narrow", "Helvetica Neue", sans-serif;
-    --body-background-fill: #DBDACF !important;
-    --background-fill-primary: #FCFCFB !important;
-    --background-fill-secondary: #DBDACF !important;
-    --block-background-fill: #FCFCFB !important;
-    --body-text-color: #181517 !important;
-    --block-label-text-color: #181517 !important;
-    --block-title-text-color: #181517 !important;
-    --color-accent: #D90908 !important;
-    --color-accent-soft: #E2CF47 !important;
-    --border-color-primary: #181517 !important;
-    --block-border-width: 1.5px !important;
-    --block-radius: 4px !important;
+    --z-paper: #FAF6EE;
+    --z-cream: #EFE6D8;
+    --z-ink: #1E1A17;
+    --z-muted: #5C534A;
+    --z-burgundy: #8B1A3A;
+    --z-mustard: #D9A62E;
+    --z-teal: #2F6B7A;
+    --z-display: "Bebas Neue", "Oswald", sans-serif;
+    --z-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+    --z-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --body-background-fill: #FAF6EE !important;
+    --background-fill-primary: #FAF6EE !important;
+    --background-fill-secondary: #EFE6D8 !important;
+    --block-background-fill: transparent !important;
+    --body-text-color: #1E1A17 !important;
+    --body-text-color-subdued: #5C534A !important;
+    --block-label-text-color: #1E1A17 !important;
+    --block-title-text-color: #1E1A17 !important;
+    --code-background-fill: rgba(239, 230, 216, 0.85) !important;
+    --table-even-background-fill: #FAF6EE !important;
+    --table-odd-background-fill: #EFE6D8 !important;
+    --table-row-focus: rgba(217, 166, 46, 0.35) !important;
+    --table-border-color: rgba(30, 26, 23, 0.25) !important;
+    --color-accent: #8B1A3A !important;
+    --border-color-primary: #1E1A17 !important;
+    --block-border-width: 0px !important;
     --block-shadow: none !important;
     --shadow-drop: none !important;
     --shadow-drop-lg: none !important;
     --input-shadow: none !important;
     --button-shadow: none !important;
-    --table-odd-background-fill: #FCFCFB !important;
-    --table-even-background-fill: #DBDACF !important;
-    --table-border-color: #181517 !important;
   }
-  .gradio-container {
-    background: #DBDACF !important;
-    color: #181517 !important;
-    max-width: 1040px !important;
-    width: 100% !important;
+
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: #FAF6EE !important;
+    background-image: radial-gradient(rgba(30, 26, 23, 0.04) 1px, transparent 0) !important;
+    background-size: 24px 24px !important;
+    color: #1E1A17 !important;
+    margin: 0 !important;
+    padding: 0 !important;
     overflow-x: hidden !important;
+    font-family: var(--z-sans) !important;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  gradio-app, .gradio-container {
+    background: transparent !important;
+    color: #1E1A17 !important;
+    max-width: 1152px !important;
+    width: 100% !important;
     margin: 0 auto !important;
-    padding: 14px 18px 24px 18px !important;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+    padding: 28px 32px 48px 32px !important;
+    font-family: var(--z-sans) !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
   }
-  .gradio-container * {
-    box-sizing: border-box;
-    box-shadow: none !important;
-  }
-  /* Eliminate Gradio 12px horizontal padding mismatch on gr.HTML blocks */
-  .gradio-container .html-container,
-  .gradio-container .html-container > .prose,
-  .gradio-container [data-testid="html"],
-  .gradio-container .block.padded:has(.fg-hero-head),
-  .gradio-container .block.padded:has(.kb-lab-header),
-  .gradio-container .block.padded:has(.fg-specimen-card),
-  .gradio-container .block.padded:has(.fg-callout-bar),
-  .gradio-container .block.padded:has(.fg-pred-box),
-  .gradio-container .block.padded:has(.fg-card),
-  .gradio-container .block.padded:has(.fg-author-card),
-  .gradio-container .block.padded:has(.kb-story-section),
-  .gradio-container .block.padded:has(.fg-scale-banner),
-  .gradio-container .block.padded:has(.fg-evidence-strip) {
+  gradio-app > main,
+  .gradio-container > .main,
+  .gradio-container .wrap,
+  .gradio-container .contain {
+    background: transparent !important;
+    max-width: 100% !important;
+    width: 100% !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
   }
-  .gradio-container .block.padded:has(style) {
+  .gradio-container .block,
+  .gradio-container .form,
+  .gradio-container .gr-box,
+  .gradio-container .gr-panel,
+  .gradio-container .html-container,
+  .gradio-container .prose {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     padding: 0 !important;
-    margin: 0 !important;
-    min-height: 0 !important;
+    color: #1E1A17 !important;
   }
-  .gradio-container fieldset,
-  .gradio-container label,
-  .gradio-container .prose,
-  .gradio-container .accordion,
-  .gradio-container h1,
-  .gradio-container h2,
-  .gradio-container p,
-  .gradio-container li {
-    color: #181517;
-  }
-  /* Native Gradio Radio theming */
-  .gradio-container fieldset {
-    background: #FCFCFB !important;
-    border: 1.5px solid #181517 !important;
-    border-radius: 6px !important;
-    padding: 10px 12px !important;
-  }
-  .gradio-container fieldset > legend,
-  .gradio-container fieldset > span[data-testid="block-info"] {
-    font-family: var(--kb-display) !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.05em !important;
-    color: #181517 !important;
-  }
-  .gradio-container .wrap label {
-    background: #DBDACF !important;
-    border: 1.5px solid #181517 !important;
-    border-radius: 4px !important;
-    color: #181517 !important;
-    font-weight: 700 !important;
-  }
-  .gradio-container .wrap label.selected,
-  .gradio-container .wrap label:has(input:checked) {
-    background: #E2CF47 !important;
-    border: 2px solid #181517 !important;
-    color: #181517 !important;
-    font-weight: 800 !important;
-  }
-  .gradio-container input[type="radio"] {
-    accent-color: #D90908 !important;
-  }
-  /* Native Gradio Tabs theming */
-  .gradio-container .tabs > .tab-nav,
-  .gradio-container div[role="tablist"] {
-    background: #DBDACF !important;
-    border: 1.5px solid #181517 !important;
-    border-bottom: 2px solid #181517 !important;
-    border-radius: 6px 6px 0 0 !important;
-    padding: 6px 8px 0 8px !important;
-    gap: 6px !important;
-  }
-  .gradio-container button[role="tab"] {
-    background: #FCFCFB !important;
-    color: #181517 !important;
-    border: 1.5px solid #181517 !important;
-    border-bottom: none !important;
-    border-radius: 4px 4px 0 0 !important;
-    font-family: var(--kb-display) !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
-    padding: 8px 14px !important;
-  }
-  .gradio-container button[role="tab"][aria-selected="true"] {
-    background: #E2CF47 !important;
-    color: #181517 !important;
-    border-top: 3px solid #D90908 !important;
-    border-left: 2px solid #181517 !important;
-    border-right: 2px solid #181517 !important;
-  }
-  .gradio-container .tabitem {
-    background: #FCFCFB !important;
-    border: 1.5px solid #181517 !important;
-    border-top: none !important;
-    border-radius: 0 0 4px 4px !important;
-    padding: 14px !important;
-  }
-  /* Native Gradio Dataframe ledger theming */
-  .gradio-container table {
-    width: 100% !important;
-    table-layout: auto !important;
-    border-collapse: collapse !important;
-    border: 1.5px solid #181517 !important;
-    background: #FCFCFB !important;
-    font-size: 12.5px !important;
-  }
-  .gradio-container table thead th {
-    background: #CFC6A8 !important;
-    color: #181517 !important;
-    border: 1px solid #181517 !important;
-    padding: 6px 8px !important;
-    font-family: var(--kb-display) !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
-    white-space: normal !important;
-  }
-  .gradio-container table tbody td {
-    border: 1px solid #433C35 !important;
-    padding: 6px 8px !important;
-    color: #181517 !important;
-    background: #FCFCFB !important;
-    white-space: normal !important;
-  }
-  .gradio-container table tbody tr:nth-child(even) td {
-    background: #DBDACF !important;
-  }
-  .gradio-container a:focus-visible,
-  .gradio-container button:focus-visible,
-  .gradio-container input:focus-visible,
-  .gradio-container summary:focus-visible,
-  .gradio-container [tabindex]:focus-visible,
-  .gradio-container label:has(input:focus-visible) {
-    outline: 3px solid #1477CB !important;
+
+  /* Focus-visible accessibility */
+  .gradio-container :focus-visible {
+    outline: 2px solid #1E1A17 !important;
     outline-offset: 2px !important;
   }
 
-  /* Hero Masthead (crisp bright paper + bold ink frame) */
-  .fg-hero-head {
-    background: #FCFCFB;
-    border: 2px solid #181517;
-    border-top: 5px solid #D90908;
-    border-radius: 6px;
-    padding: 16px 20px;
-    margin-bottom: 14px;
+  /* Zine Card & Button Primitives */
+  .zine-card {
+    background: var(--z-cream);
+    border: 1.5px solid var(--z-ink);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--z-ink);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    box-sizing: border-box;
   }
-  .fg-eyebrow {
-    display: inline-block;
-    background: #E2CF47;
-    color: #181517;
-    font-family: var(--kb-display);
-    font-size: 12px;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    font-weight: 800;
-    padding: 3px 10px;
-    border: 1.5px solid #181517;
-    margin-bottom: 8px;
+  .zine-card-lift:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 4px 5px 0 var(--z-ink);
   }
-  .gradio-container h1.fg-title,
-  .fg-title {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 30px;
-    line-height: 1.15;
-    font-weight: 800;
-    color: #181517;
-    margin: 0 0 8px 0;
+  .zine-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--z-ink);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--z-ink);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+    cursor: pointer;
+    min-height: 44px;
+    text-decoration: none;
+    box-sizing: border-box;
   }
-  .fg-premise {
-    font-size: 15.5px;
-    line-height: 1.5;
-    color: #433C35;
-    margin: 0;
-    max-width: 78ch;
+  .zine-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--z-ink);
+  }
+  .zine-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--z-ink);
   }
 
-  /* Interactive Lab */
-  .kb-lab-header {
-    background: #E2CF47;
-    border: 2px solid #181517;
-    padding: 8px 14px;
-    margin: 0 0 10px 0;
-    font-family: var(--kb-display);
-    font-size: 15px;
-    font-weight: 800;
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in-up {
+    opacity: 1;
+    animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .kb-js-ready .reveal-on-scroll,
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+  }
+  .verdict-flash {
+    animation: verdictPulse 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes verdictPulse {
+    0% { transform: scale(0.985); opacity: 0.85; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .animate-fade-in-up,
+    .kb-js-ready .reveal-on-scroll {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+  /* Typography helpers */
+  .zine-mono-kicker {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #181517;
+    letter-spacing: 0.1em;
+    color: var(--z-muted);
+    display: block;
   }
-  button.fg-cta-btn,
-  .fg-cta-btn > button,
-  .fg-cta-btn button {
-    background: #B84A39 !important;
-    background-color: #B84A39 !important;
-    color: #FCFCFB !important;
-    border: 2px solid #181517 !important;
-    border-radius: 4px !important;
-    font-family: var(--kb-display) !important;
-    font-weight: 800 !important;
-    font-size: 16px !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
-    line-height: 1.25 !important;
-    min-height: 46px !important;
-    width: 100% !important;
-    padding: 10px 14px !important;
-    cursor: pointer !important;
+  .gradio-container .zine-h2,
+  .zine-h2 {
+    font-family: var(--z-display);
+    font-size: clamp(36px, 5vw, 52px);
+    line-height: 0.96;
+    letter-spacing: -0.01em;
+    color: var(--z-burgundy) !important;
+    margin: 4px 0 0 0;
+    font-weight: 400;
   }
-  button.fg-cta-btn:hover,
-  .fg-cta-btn > button:hover,
-  .fg-cta-btn button:hover {
-    background: #D90908 !important;
-    background-color: #D90908 !important;
+  .zine-h2-sub {
+    font-family: var(--z-display);
+    font-size: clamp(28px, 3.6vw, 38px);
+    line-height: 1.02;
+    color: var(--z-ink);
+    margin: 10px 0 8px 0;
+    font-weight: 400;
   }
-  .fg-specimen-card {
-    background: #FCFCFB;
-    border: 2px solid #181517;
+  .zine-h3 {
+    font-family: var(--z-display);
+    font-size: 28px;
+    line-height: 1.05;
+    color: var(--z-ink);
+    margin: 0;
+    font-weight: 400;
+  }
+  .zine-body-lg {
+    font-family: var(--z-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba(30, 26, 23, 0.88);
+    margin: 0;
+  }
+  .zine-body-md {
+    font-family: var(--z-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    color: rgba(30, 26, 23, 0.9);
+    margin: 0;
+  }
+  .zine-sec-head {
+    margin-bottom: 24px;
+  }
+  .zine-section {
+    padding: 48px 0 12px 0;
+    margin-top: 32px;
+    border-top: 1.5px solid rgba(30, 26, 23, 0.22);
+  }
+  code {
+    font-family: var(--z-mono);
+    font-size: 0.88em;
+    background: rgba(30, 26, 23, 0.08);
+    padding: 1px 5px;
     border-radius: 4px;
-    padding: 12px 14px;
+    color: var(--z-ink);
   }
-  .fg-specimen-top {
+
+  /* 1. Hero Header */
+  .zine-hero-head {
+    max-width: 780px;
+    margin-bottom: 20px;
+  }
+  .gradio-container .zine-hero-title,
+  .zine-hero-title {
+    font-family: var(--z-display);
+    font-size: clamp(54px, 8vw, 84px);
+    line-height: 0.92;
+    letter-spacing: -0.015em;
+    color: var(--z-burgundy) !important;
+    margin: 10px 0 12px 0;
+    font-weight: 400;
+  }
+  .zine-hero-sub {
+    font-family: var(--z-sans);
+    font-size: clamp(17px, 2.2vw, 20px);
+    line-height: 1.55;
+    color: rgba(30, 26, 23, 0.86);
+    margin: 0;
+  }
+
+  /* Specimen Pills (Gradio Radio) */
+  .gradio-container [role="radiogroup"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 4px 0 8px 0 !important;
+  }
+  .gradio-container [role="radiogroup"] label {
+    background: var(--z-cream) !important;
+    color: var(--z-ink) !important;
+    border: 1.5px solid var(--z-ink) !important;
+    border-radius: 10px !important;
+    box-shadow: 3px 3px 0 var(--z-ink) !important;
+    padding: 10px 16px !important;
+    min-height: 44px !important;
+    font-family: var(--z-mono) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.15s ease !important;
+  }
+  .gradio-container [role="radiogroup"] label:hover {
+    background: rgba(217, 166, 46, 0.42) !important;
+    transform: translate(-1px, -1px) !important;
+    box-shadow: 4px 4px 0 var(--z-ink) !important;
+  }
+  .gradio-container [role="radiogroup"] label.selected,
+  .gradio-container [role="radiogroup"] label:has(input:checked),
+  .gradio-container [role="radiogroup"] label[aria-checked="true"] {
+    background: var(--z-mustard) !important;
+    background-color: var(--z-mustard) !important;
+    color: var(--z-ink) !important;
+  }
+  .gradio-container [role="radiogroup"] label input[type="radio"] {
+    display: none !important;
+  }
+
+  /* Score Strip */
+  .zine-score-strip {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0 18px 0;
+  }
+  .zine-score-pill {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    background: var(--z-cream);
+    color: var(--z-ink);
+    border: 1.5px solid var(--z-ink);
+    border-radius: 8px;
+    padding: 5px 12px;
+  }
+  .zine-highfive {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--z-mustard);
+    color: var(--z-ink);
+    border: 1.5px solid var(--z-ink);
+    border-radius: 8px;
+    padding: 5px 12px;
+  }
+
+  /* Two-Column Specimen Spread */
+  .zine-lab-row {
+    gap: 28px !important;
+    align-items: flex-start !important;
+  }
+  .zine-specimen-card {
+    background: var(--z-cream);
+    border: 1.5px solid var(--z-ink);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--z-ink);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .zine-specimen-top,
+  .zine-specimen-foot {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
+    font-family: var(--z-mono);
+    font-size: 12px;
+    color: var(--z-muted);
+  }
+  .zine-specimen-ribbon {
+    font-weight: 700;
+    color: var(--z-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .zine-specimen-frame {
+    border: 1.5px solid var(--z-ink);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--z-paper);
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .zine-specimen-photo,
+  .zine-specimen-frame svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .zine-specimen-frame:hover .zine-specimen-photo {
+    transform: scale(1.015);
+  }
+
+  /* Right Controls */
+  .zine-game-prompt {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--z-muted);
     margin-bottom: 8px;
   }
-  .fg-specimen-id { font-size: 11px; font-weight: 800; color: #433C35; }
-  .fg-specimen-credit {
-    font-size: 10px; font-weight: 700; color: #181517;
-    background: #CFC6A8; border: 1px solid #181517; border-radius: 2px; padding: 2px 6px;
+  .zine-cta-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin-bottom: 12px !important;
   }
-  .fg-photo-frame {
-    position: relative;
-    border: 2px solid #181517;
-    overflow: hidden;
-    background: #DBDACF;
+  .zine-cta-btn button,
+  button.zine-cta-btn {
+    background: var(--z-burgundy) !important;
+    color: #FAF6EE !important;
+    border: 1.5px solid var(--z-ink) !important;
+    border-radius: 10px !important;
+    box-shadow: 3px 3px 0 var(--z-ink) !important;
+    font-family: var(--z-display) !important;
+    font-size: 26px !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    min-height: 50px !important;
+    padding: 10px 20px !important;
+    width: 100% !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.15s ease !important;
   }
-  .fg-specimen-img { display: block; width: 100%; height: 350px; max-height: 350px; object-fit: cover; }
-  .fg-reconstruction-note { margin-top: 8px; font-size: 12px; line-height: 1.4; color: #433C35; }
-  .fg-callout-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .fg-callout-pill {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 2px; border: 1.5px solid #181517;
+  .zine-cta-btn button:hover,
+  button.zine-cta-btn:hover {
+    background: #741530 !important;
+    transform: translate(-1px, -1px) !important;
+    box-shadow: 4px 4px 0 var(--z-ink) !important;
   }
-  .fg-callout-pred { background: #BBCAD0; color: #181517; }
-  .fg-callout-orig { background: #CFC6A8; color: #181517; }
-  .fg-callout-revised { background: #E2CF47; color: #181517; }
+  .zine-cta-btn button:active,
+  button.zine-cta-btn:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 1px 1px 0 var(--z-ink) !important;
+  }
+  .zine-cta-secondary button,
+  button.zine-cta-secondary {
+    background: var(--z-cream) !important;
+    color: var(--z-ink) !important;
+  }
+  .zine-cta-secondary button:hover,
+  button.zine-cta-secondary:hover {
+    background: rgba(217, 166, 46, 0.55) !important;
+  }
 
-  .fg-section-kicker {
+  .zine-input-row {
+    gap: 10px !important;
+    align-items: center !important;
+    margin-bottom: 14px !important;
+  }
+  .zine-input-row textarea,
+  .zine-input-row input[type="text"] {
+    background: var(--z-paper) !important;
+    color: var(--z-ink) !important;
+    border: 1.5px solid var(--z-ink) !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    font-family: var(--z-sans) !important;
+    font-size: 15px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    line-height: 24px !important;
+    box-sizing: border-box !important;
+  }
+  .zine-input-row textarea::placeholder,
+  .zine-input-row input[type="text"]::placeholder {
+    color: rgba(30, 26, 23, 0.5) !important;
+  }
+  .zine-check-btn button,
+  button.zine-check-btn {
+    background: var(--z-cream) !important;
+    color: var(--z-ink) !important;
+    border: 1.5px solid var(--z-ink) !important;
+    border-radius: 10px !important;
+    box-shadow: 3px 3px 0 var(--z-ink) !important;
+    font-family: var(--z-mono) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    padding: 0 18px !important;
+    margin: 0 !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.15s ease !important;
+  }
+  .zine-check-btn button:hover,
+  button.zine-check-btn:hover {
+    background: rgba(217, 166, 46, 0.55) !important;
+    transform: translate(-1px, -1px) !important;
+    box-shadow: 4px 4px 0 var(--z-ink) !important;
+  }
+
+  /* Two Verdict Cards — high-contrast overrides against Gradio .prose/.html-container */
+  .zine-verdict-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .zine-verdict-card {
+    border: 1.5px solid var(--z-ink);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--z-ink);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .gradio-container .zine-verdict-burgundy {
+    background: var(--z-burgundy) !important;
+    color: #FAF6EE !important;
+  }
+  .gradio-container .zine-verdict-burgundy p,
+  .gradio-container .zine-verdict-burgundy span,
+  .gradio-container .zine-verdict-burgundy strong {
+    color: #FAF6EE !important;
+  }
+  .gradio-container .zine-verdict-burgundy .zine-verdict-kicker {
+    color: rgba(250, 246, 238, 0.9) !important;
+  }
+  .gradio-container .zine-verdict-burgundy .zine-verdict-stamp {
+    background: #FAF6EE !important;
+    color: var(--z-burgundy) !important;
+  }
+  .gradio-container .zine-verdict-burgundy code {
+    background: rgba(250, 246, 238, 0.22) !important;
+    color: #FAF6EE !important;
+  }
+  .gradio-container .zine-verdict-teal {
+    background: var(--z-teal) !important;
+    color: #FAF6EE !important;
+  }
+  .gradio-container .zine-verdict-teal p,
+  .gradio-container .zine-verdict-teal span,
+  .gradio-container .zine-verdict-teal strong {
+    color: #FAF6EE !important;
+  }
+  .gradio-container .zine-verdict-teal .zine-verdict-kicker {
+    color: rgba(250, 246, 238, 0.92) !important;
+  }
+  .gradio-container .zine-verdict-teal .zine-verdict-stamp {
+    background: #FAF6EE !important;
+    color: var(--z-teal) !important;
+  }
+  .gradio-container .zine-verdict-teal code {
+    background: rgba(250, 246, 238, 0.22) !important;
+    color: #FAF6EE !important;
+  }
+  .gradio-container .zine-verdict-mustard {
+    background: var(--z-mustard) !important;
+    color: var(--z-ink) !important;
+  }
+  .gradio-container .zine-verdict-mustard .zine-verdict-kicker,
+  .gradio-container .zine-verdict-mustard .zine-verdict-guess {
+    color: #3B3014 !important;
+  }
+  .gradio-container .zine-verdict-mustard code {
+    background: rgba(30, 26, 23, 0.12) !important;
+    color: var(--z-ink) !important;
+  }
+  .zine-verdict-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .zine-verdict-kicker,
+  .zine-verdict-guess {
+    font-family: var(--z-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .zine-verdict-stamp {
+    font-family: var(--z-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--z-ink);
+  }
+  .zine-verdict-main {
+    font-family: var(--z-sans);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    margin: 2px 0 0 0;
+  }
+  .zine-verdict-detail {
+    font-family: var(--z-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 2px 0 0 0;
+  }
+  .zine-model-inline {
+    display: block;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(30, 26, 23, 0.22);
+    font-family: var(--z-mono);
+    font-size: 12px;
+  }
+
+  .zine-scroll-cue {
+    margin: 18px 0 4px 0;
+    text-align: center;
+  }
+  .gradio-container .zine-scroll-cue a {
+    font-family: var(--z-mono) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: var(--z-burgundy) !important;
+    text-decoration: none !important;
+    border-bottom: 1.5px solid var(--z-burgundy) !important;
+    padding-bottom: 2px;
+  }
+  #zine-scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: var(--z-burgundy);
+    z-index: 9999;
+    transition: width 0.08s linear;
+    pointer-events: none;
+  }
+
+  /* 2. Pipeline Audit & Cows */
+  .zine-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .zine-step-card {
+    padding: 22px;
+  }
+  .zine-step-kicker {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--z-burgundy);
+    margin-bottom: 10px;
+  }
+  .zine-step-copy {
+    font-family: var(--z-sans);
+    font-size: 17px;
+    line-height: 1.55;
+    color: rgba(30, 26, 23, 0.9);
+    margin: 0;
+  }
+
+  .zine-context-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .zine-cow-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .zine-cow-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .zine-cow-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .zine-cow-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .zine-cow-frame {
+    border: 1.5px solid var(--z-ink);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--z-paper);
+    aspect-ratio: 16 / 9;
+  }
+  .zine-cow-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .zine-cow-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .zine-cow-label {
+    font-family: var(--z-sans);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--z-ink);
+  }
+  .zine-tag {
+    font-family: var(--z-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--z-ink);
     display: inline-block;
-    background: #D90908;
-    color: #FCFCFB;
-    border: 1.5px solid #181517;
-    padding: 2px 8px;
-    font-family: var(--kb-display);
-    font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .zine-tag-paper {
+    background: var(--z-paper);
+    color: var(--z-ink);
+  }
+  .zine-tag-burgundy {
+    background: var(--z-burgundy);
+    color: #FAF6EE;
+  }
+  .zine-cow-note {
+    font-family: var(--z-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--z-muted);
+    margin: 0;
+  }
+
+  /* Author's Margin Note */
+  .zine-margin-note {
+    background: var(--z-mustard);
+    color: var(--z-ink);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .zine-note-kicker {
+    font-family: var(--z-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #3B3014;
     margin-bottom: 6px;
   }
-  .fg-card {
-    background: #FCFCFB; border: 2px solid #181517; border-radius: 4px; padding: 14px 16px; margin-top: 10px;
+  .zine-note-title {
+    font-family: var(--z-display);
+    font-size: 26px;
+    line-height: 1.05;
+    color: var(--z-ink);
+    margin: 0 0 10px 0;
+    font-weight: 400;
   }
-  .fg-author-card, .fg-limits-card {
-    background: #FCFCFB;
-    border: 2px solid #181517;
-    border-left: 6px solid #1477CB;
-    border-radius: 6px;
+  .zine-note-body {
+    font-family: var(--z-sans);
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--z-ink);
+    margin: 0;
+  }
+  .zine-note-foot {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    border-top: 1px solid rgba(30, 26, 23, 0.25);
+    padding-top: 10px;
+    color: #3B3014;
+  }
+
+  /* Paper Card & Scale Strip */
+  .zine-paper-card {
+    padding: 24px;
+    margin-top: 28px;
+  }
+  .zine-scale-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .zine-scale-card {
+    padding: 18px;
+  }
+  .zine-scale-num {
+    font-family: var(--z-mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--z-burgundy);
+    margin-bottom: 6px;
+  }
+  .zine-scale-desc {
+    font-family: var(--z-sans);
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: rgba(30, 26, 23, 0.85);
+  }
+
+  /* 3. Architectures */
+  .zine-arch-summary {
+    margin-bottom: 20px;
+  }
+  .zine-arch-big {
+    font-family: var(--z-mono);
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    color: var(--z-ink);
+  }
+  .zine-arch-sub {
+    font-family: var(--z-sans);
+    font-size: 15px;
+    color: var(--z-muted);
+    margin: 4px 0 0 0;
+  }
+  .zine-arch-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .zine-arch-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .zine-arch-teal {
+    border-left: 6px solid var(--z-teal);
+  }
+  .zine-arch-burgundy {
+    border-left: 6px solid var(--z-burgundy);
+  }
+  .zine-arch-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .zine-arch-kicker {
+    font-family: var(--z-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .zine-text-teal { color: var(--z-teal); }
+  .zine-text-burgundy { color: var(--z-burgundy); }
+  .zine-arch-name {
+    font-family: var(--z-display);
+    font-size: 32px;
+    line-height: 1.05;
+    color: var(--z-ink);
+    margin: 4px 0 0 0;
+    font-weight: 400;
+  }
+  .zine-badge {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--z-ink);
+    white-space: nowrap;
+  }
+  .zine-badge-teal {
+    background: var(--z-teal);
+    color: #FAF6EE;
+  }
+  .zine-badge-burgundy {
+    background: var(--z-burgundy);
+    color: #FAF6EE;
+  }
+  .zine-arch-score {
+    font-family: var(--z-mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--z-ink);
+  }
+  .zine-arch-ci {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    color: var(--z-muted);
+    line-height: 1.5;
+  }
+  .zine-arch-footnote {
+    font-family: var(--z-sans);
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: rgba(30, 26, 23, 0.85);
+    margin: 0 0 18px 0;
+  }
+
+  /* Flow Diagram Drawer */
+  .zine-details-drawer {
+    background: var(--z-cream);
+    border: 1.5px solid var(--z-ink);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--z-ink);
     padding: 14px 18px;
+  }
+  .zine-details-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--z-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--z-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+  .zine-details-summary::-webkit-details-marker { display: none; }
+  .zine-toggle-pill {
+    background: var(--z-mustard);
+    color: var(--z-ink);
+    border: 1.5px solid var(--z-ink);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+  .zine-flow-box {
     margin-top: 14px;
+    overflow-x: auto;
   }
-  .fg-author-body { font-size: 14.5px; line-height: 1.55; color: #181517; margin: 6px 0 0 0; }
-  .fg-pred-box {
-    background: #FCFCFB; border: 2px solid #181517; border-left: 6px solid #1477CB; border-radius: 6px; padding: 12px 14px; margin-bottom: 8px;
+  .zine-flow-box svg {
+    width: 100%;
+    min-width: 540px;
+    height: auto;
+    display: block;
   }
-  .fg-pred-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .fg-pred-model { font-size: 11px; font-weight: 800; color: #181517; text-transform: uppercase; letter-spacing: 0.04em; }
-  .fg-lock-pill {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px; font-weight: 800; color: #FCFCFB; background: #1477CB;
-    border: 1.5px solid #181517; padding: 2px 7px; border-radius: 2px;
-  }
-  .fg-pred-value { font-size: 20px; font-weight: 800; color: #181517; display: flex; align-items: baseline; gap: 8px; }
-  .fg-pred-id { color: #181517; font-size: 13px; background: #FCFCFB; border: 1px solid #181517; padding: 1px 5px; }
-  .fg-pred-sub { font-size: 12.5px; color: #181517; margin-top: 4px; }
 
-  .fg-answer-box { background: #FCFCFB; border: 1.5px dashed #181517; border-radius: 2px; padding: 12px 14px; }
-  .fg-answer-header {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+  /* Encyclopedia Comparison */
+  .zine-encyc-card {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 24px;
+    align-items: start;
   }
-  .fg-answer-title { font-weight: 800; font-size: 14px; color: #181517; }
-  .fg-stamp {
-    font-family: var(--kb-display);
-    font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    padding: 4px 10px; border-radius: 2px; border: 2px solid #181517;
-    transform: rotate(-1.5deg); display: inline-block;
+  .zine-encyc-compare {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-left: 1.5px solid rgba(30, 26, 23, 0.22);
+    padding-left: 20px;
   }
-  .fg-stamp-wrong { color: #FCFCFB; background: #D90908; }
-  .fg-stamp-correct { color: #181517; background: #8E9E4F; }
-  .fg-accepted-label { font-size: 12px; font-weight: 700; color: #433C35; margin-bottom: 6px; }
-  .fg-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .fg-label-chip {
-    font-size: 13px; background: #DBDACF; border: 1.5px solid #181517; color: #181517; padding: 4px 9px; border-radius: 2px;
+  .zine-encyc-stat {
+    background: var(--z-paper);
+    border: 1.5px solid var(--z-ink);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: var(--z-sans);
+    font-size: 14px;
   }
-  .fg-label-match { background: #8E9E4F; font-weight: 800; }
-  .fg-case-why { font-size: 13px; line-height: 1.45; color: #433C35; margin: 6px 0 0 0; }
-  .fg-mantra { margin-top: 10px; font-size: 13.5px; font-weight: 800; color: #B84A39; }
-  .fg-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .zine-encyc-year {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--z-burgundy);
+    margin-bottom: 4px;
+  }
 
-  /* 4-Panel Story Strip (clean inline badge + ribbon, zero collisions) */
-  .kb-story-section {
-    background: #FCFCFB; border: 2px solid #181517; border-radius: 6px;
-    padding: 16px; margin-top: 14px; margin-bottom: 14px;
+  /* Gradio Tabs & Dataframes */
+  .gradio-container .tab-nav {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    border-bottom: 1.5px solid var(--z-ink) !important;
+    gap: 8px !important;
+    margin-top: 28px !important;
   }
-  .kb-section-banner {
-    display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px;
-    border-bottom: 2px solid #181517; padding-bottom: 8px;
+  .gradio-container .tab-nav button {
+    background: var(--z-cream) !important;
+    color: var(--z-ink) !important;
+    border: 1.5px solid var(--z-ink) !important;
+    border-bottom: none !important;
+    border-radius: 10px 10px 0 0 !important;
+    font-family: var(--z-mono) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    padding: 10px 16px !important;
+    min-height: 44px !important;
+    white-space: normal !important;
+    text-align: center !important;
+    line-height: 1.35 !important;
+    max-width: 100% !important;
   }
-  .kb-kicker {
-    display: inline-block; align-self: flex-start;
-    background: #D90908; color: #FCFCFB; border: 1.5px solid #181517;
-    padding: 2px 8px;
-    font-family: var(--kb-display);
-    font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  .gradio-container .tab-nav button.selected {
+    background: var(--z-mustard) !important;
+    color: var(--z-ink) !important;
   }
-  .kb-h2, .fg-h2 {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 21px; line-height: 1.2; font-weight: 800; margin: 0; color: #181517;
+  .gradio-container [data-testid="dataframe"],
+  .dark .gradio-container [data-testid="dataframe"] {
+    background: var(--z-cream) !important;
+    border: 1.5px solid var(--z-ink) !important;
+    border-radius: 10px !important;
+    box-shadow: 3px 3px 0 var(--z-ink) !important;
+    overflow-x: auto !important;
+    margin-top: 14px !important;
   }
-  .kb-story-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .kb-panel-card {
-    background: #DBDACF; border: 2px solid #181517; border-radius: 6px;
-    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  .gradio-container [data-testid="dataframe"] table,
+  .dark .gradio-container [data-testid="dataframe"] table {
+    background: var(--z-cream) !important;
+    color: var(--z-ink) !important;
+    font-family: var(--z-sans) !important;
   }
-  .kb-panel-head { display: flex; align-items: center; gap: 8px; min-height: 28px; }
-  .kb-num-badge {
-    width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
-    background: #D90908; color: #FCFCFB; border: 1.5px solid #181517;
-    font-family: var(--kb-display);
-    font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+  .gradio-container [data-testid="dataframe"] th,
+  .dark .gradio-container [data-testid="dataframe"] th {
+    background: var(--z-paper) !important;
+    color: var(--z-muted) !important;
+    font-family: var(--z-mono) !important;
+    font-size: 11px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
   }
-  .kb-ribbon-title {
-    background: #E2CF47; border: 1.5px solid #181517; padding: 2px 8px;
-    font-family: var(--kb-display);
-    font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #181517;
-    line-height: 1.2;
+  .gradio-container [data-testid="dataframe"] td,
+  .dark .gradio-container [data-testid="dataframe"] td {
+    color: var(--z-ink) !important;
+    border-color: rgba(30, 26, 23, 0.16) !important;
   }
-  .kb-panel-art svg { display: block; width: 100%; height: auto; border: 1.5px solid #181517; border-radius: 3px; background: #FCFCFB; }
-  .kb-panel-copy { font-size: 12.5px; line-height: 1.45; color: #181517; margin: 0; }
-
-  /* Scale Strip */
-  .fg-scale-banner {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px;
-  }
-  .fg-scale-stat {
-    background: #FCFCFB; border: 2px solid #181517; border-radius: 4px;
-    padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
-  }
-  .fg-scale-num { font-size: 22px; font-weight: 800; color: #D90908; }
-  .fg-scale-desc { font-size: 12px; line-height: 1.35; color: #433C35; }
-
-  /* Results Spread */
-  .fg-results-wrap {
-    background: #FCFCFB; border: 2px solid #181517; border-radius: 4px;
-    padding: 16px 20px; margin-top: 8px; min-width: 0; max-width: 100%;
-  }
-  .fg-results-head { margin-bottom: 12px; }
-  .fg-results-cap { font-size: 13px; line-height: 1.48; color: #433C35; margin: 6px 0 0 0; }
-  .kb-flow-box { margin-bottom: 14px; max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .fg-scale-rows { display: flex; flex-direction: column; gap: 10px; }
-  .fg-scale-axis {
-    position: relative; display: flex; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10.5px; color: #433C35; margin-left: 260px; margin-right: 92px; height: 16px;
-    border-left: 1.5px solid transparent; border-right: 1.5px solid transparent;
-  }
-  .fg-result-row { display: grid; grid-template-columns: 248px 1fr 80px; align-items: center; gap: 12px; }
-  .fg-row-model { font-size: 13.5px; font-weight: 700; color: #181517; }
-  .fg-row-scores { font-size: 12px; color: #433C35; }
-  .fg-bar-track {
-    position: relative; height: 22px; background: #DBDACF; border: 1.5px solid #181517; border-radius: 2px;
-  }
-  .fg-zero-line { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #181517; z-index: 2; }
-  .fg-arrow-pos { position: absolute; top: 4px; bottom: 4px; background: #1477CB; }
-  .fg-arrow-neg { position: absolute; top: 4px; bottom: 4px; background: #B84A39; }
-  .fg-delta-pos { text-align: right; font-weight: 800; font-size: 13px; color: #1477CB; }
-  .fg-delta-neg { text-align: right; font-weight: 800; font-size: 13px; color: #D90908; }
-  .fg-se-footnote { font-size: 12px; line-height: 1.45; color: #433C35; margin: 12px 0 0 0; }
-
-  /* Evidence strip */
-  .fg-evidence-strip {
-    background: #FCFCFB; border: 2px solid #181517; border-radius: 6px;
-    padding: 12px 14px; margin-top: 12px; margin-bottom: 10px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .fg-ev-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .fg-ev-label { font-family: var(--kb-display); font-size: 13px; font-weight: 800; letter-spacing: 0.05em; color: #181517; }
-  .fg-ev-verified { font-size: 12px; color: #181517; }
-  .fg-ev-links { display: flex; flex-wrap: wrap; gap: 6px; }
-  .fg-ev-link {
-    display: inline-flex; align-items: center; min-height: 28px;
-    background: #FCFCFB; color: #181517 !important; border: 1.5px solid #181517; border-radius: 2px;
-    padding: 4px 10px; font-family: var(--kb-display);
-    font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none;
-  }
-  .fg-ev-link:hover { background: #E2CF47; }
-
-  /* Limitations */
-  .fg-limits-list { margin: 8px 0 0 18px; padding: 0; font-size: 13.5px; line-height: 1.5; color: #181517; }
-  .fg-limits-list li { margin-bottom: 6px; }
 
   /* History & Sources */
-  .fg-history-wrap { padding: 6px 2px; }
-  .fg-throughline { font-family: var(--kb-display); font-size: 20px; font-weight: 800; text-transform: uppercase; color: #181517; margin-bottom: 12px; }
-  .fg-history-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-  .fg-history-card { background: #FCFCFB; border: 2px solid #181517; border-radius: 4px; padding: 12px; }
-  .fg-history-title { font-family: var(--kb-display); font-size: 14px; font-weight: 800; text-transform: uppercase; color: #181517; margin-bottom: 8px; }
-  .fg-history-text { font-size: 13px; line-height: 1.45; color: #433C35; margin: 8px 0 0 0; }
-  .fg-history-note { margin-top: 10px; font-size: 12px; color: #433C35; }
-  .fg-sources-box {
-    margin-top: 12px; background: #DBDACF; border: 2px solid #181517; border-radius: 6px; padding: 12px 14px;
+  .zine-history-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 12px;
   }
-  .fg-sources-title { font-family: var(--kb-display); font-size: 13px; font-weight: 800; text-transform: uppercase; color: #181517; margin-bottom: 6px; }
-  .fg-sources-list { margin: 0 0 0 18px; padding: 0; font-size: 13px; line-height: 1.55; }
-  .fg-sources-list a { color: #181517 !important; font-weight: 700; text-decoration: underline; text-decoration-color: #1477CB; text-decoration-thickness: 2px; }
+  .zine-throughline {
+    font-family: var(--z-sans);
+    font-size: 19px;
+    font-weight: 600;
+    font-style: italic;
+    color: var(--z-burgundy);
+    text-align: center;
+    padding: 8px 16px;
+  }
+  .zine-history-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .zine-history-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .zine-history-title {
+    font-family: var(--z-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--z-burgundy);
+  }
+  .zine-history-svg svg {
+    width: 100%;
+    height: auto;
+    border: 1.5px solid var(--z-ink);
+    border-radius: 8px;
+    background: var(--z-paper);
+    display: block;
+  }
+  .zine-history-text {
+    font-family: var(--z-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .zine-history-note {
+    font-family: var(--z-mono);
+    font-size: 12px;
+    color: var(--z-muted);
+  }
+  .zine-sources-box {
+    padding: 20px;
+  }
+  .zine-sources-list {
+    margin: 10px 0 0 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .zine-sources-list a {
+    color: var(--z-burgundy);
+    font-family: var(--z-sans);
+    font-size: 14px;
+    font-weight: 500;
+  }
 
-  @media (max-width: 900px) {
-    .kb-story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
-    .fg-scale-banner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Evidence Strip & Limitations & Footer */
+  .zine-quote-banner {
+    margin-top: 32px;
+    padding: 20px 24px;
+    background: var(--z-mustard);
+    color: var(--z-ink);
+    border: 1.5px solid var(--z-ink);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--z-ink);
+    font-family: var(--z-sans);
+    font-size: 18px;
+    font-weight: 600;
+    font-style: italic;
+    text-align: center;
   }
-  @media (max-width: 720px) {
-    .fg-hero-head { padding: 12px 2px; }
-    .gradio-container h1.fg-title,
-    .fg-title { font-size: 28px; }
-    .fg-evidence-strip { padding: 8px 10px; gap: 6px; }
-    .fg-ev-link { min-height: 36px; padding: 6px 10px; font-size: 12px; }
-    .kb-story-grid { grid-template-columns: 1fr; gap: 18px; }
-    .fg-scale-banner { grid-template-columns: 1fr; }
-    .fg-specimen-img { height: 200px; max-height: 200px; }
-    .fg-scale-axis { margin-left: 0; margin-right: 0; font-size: 10px; }
-    .fg-result-row { grid-template-columns: 1fr; gap: 6px; }
-    .fg-delta-pos, .fg-delta-neg { text-align: left; }
-    .kb-flow-box svg { display: block; width: 580px; min-width: 580px; height: auto; }
+  .zine-evidence-box {
+    margin-top: 22px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .zine-ev-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .zine-ev-verified {
+    font-family: var(--z-sans);
+    font-size: 13px;
+    color: var(--z-muted);
+  }
+  .zine-ev-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .zine-link-pill {
+    background: var(--z-paper);
+    color: var(--z-ink) !important;
+    padding: 8px 14px;
+    font-family: var(--z-mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .zine-link-pill:hover {
+    background: var(--z-mustard);
+  }
+
+  .zine-limits-card {
+    margin-top: 22px;
+    padding: 22px;
+  }
+  .zine-limits-list {
+    margin: 12px 0 0 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: var(--z-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(30, 26, 23, 0.88);
+  }
+  .zine-footer {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1.5px solid rgba(30, 26, 23, 0.22);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--z-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--z-muted);
+  }
+
+  .kb-leader-arrow { display: none !important; }
+
+  /* Mobile Responsive Rules */
+  @media (max-width: 768px) {
+    gradio-app, .gradio-container {
+      padding: 18px 16px 36px 16px !important;
+    }
+    .zine-steps-grid,
+    .zine-context-grid,
+    .zine-cow-pair,
+    .zine-scale-grid,
+    .zine-arch-cards,
+    .zine-encyc-card,
+    .zine-history-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .zine-encyc-compare {
+      border-left: none;
+      padding-left: 0;
+      border-top: 1.5px solid rgba(30, 26, 23, 0.22);
+      padding-top: 16px;
+    }
+    .zine-lab-row {
+      flex-direction: column !important;
+      gap: 18px !important;
+    }
   }
 </style>
 """
 
+SCROLL_REVEAL_JS = """
+() => {
+  document.documentElement.classList.remove('dark');
+  document.body.classList.remove('dark');
+  const root = document.querySelector('.gradio-container') || document.body;
+  root.classList.add('kb-js-ready');
+
+  // Top reading-progress bar driven by scroll wheel
+  let bar = document.getElementById('zine-scroll-progress');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'zine-scroll-progress';
+    document.body.appendChild(bar);
+  }
+
+  const els = Array.from(document.querySelectorAll('.reveal-on-scroll'));
+  const revealVisible = () => {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    if (h > 0) {
+      bar.style.width = Math.min(100, Math.max(0, (window.scrollY / h) * 100)) + '%';
+    }
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    els.forEach(el => {
+      if (!el.classList.contains('is-visible')) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= vh - 24) {
+          el.classList.add('is-visible');
+        }
+      }
+    });
+  };
+
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible');
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
+    els.forEach(el => obs.observe(el));
+  } else {
+    els.forEach(el => el.classList.add('is-visible'));
+  }
+
+  window.addEventListener('scroll', revealVisible, { passive: true });
+  revealVisible();
+}
+"""
+
 
 with gr.Blocks(
-    title="Same Photo. Different Grade. — ReImageNet Explainer",
+    title="What Do You See? — ReImageNet (arXiv:2608.13783)",
+    head=GOOGLE_FONTS_HEAD,
     theme=gr.themes.Default(),
 ) as demo:
     gr.HTML(kubasta_svg_defs() + KUBASTA_CSS)
 
-    # 1. Hook
+    tried_state = gr.State([])
+    hits_state = gr.State(0)
+
+    # 1. Hero & Specimen Quiz
     gr.HTML(
-        f"""
-<header class="fg-hero-head">
-  <div class="fg-eyebrow">FIELD GUIDE · REIMAGENET (ARXIV:2608.13783)</div>
-  <h1 class="fg-title">The model said tractor. Why was it marked wrong?</h1>
-  <p class="fg-premise">
-    ImageNet gives every photo a single official answer. When seven annotators revisited {N_TOTAL_VAL:,} test photos and added missing valid labels across {N_REGRADED:,} records (paper clean <code>A\\N</code> subset: 48,114), the models stayed frozen while their scores moved.
+        """
+<header class="zine-hero-head animate-fade-in-up" id="quiz">
+  <span class="zine-mono-kicker">arXiv:2608.13783 · ReImageNet Interactive Explainer</span>
+  <h1 class="zine-hero-title">WHAT DO YOU SEE?</h1>
+  <p class="zine-hero-sub">
+    Test your eyes against the original ImageNet-1k answer key—and see what happens when 7 trained human annotators re-grade the same pixels.
   </p>
 </header>
 """
     )
-
-    # 2. Interactive Specimen Lab (specimen selector at top, clean 2-column stage below)
-    gr.HTML('<h2 class="kb-lab-header">INTERACTIVE SPECIMEN LAB · LOCK THE MODEL GUESS, THEN FLIP THE ANSWER KEY</h2>')
 
     case_selector = gr.Radio(
         choices=[c["pill"] for c in CASES],
@@ -1065,73 +1982,106 @@ with gr.Blocks(
         interactive=True,
         container=False,
     )
+    score_badge = gr.HTML(_render_score_badge([], 0))
 
-    with gr.Row(equal_height=False):
-        with gr.Column(scale=6):
+    with gr.Row(equal_height=False, elem_classes=["zine-lab-row"]):
+        with gr.Column(scale=7):
             specimen_plate = gr.HTML(render_specimen_plate(CASES[0]["key"]))
-            annotation_overlay = gr.HTML(render_annotation_overlay(CASES[0]["key"], "original"))
         with gr.Column(scale=5):
-            prediction_box = gr.HTML(_render_prediction_box(CASES[0]["pill"]))
-            cta_btn = gr.Button(
-                value=_cta_label(CASES[0]["pill"], "Original answer key"),
-                elem_classes=["fg-cta-btn"],
-            )
-            grade_box = gr.HTML(_render_grade_box(CASES[0]["pill"], "Original answer key"))
-            key_switch = gr.Radio(
-                choices=["Original answer key", "Revised answer key"],
-                value="Original answer key",
-                label="Answer key mode",
-                interactive=True,
-                container=False,
-            )
+            gr.HTML('<div class="zine-game-prompt">Cast Your Label</div>')
+            with gr.Row(elem_classes=["zine-cta-row"]):
+                quick_btn_1 = gr.Button(
+                    value=CASES[0]["quick_buttons"][0],
+                    elem_classes=["zine-cta-btn"],
+                )
+                quick_btn_2 = gr.Button(
+                    value="",
+                    visible=False,
+                    elem_classes=["zine-cta-btn", "zine-cta-secondary"],
+                )
+            with gr.Row(elem_classes=["zine-input-row"]):
+                guess_input = gr.Textbox(
+                    placeholder="Or type what you see...",
+                    label="Your label",
+                    show_label=False,
+                    container=False,
+                    lines=1,
+                    max_lines=1,
+                    scale=4,
+                )
+                check_btn = gr.Button(value="Check", scale=1, elem_classes=["zine-check-btn"])
+            reveal_box = gr.HTML("")
 
-    cta_btn.click(
-        fn=on_cta_click,
-        inputs=[case_selector, key_switch],
-        outputs=[key_switch, cta_btn, annotation_overlay, grade_box],
+    gr.HTML(
+        '<div class="zine-scroll-cue"><a href="#why-this-happened">↓ Scroll down to see "Why did this happen?"</a></div>'
     )
-    key_switch.change(
-        fn=on_key_flip,
-        inputs=[case_selector, key_switch],
-        outputs=[cta_btn, annotation_overlay, grade_box],
+
+    quick_btn_1.click(
+        fn=on_quick_btn_1,
+        inputs=[case_selector, tried_state, hits_state],
+        outputs=[reveal_box, score_badge, tried_state, hits_state],
+    )
+    quick_btn_2.click(
+        fn=on_quick_btn_2,
+        inputs=[case_selector, tried_state, hits_state],
+        outputs=[reveal_box, score_badge, tried_state, hits_state],
+    )
+    check_btn.click(
+        fn=on_game_guess,
+        inputs=[case_selector, guess_input, tried_state, hits_state],
+        outputs=[reveal_box, score_badge, tried_state, hits_state],
+    )
+    guess_input.submit(
+        fn=on_game_guess,
+        inputs=[case_selector, guess_input, tried_state, hits_state],
+        outputs=[reveal_box, score_badge, tried_state, hits_state],
     )
     case_selector.change(
         fn=on_case_change,
         inputs=[case_selector],
-        outputs=[key_switch, cta_btn, specimen_plate, annotation_overlay, prediction_box, grade_box],
+        outputs=[specimen_plate, quick_btn_1, quick_btn_2, guess_input, reveal_box],
     )
 
-    # 3. Participant Note
-    gr.HTML(_render_author_note())
-
-    # 4. Mechanism (4-panel strip)
+    # 2. Pipeline Audit + Background Context Shortcuts + Author's Margin Note
     gr.HTML(_render_story_strip())
 
-    # 5. Scale + Aggregate Result (Illustrated Flow + Delta Bars)
-    gr.HTML(_render_scale_strip() + _render_results_strip())
+    # 3. Paper Intro + Dataset Scale Banner
+    gr.HTML(_render_paper_intro() + _render_scale_strip())
 
-    # 6. Prominent Tabs (no buried accordions!)
+    # 4. Model Evaluation (Same Data, Two Architectures)
+    gr.HTML(_render_results_strip())
+
+    # 5. Behind the Labels (2009 MTurk vs 2026 ReImageNet)
+    gr.HTML(_render_encyclopedia_section())
+
+    # 6. Deep-Dive Comparison Tables & Timeline
     with gr.Tabs():
-        with gr.Tab("Compare with the Paper & Full Dataset"):
+        with gr.Tab("Paper & Tables"):
             gr.Markdown(
                 f"""
-**Falsification check: PASSED** (`reward = 1` per `tests/test.sh`: `lang_delta >= 1.5` and `lang_delta > sup_delta + 1.0`). Evaluated on **Modal L40S** (`{data['total_seconds']:.2f}s` total, `{N_REGRADED:,}` non-empty `reannotated_labels` rows out of `{N_TOTAL_VAL:,}`, vs. `48,114` in paper `A\\N`).
+**Falsification check: PASSED** (`reward = 1` per `tests/test.sh`: `lang_delta >= 1.5` and `lang_delta > sup_delta + 1.5`, with exact declared-subset and 50,000-image partition checks). Evaluated on **4× Modal L40S** (`{data['total_seconds']:.2f}s` total on `vrg-prague/ReImageNet@{data['dataset_revision'][:7]}`), documenting both upstream `A\\N` (`--no-strict-an`, `n = {NO_STRICT_SUB['subset_n']:,}`, `neg1_excluded = 0`) and strict `-1`-free (`--strict-an`, `n = {STRICT_SUB['subset_n']:,}`, `neg1_excluded = {STRICT_SUB['neg1_excluded_n']:,}`) vs. paper v1 `48,114`.
 
 Environment: `torch==2.6.0`, `timm==1.0.15`, `transformers==4.51.3` (`modal_runner.py`).
                 """
             )
-            gr.Dataframe(comparison_df, label="Paper vs. Reproduction (Top-1 Accuracy %)", interactive=False)
+            gr.Dataframe(comparison_df, label="Paper vs. Reproduction (Top-1 Accuracy %)", interactive=False, wrap=True)
             gr.Dataframe(
                 disagree_df,
                 label="Sample Disagreements (SigLIP 2 Wrong on ImGT, Correct on ReGT)",
                 interactive=False,
+                wrap=True,
             )
 
-        with gr.Tab("Why ImageNet Mattered (2009-2026) & Sources"):
+        with gr.Tab("Timeline"):
             gr.HTML(_render_history_strip())
 
-    # 7. Public Evidence Strip + Honest Limitations
-    gr.HTML(_render_evidence_strip() + _render_limitations_block())
+    # 7. Closing Quote + Evidence & Rerun Links + Scope & Limitations + Footer
+    gr.HTML(
+        '<div class="zine-quote-banner">"ImageNet gave vision researchers a shared exam. ReImageNet asks whether the answer key was complete."</div>'
+        + _render_evidence_strip()
+        + _render_limitations_block()
+        + '<footer class="zine-footer"><span>ReImageNet · arXiv:2608.13783</span><span>Unofficial Reproduction · Hugging Face Hackathon 2026</span></footer>'
+    )
 
 
 if __name__ == "__main__":

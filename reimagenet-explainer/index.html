@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Key Changed, Not the Model — ReImageNet Explainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F8F4EC;
+      --cream: #FFFDF8;
+      --ink: #1D1A17;
+      --muted: #5C5349;
+      --burgundy: #80253B;
+      --burgundy-dark: #631B2D;
+      --green: #2E6B4F;
+      --mustard: #D0A840;
+      --border: 2px solid #1D1A17;
+      --shadow: 3px 3px 0 #1D1A17;
+      --font-display: 'Oswald', Impact, sans-serif;
+      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 14px;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--burgundy);
+      display: block;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5.4vw, 4.2rem);
+      line-height: 0.94;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      margin: 0;
+      color: var(--ink);
+    }
+    .subhead {
+      margin: 6px 0 0;
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    /* Specimen Selector */
+    .specimen-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .spec-btn {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: var(--border);
+      border-radius: 10px;
+      background: var(--cream);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .spec-btn:hover { transform: translate(-1px, -1px); }
+    .spec-btn[aria-pressed="true"] {
+      background: var(--mustard);
+      color: var(--ink);
+    }
+    .spec-btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid var(--burgundy);
+      outline-offset: 2px;
+    }
+
+    /* Main 3-Column Interactive Stage */
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .card {
+      background: var(--cream);
+      border: var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .photo-frame {
+      position: relative;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--paper);
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-frame img, .photo-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .specimen-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* Quiz Row */
+    .quiz-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .quiz-input {
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: var(--border);
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .quiz-input::placeholder { color: #3D362F; opacity: 1; }
+    .btn-primary {
+      min-height: 44px;
+      padding: 8px 16px;
+      border: var(--border);
+      border-radius: 8px;
+      background: var(--burgundy);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .btn-primary:hover { background: var(--burgundy-dark); }
+    .quiz-feedback {
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+
+    /* Locked Prediction Box */
+    .locked-box {
+      background: var(--paper);
+      border: 1.5px dashed var(--ink);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .model-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--burgundy);
+    }
+    .pred-label {
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .lock-note {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .flip-caption {
+      font-size: 14.5px;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    /* Key Toggle & Stamp */
+    .key-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .key-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border: var(--border);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .key-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .accepted-box {
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .accepted-box strong { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; display: block; color: var(--muted); margin-bottom: 2px; }
+
+    .stamp-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .key-status-note {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 8px 18px;
+      border: var(--border);
+      border-radius: 8px;
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+    .stamp.wrong { background: var(--burgundy); color: var(--paper); }
+    .stamp.correct { background: var(--green); color: var(--paper); }
+    .stamp.flipping { transform: scale(1.04); }
+    .flip-arrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--mustard);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+    }
+
+    /* Bottom Dumbbell + Drawers Strip */
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .dumbbell-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .db-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 90px;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .db-name { font-family: var(--font-mono); font-weight: 700; font-size: 12.5px; }
+    .db-track {
+      position: relative;
+      height: 24px;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+    }
+    .db-axis {
+      display: grid;
+      grid-template-columns: 150px 1fr 90px;
+      gap: 10px;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .db-axis-ticks {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .db-line {
+      position: absolute;
+      top: 50%;
+      height: 4px;
+      transform: translateY(-50%);
+      border-radius: 2px;
+    }
+    .db-dot {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid var(--ink);
+    }
+    .db-dot.hollow {
+      background: transparent;
+      border: 2px dashed var(--ink);
+      width: 15px;
+      height: 15px;
+    }
+    .db-delta {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      text-align: right;
+    }
+    .db-delta.pos { color: var(--green); }
+    .db-delta.neg { color: var(--burgundy); }
+    .db-legend {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .drawer-actions {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn-secondary {
+      min-height: 44px;
+      padding: 10px 14px;
+      border: var(--border);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .btn-secondary:hover { background: var(--mustard); }
+
+    /* Modal / Drawer */
+    dialog {
+      max-width: 620px;
+      width: calc(100% - 28px);
+      border: var(--border);
+      border-radius: 14px;
+      box-shadow: 6px 6px 0 var(--ink);
+      background: var(--cream);
+      color: var(--ink);
+      padding: 20px;
+    }
+    dialog::backdrop { background: rgba(29, 26, 23, 0.55); }
+    .dlg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 8px;
+    }
+    .dlg-head h2 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      margin: 0;
+      text-transform: uppercase;
+    }
+    .dlg-close {
+      min-width: 44px;
+      min-height: 44px;
+      border: var(--border);
+      border-radius: 8px;
+      background: var(--burgundy);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .flaw-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+
+    @media (max-width: 900px) {
+      .stage { grid-template-columns: 1fr; }
+      .bottom-strip { grid-template-columns: 1fr; }
+      .db-row { grid-template-columns: 120px 1fr 78px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <span class="kicker">ReImageNet Explainer · arXiv:2608.13783</span>
+        <h1>The Key Changed, Not the Model</h1>
+        <p class="subhead">Lock a model's prediction in place and switch only the answer key from 2009 ImageNet to 2026 ReImageNet.</p>
+      </div>
+      <nav class="specimen-bar" aria-label="Specimen selector">
+        <button class="spec-btn" data-idx="0" aria-pressed="true">Specimen 1</button>
+        <button class="spec-btn" data-idx="1" aria-pressed="false">Specimen 2</button>
+        <button class="spec-btn" data-idx="2" aria-pressed="false">Specimen 3</button>
+        <button class="spec-btn" data-idx="3" aria-pressed="false">Specimen 4</button>
+      </nav>
+    </header>
+
+    <section class="stage" aria-label="Interactive key-flip explorer">
+      <!-- Column 1: Photo + Optional Human Guess -->
+      <article class="card">
+        <span class="card-kicker">1. Same Pixels</span>
+        <div class="photo-frame" id="photoFrame"></div>
+        <div class="quiz-row">
+          <input class="quiz-input" id="guessInput" type="text" placeholder="Optional: type what you see..." aria-label="Your guess for this specimen" />
+          <button class="btn-primary" id="checkBtn" type="button">Check</button>
+        </div>
+        <div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></div>
+      </article>
+
+      <!-- Column 2: Locked Model Prediction -->
+      <article class="card">
+        <span class="card-kicker">2. Frozen Model Output</span>
+        <div class="locked-box">
+          <span class="model-name" id="modelName"></span>
+          <div class="pred-label" id="predLabel"></div>
+          <p class="lock-note">Weights &amp; prediction are locked. Nothing in the model changes when you toggle the key.</p>
+        </div>
+        <p class="flip-caption" id="flipCaption"></p>
+      </article>
+
+      <!-- Column 3: Answer Key Toggle & Verdict Stamp -->
+      <article class="card">
+        <span class="card-kicker">3. Grade With Answer Key</span>
+        <div class="key-toggle" role="group" aria-label="Answer key selector">
+          <button class="key-btn" id="origKeyBtn" type="button" aria-pressed="true">Original Key (2009)</button>
+          <button class="key-btn" id="newKeyBtn" type="button" aria-pressed="false">New Key (2026)</button>
+        </div>
+        <div class="accepted-box">
+          <strong id="acceptedTitle">Accepted Labels (Original 2009 Key)</strong>
+          <span id="acceptedLabels"></span>
+        </div>
+        <div class="stamp-wrap">
+          <div class="stamp wrong" id="verdictStamp">WRONG</div>
+          <span class="flip-arrow" id="flipBadge" hidden></span>
+        </div>
+        <p class="key-status-note" id="keyStatusNote">Toggle to <strong>New Key (2026)</strong> above to see if this frozen prediction flips.</p>
+      </article>
+    </section>
+
+    <section class="bottom-strip" aria-label="Aggregate impact and background drawers">
+      <div class="card">
+        <span class="card-kicker">Upstream A\N Rule on Dec 2026 Release · n = 47,979 (4× Modal L40S · 7.97 min)</span>
+        <div class="dumbbell-list">
+          <div class="db-row">
+            <span class="db-name">SigLIP 2 SO400M</span>
+            <div class="db-track" aria-label="SigLIP 2 moved from 73.81% to 76.55% on 70 to 95 percent scale">
+              <!-- Scaled to 70%..95% (span=25): 73.81% -> 15.24%, 76.55% -> 26.20% -->
+              <div class="db-line" style="left: 15.24%; width: 10.96%; background: var(--green);"></div>
+              <div class="db-dot" style="left: 15.24%; background: var(--paper);" title="Original key: 73.81%"></div>
+              <div class="db-dot" style="left: 26.20%; background: var(--green);" title="New key (upstream A\N, n=47,979): 76.55% (+2.74 ± 0.26 pp McNemar 95% CI)"></div>
+            </div>
+            <span class="db-delta pos">+2.74 pp</span>
+          </div>
+          <div class="db-row">
+            <span class="db-name">EVA-02-Large</span>
+            <div class="db-track" aria-label="EVA-02-Large moved from 91.39% to 91.80% on 70 to 95 percent scale">
+              <!-- Scaled to 70%..95% (span=25): 91.39% -> 85.56%, 91.80% -> 87.20%, paper 91.38% -> 85.52% -->
+              <div class="db-line" style="left: 85.56%; width: 1.64%; background: var(--green);"></div>
+              <div class="db-dot" style="left: 85.56%; background: var(--paper);" title="Original key: 91.39%"></div>
+              <div class="db-dot" style="left: 87.20%; background: var(--green);" title="New key (upstream A\N, n=47,979): 91.80% (+0.41 ± 0.27 pp McNemar 95% CI)"></div>
+              <div class="db-dot hollow" style="left: 85.52%;" title="Paper v1 EVA-02 new key (n=48,114): 91.38% (+0.05 pp; NeurIPS blog +0.70 pp)"></div>
+            </div>
+            <span class="db-delta pos">+0.41 pp</span>
+          </div>
+          <div class="db-axis" aria-hidden="true">
+            <span></span>
+            <div class="db-axis-ticks"><span>70%</span><span>78%</span><span>86%</span><span>95%</span></div>
+            <span></span>
+          </div>
+        </div>
+        <div class="db-legend">
+          <span>○ Original Key</span>
+          <span>● New Key (upstream A\N, n=47,979 · ±0.26–0.27 pp CI)</span>
+          <span>◌ Our strict subset (n=45,759, -2,220 uncertain): SigLIP 2 +3.10 pp, EVA-02 +0.95 pp · Paper v1 (n=48,114): +2.61 / +0.05 pp</span>
+        </div>
+      </div>
+
+      <div class="card drawer-actions">
+        <span class="card-kicker">Go Deeper</span>
+        <button class="btn-secondary" id="openWhyBtn" type="button">
+          <span>Why was the 2009 key incomplete?</span>
+          <span>Open ↗</span>
+        </button>
+        <a class="btn-secondary" href="https://github.com/MacakMatous/HF-hackathon/tree/main/reimagenet-repro" target="_blank" rel="noopener">
+          <span>How it was rerun on Modal</span>
+          <span>Repo ↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="whyDialog" aria-labelledby="whyTitle">
+    <div class="dlg-head">
+      <h2 id="whyTitle">Why the 2009 Key Was Incomplete</h2>
+      <button class="dlg-close" id="closeWhyBtn" type="button" aria-label="Close">✕</button>
+    </div>
+    <ol class="flaw-list">
+      <li><strong>One label per photo:</strong> ImageNet-1k forced a single answer even when two clear objects appear together (like a tractor pulling a plow, or a Dalmatian behind cherries).</li>
+      <li><strong>Narrow synonyms &amp; non-expert workers:</strong> 2009 crowd workers had to pick from 1,000 unfamiliar classes, causing near-miss labels (like <em>stopwatch</em> instead of <em>digital watch</em>) and species errors (<em>Dungeness crab</em> vs. <em>rock crab</em>).</li>
+      <li><strong>Why zero-shot models jump more:</strong> Zero-shot language-vision models like SigLIP 2 gain substantially more (+2.74 pp on upstream <code>A\N</code>; +3.10 pp on strict) than ImageNet-supervised EVA-02 (+0.41 pp / +0.95 pp), consistent with broader visual-language pretraining aligning more often with newly credited secondary objects.</li>
+    </ol>
+  </dialog>
+
+  <script>
+    const CASES = [
+      {
+        tag: "Specimen 1 · ILSVRC2012_val_00027610",
+        img: "assets/plow_tractor.webp",
+        alt: "A tractor pulling a plow across a field",
+        model: "SigLIP 2 (Zero-Shot)",
+        pred: "tractor",
+        origAccepted: "plow",
+        newAccepted: "plow, tractor",
+        origOk: false,
+        newOk: true,
+        flipLabel: "WRONG → CORRECT",
+        caption: "Both a tractor and a plow are clearly visible. The 2009 key only listed 'plow', so SigLIP 2 was marked wrong until the key was fixed."
+      },
+      {
+        tag: "Specimen 2 · ILSVRC2012_val_00049993",
+        img: "assets/digital_watch.webp",
+        alt: "Close-up of a digital wristwatch",
+        model: "SigLIP 2 (Zero-Shot)",
+        pred: "digital watch",
+        origAccepted: "stopwatch",
+        newAccepted: "digital watch",
+        origOk: false,
+        newOk: true,
+        flipLabel: "WRONG → CORRECT",
+        caption: "The 2009 key picked the narrow label 'stopwatch'. Updating the key to 'digital watch' flips the exact same prediction to correct."
+      },
+      {
+        tag: "Specimen 3 · Beyer et al. (2020) Classic",
+        svg: `<svg viewBox="0 0 400 300" role="img" aria-label="Illustration of a Dalmatian dog behind a bowl of cherries">
+          <rect width="400" height="300" fill="#F8F4EC"/>
+          <ellipse cx="200" cy="125" rx="75" ry="62" fill="#FFFDF8" stroke="#1D1A17" stroke-width="3"/>
+          <circle cx="170" cy="110" r="9" fill="#1D1A17"/><circle cx="230" cy="110" r="9" fill="#1D1A17"/>
+          <ellipse cx="145" cy="115" rx="18" ry="34" fill="#1D1A17"/>
+          <ellipse cx="255" cy="115" rx="18" ry="34" fill="#1D1A17"/>
+          <circle cx="200" cy="138" r="10" fill="#1D1A17"/>
+          <circle cx="185" cy="88" r="6" fill="#1D1A17"/><circle cx="218" cy="95" r="5" fill="#1D1A17"/>
+          <path d="M125 225 Q200 265 275 225 L260 260 Q200 280 140 260 Z" fill="#D0A840" stroke="#1D1A17" stroke-width="3"/>
+          <circle cx="180" cy="215" r="16" fill="#80253B" stroke="#1D1A17" stroke-width="2.5"/>
+          <circle cx="215" cy="215" r="16" fill="#80253B" stroke="#1D1A17" stroke-width="2.5"/>
+          <path d="M180 199 Q198 168 205 172 Q212 185 215 199" fill="none" stroke="#2E6B4F" stroke-width="3"/>
+        </svg>`,
+        model: "Zero-Shot / Human Eye",
+        pred: "dalmatian",
+        origAccepted: "cherry",
+        newAccepted: "cherry, dalmatian",
+        origOk: false,
+        newOk: true,
+        flipLabel: "WRONG → CORRECT",
+        caption: "A Dalmatian and cherries share the frame, but ImageNet-1k only allowed one label ('cherry'). Multi-label grading fixes this."
+      },
+      {
+        tag: "Specimen 4 · ILSVRC2012_val_00033712",
+        img: "assets/rock_crab.webp",
+        alt: "A rock crab on a coastal surface",
+        model: "EVA-02-Large (Supervised)",
+        pred: "Dungeness crab",
+        origAccepted: "Dungeness crab",
+        newAccepted: "rock crab, seashore, lakeside, sweatshirt",
+        origOk: true,
+        newOk: false,
+        flipLabel: "CORRECT → WRONG",
+        caption: "Not every flip is upward! ImageNet-1k mislabeled this rock crab as 'Dungeness crab'. Supervised EVA-02 matched the 2009 label, so fixing the key flips it to wrong (included in both n=47,979 and strict n=45,759 subsets)."
+      }
+    ];
+
+    let currentIdx = 0;
+    let useNewKey = false;
+    let hasRevealed = false;
+
+    const specBtns = document.querySelectorAll(".spec-btn");
+    const photoFrame = document.getElementById("photoFrame");
+    const guessInput = document.getElementById("guessInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const quizFeedback = document.getElementById("quizFeedback");
+    const modelName = document.getElementById("modelName");
+    const predLabel = document.getElementById("predLabel");
+    const flipCaption = document.getElementById("flipCaption");
+    const origKeyBtn = document.getElementById("origKeyBtn");
+    const newKeyBtn = document.getElementById("newKeyBtn");
+    const acceptedTitle = document.getElementById("acceptedTitle");
+    const acceptedLabels = document.getElementById("acceptedLabels");
+    const verdictStamp = document.getElementById("verdictStamp");
+    const flipBadge = document.getElementById("flipBadge");
+    const keyStatusNote = document.getElementById("keyStatusNote");
+    const whyDialog = document.getElementById("whyDialog");
+
+    function render() {
+      const c = CASES[currentIdx];
+      specBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(i === currentIdx)));
+
+      if (c.img) {
+        photoFrame.innerHTML = `<img src="${c.img}" alt="${c.alt}" /><span class="specimen-tag">${c.tag}</span>`;
+      } else {
+        photoFrame.innerHTML = `${c.svg}<span class="specimen-tag">${c.tag}</span>`;
+      }
+
+      modelName.textContent = c.model;
+      predLabel.textContent = `"${c.pred}"`;
+      flipCaption.textContent = hasRevealed
+        ? c.caption
+        : "This prediction is frozen. Toggle the answer key in Panel 3 to see whether the grade flips.";
+
+      origKeyBtn.setAttribute("aria-pressed", String(!useNewKey));
+      newKeyBtn.setAttribute("aria-pressed", String(useNewKey));
+      acceptedTitle.textContent = useNewKey ? "Accepted Labels (Revised 2026 Key)" : "Accepted Labels (Original 2009 Key)";
+      acceptedLabels.textContent = useNewKey ? c.newAccepted : c.origAccepted;
+
+      const isOk = useNewKey ? c.newOk : c.origOk;
+      verdictStamp.textContent = isOk ? "CORRECT" : "WRONG";
+      verdictStamp.className = `stamp ${isOk ? "correct" : "wrong"} flipping`;
+      setTimeout(() => verdictStamp.classList.remove("flipping"), 180);
+      flipBadge.hidden = !hasRevealed;
+      flipBadge.textContent = c.flipLabel;
+      keyStatusNote.innerHTML = hasRevealed
+        ? "Same model prediction, different grading key."
+        : "Toggle to <strong>New Key (2026)</strong> above to see if this frozen prediction flips.";
+    }
+
+    specBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentIdx = Number(btn.dataset.idx);
+        useNewKey = false;
+        hasRevealed = false;
+        guessInput.value = "";
+        quizFeedback.classList.remove("show");
+        quizFeedback.textContent = "";
+        render();
+      });
+    });
+
+    origKeyBtn.addEventListener("click", () => { useNewKey = false; render(); });
+    newKeyBtn.addEventListener("click", () => { useNewKey = true; hasRevealed = true; render(); });
+
+    function checkGuess() {
+      const val = guessInput.value.trim().toLowerCase();
+      const c = CASES[currentIdx];
+      if (!val) {
+        quizFeedback.textContent = `Original 2009 key: "${c.origAccepted}". Revised 2026 key: "${c.newAccepted}".`;
+      } else if (c.origAccepted.includes(val)) {
+        quizFeedback.textContent = `✓ Matches the 2009 key ("${c.origAccepted}"). Revised 2026 key accepts: "${c.newAccepted}".`;
+      } else if (c.newAccepted.includes(val)) {
+        quizFeedback.textContent = `✗ Marked wrong by 2009 key (only accepted "${c.origAccepted}"), but ✓ accepted by the 2026 key ("${c.newAccepted}")!`;
+      } else {
+        quizFeedback.textContent = `You wrote "${val}". 2009 key: "${c.origAccepted}" · 2026 key: "${c.newAccepted}".`;
+      }
+      quizFeedback.classList.add("show");
+    }
+
+    checkBtn.addEventListener("click", checkGuess);
+    guessInput.addEventListener("keydown", (e) => { if (e.key === "Enter") checkGuess(); });
+
+    document.getElementById("openWhyBtn").addEventListener("click", () => whyDialog.showModal());
+    document.getElementById("closeWhyBtn").addEventListener("click", () => whyDialog.close());
+    whyDialog.addEventListener("click", (e) => {
+      if (e.target === whyDialog) whyDialog.close();
+    });
+
+    render();
+  </script>
+</body>
+</html>
