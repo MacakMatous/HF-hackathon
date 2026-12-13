@@ -39,10 +39,10 @@
     .shell {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 14px 18px 18px;
+      padding: 8px 18px 10px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
     }
 
     /* Header */
@@ -53,7 +53,11 @@
       align-items: flex-end;
       gap: 12px;
       border-bottom: 2px solid var(--ink);
-      padding-bottom: 10px;
+      padding-bottom: 6px;
+    }
+    .topbar > div {
+      flex: 1 1 420px;
+      min-width: 0;
     }
     .kicker {
       font-family: var(--font-mono);
@@ -67,7 +71,7 @@
     }
     h1 {
       font-family: var(--font-display);
-      font-size: clamp(2.05rem, 4.2vw, 3.25rem);
+      font-size: clamp(1.9rem, 3.6vw, 2.85rem);
       line-height: 0.96;
       letter-spacing: -0.01em;
       text-transform: uppercase;
@@ -75,16 +79,17 @@
       color: var(--ink);
     }
     .subhead {
-      margin: 4px 0 0;
-      font-size: 15px;
+      margin: 3px 0 0;
+      font-size: 14.5px;
       color: var(--muted);
-      max-width: 66ch;
+      max-width: 56ch;
     }
 
     /* Specimen Selector */
     .specimen-bar {
       display: flex;
       flex-wrap: wrap;
+      flex-shrink: 0;
       gap: 8px;
       align-items: center;
     }
@@ -117,17 +122,17 @@
       display: grid;
       grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr) minmax(0, 1fr);
       gap: 14px;
-      align-items: stretch;
+      align-items: start;
     }
     .card {
       background: var(--cream);
       border: var(--border);
       border-radius: 12px;
       box-shadow: var(--shadow);
-      padding: 14px;
+      padding: 9px 13px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
     }
     .card-kicker {
       font-family: var(--font-mono);
@@ -145,7 +150,7 @@
       overflow: hidden;
       background: var(--paper);
       aspect-ratio: 16 / 10;
-      max-height: 190px;
+      max-height: 144px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -163,7 +168,7 @@
       background: var(--ink);
       color: var(--cream);
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       padding: 4px 8px;
       border-radius: 6px;
@@ -172,7 +177,27 @@
       line-height: 1.25;
     }
 
-    /* Quiz Row */
+    /* Single One-Click Obvious Suggestion + Free-Text Quiz Row */
+    .quick-suggest-row {
+      display: flex;
+    }
+    .btn-suggest {
+      width: 100%;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 12px;
+      border: var(--border);
+      border-radius: 8px;
+      background: var(--mustard);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      text-align: center;
+    }
+    .btn-suggest:hover { background: #C49B34; }
     .quiz-row {
       display: flex;
       flex-wrap: wrap;
@@ -229,6 +254,14 @@
       display: none;
     }
     .quiz-feedback.show { display: block; }
+    .quiz-feedback.match-orig {
+      border: 2px solid var(--green);
+      background: #ECF5F0;
+    }
+    .quiz-feedback.match-new {
+      border: 2px solid var(--burgundy);
+      background: #F7ECEF;
+    }
 
     /* Panel 2: Locked Prediction Box */
     .locked-box {
@@ -285,10 +318,8 @@
       border: 1.5px solid var(--ink);
       border-radius: 8px;
       padding: 10px 12px;
-      flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       gap: 4px;
     }
     .explain-box.revealed {
@@ -388,13 +419,24 @@
       border: 1.5px solid var(--ink);
     }
 
+    .stamp-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stamp-subject {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
     .accepted-box {
       background: var(--paper);
       border: 1.5px solid var(--ink);
       border-radius: 8px;
       padding: 10px 12px;
       font-size: 14px;
-      flex: 1;
     }
     .accepted-box strong {
       font-family: var(--font-mono);
@@ -410,141 +452,264 @@
       margin: 0;
     }
 
-    /* Bottom Dumbbell + Drawers Strip */
+    /* Visually hidden utility for screen-reader data table */
+    .sr-only {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Bottom Zoomed Chart + Drawers Strip */
     .bottom-strip {
       display: grid;
-      grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
-      gap: 14px;
-      align-items: stretch;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 0.9fr);
+      gap: 12px;
+      align-items: start;
     }
-    .glossary-line {
-      margin: 0;
-      padding: 7px 10px;
-      background: var(--paper);
-      border: 1.5px solid var(--ink);
-      border-radius: 8px;
+    .chart-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .verdict-pill {
+      font-family: var(--font-mono);
       font-size: 12.5px;
+      font-weight: 700;
       color: var(--ink);
-      line-height: 1.4;
+      background: #F3ECD8;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
     }
     .chart-gate {
       background: var(--paper);
       border: 1.5px dashed var(--ink);
       border-radius: 10px;
-      padding: 14px 12px;
+      padding: 16px 12px;
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+    .chart-top-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      padding: 5px 10px;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .sym-circle {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      flex-shrink: 0;
+    }
+    .sym-diamond {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background: var(--green);
+      border: 2px solid var(--ink);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+    .sym-hollow-sq {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background: var(--cream);
+      border: 2.5px solid var(--burgundy);
+      flex-shrink: 0;
+    }
+    .zm-col-headers {
+      display: grid;
+      grid-template-columns: 146px 1fr 164px;
+      gap: 8px;
+      padding: 2px 10px 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      text-align: center;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .zm-col-headers > span:last-child {
+      text-align: right;
     }
     .dumbbell-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
+      margin-top: 2px;
     }
-    .db-row {
+    .zm-row {
       display: grid;
-      grid-template-columns: 144px 1fr 88px;
-      gap: 10px;
+      grid-template-columns: 146px 1fr 164px;
+      gap: 8px;
       align-items: center;
-      font-size: 13.5px;
-    }
-    .db-name {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 12.5px;
-      color: var(--ink);
-    }
-    .db-track {
-      position: relative;
-      height: 26px;
+      padding: 4px 10px;
       background: var(--paper);
       border: 1.5px solid var(--ink);
-      border-radius: 999px;
+      border-radius: 10px;
     }
-    .db-axis {
-      display: grid;
-      grid-template-columns: 144px 1fr 88px;
-      gap: 10px;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
+    .zm-model {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
-    .db-axis-ticks {
-      position: relative;
-      height: 20px;
-      border-top: 1.5px solid var(--ink);
-    }
-    .db-tick {
-      position: absolute;
-      top: 3px;
-      transform: translateX(-50%);
-      white-space: nowrap;
-    }
-    .db-tick.edge-start { transform: none; }
-    .db-tick.edge-end { transform: translateX(-100%); }
-    .db-line {
-      position: absolute;
-      top: 50%;
-      height: 4px;
-      transform: translateY(-50%);
-      border-radius: 2px;
-      z-index: 1;
-    }
-    .db-dot {
-      position: absolute;
-      top: 50%;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      border: 2px solid var(--ink);
-      z-index: 2;
-    }
-    .db-dot.new-key {
-      width: 12px;
-      height: 12px;
-      z-index: 3;
-    }
-    .db-dot.hollow {
-      width: 18px;
-      height: 18px;
-      background: transparent;
-      border: 2.5px solid var(--burgundy);
-      box-shadow: 0 0 0 1.5px var(--cream);
-      z-index: 4;
-    }
-    .db-delta {
+    .zm-name {
       font-family: var(--font-mono);
       font-weight: 700;
       font-size: 13px;
-      text-align: right;
+      color: var(--ink);
     }
-    .db-delta.pos { color: var(--green); }
-    .db-delta.neg { color: var(--burgundy); }
-    .db-legend {
+    .zm-sub {
       font-size: 12px;
       color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 14px;
-      line-height: 1.4;
     }
-    .legend-hollow {
-      display: inline-block;
+    .zm-plot {
+      padding: 0 34px;
+      border-radius: 6px;
+    }
+    .zm-plot:focus-visible {
+      outline: 3px solid var(--burgundy);
+      outline-offset: 3px;
+    }
+    .zm-scale {
+      position: relative;
+      height: 53px;
+    }
+    .zm-val-label {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .zm-val-label.is-new {
+      color: var(--green);
+    }
+    .zm-rail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 21px;
+      height: 2px;
+      background: var(--ink);
+    }
+    .zm-bar {
+      position: absolute;
+      top: 22px;
+      height: 6px;
+      transform: translateY(-50%);
+      background: var(--green);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      z-index: 2;
+    }
+    .zm-marker-orig {
+      position: absolute;
+      top: 22px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+    .zm-marker-new {
+      position: absolute;
+      top: 22px;
       width: 12px;
       height: 12px;
-      border-radius: 50%;
+      background: var(--green);
+      border: 2px solid var(--ink);
+      transform: translate(-50%, -50%) rotate(45deg);
+      z-index: 4;
+    }
+    .zm-marker-paper {
+      position: absolute;
+      top: 32px;
+      width: 10px;
+      height: 10px;
+      background: var(--cream);
       border: 2.5px solid var(--burgundy);
-      vertical-align: -1px;
-      margin-right: 3px;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+    .zm-tick-mark {
+      position: absolute;
+      top: 18px;
+      width: 2px;
+      height: 8px;
+      background: var(--ink);
+      transform: translateX(-50%);
+      z-index: 1;
+    }
+    .zm-tick-label {
+      position: absolute;
+      top: 41px;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .zm-change {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      gap: 2px;
+    }
+    .zm-delta-main {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--green);
+    }
+    .zm-delta-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chart-notes {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.4;
     }
 
     .drawer-actions {
@@ -632,22 +797,19 @@
       .bottom-strip { grid-template-columns: 1fr; }
       .photo-frame { max-height: 220px; }
     }
-    @media (max-width: 480px) {
-      .shell { padding: 12px 12px 18px; }
-      .db-row {
-        grid-template-columns: 1fr auto;
-        row-gap: 4px;
-      }
-      .db-track {
-        grid-column: 1 / -1;
-        order: 3;
-      }
-      .db-axis {
+    @media (max-width: 680px) {
+      .shell { padding: 12px 12px 22px; }
+      .zm-col-headers { display: none; }
+      .zm-row {
         grid-template-columns: 1fr;
+        gap: 6px;
       }
-      .db-axis > span:first-child,
-      .db-axis > span:last-child {
-        display: none;
+      .zm-change {
+        align-items: flex-start;
+        text-align: left;
+      }
+      .zm-plot {
+        padding: 0 26px;
       }
       .specimen-bar {
         display: grid;
@@ -682,12 +844,15 @@
     </header>
 
     <section class="stage" aria-label="Interactive key-flip explorer">
-      <!-- Step 1: Photo + Human Guess or Reveal -->
+      <!-- Step 1: Photo + One-Click Suggestions + Optional Free-Text Guess -->
       <article class="card">
         <span class="card-kicker">1. Guess What Is In Frame</span>
         <div class="photo-frame" id="photoFrame"></div>
+        <div class="quick-suggest-row" id="quickSuggestRow">
+          <button class="btn-suggest" id="quickSuggestPrimary" type="button"></button>
+        </div>
         <div class="quiz-row">
-          <input class="quiz-input" id="guessInput" type="text" placeholder="Type an object label..." aria-label="Your guess for this specimen" />
+          <input class="quiz-input" id="guessInput" type="text" placeholder="Or type your own label..." aria-label="Your guess for this specimen" />
           <button class="btn-primary" id="checkBtn" type="button">Check</button>
           <button class="btn-ghost" id="revealBtn" type="button">Reveal</button>
         </div>
@@ -714,13 +879,16 @@
 
       <!-- Step 3: Answer Key Toggle & Verdict Stamp -->
       <article class="card">
-        <span class="card-kicker">3. Grade With Answer Key</span>
+        <span class="card-kicker">3. Grade Frozen Model Output</span>
         <div class="key-toggle" role="group" aria-label="Answer key selector">
           <button class="key-btn" id="origKeyBtn" type="button" aria-pressed="false" disabled>Original Key (2009)</button>
           <button class="key-btn" id="newKeyBtn" type="button" aria-pressed="false" disabled>New Key (2026)</button>
         </div>
         <div class="stamp-wrap">
-          <div class="stamp neutral" id="verdictStamp">LOCKED</div>
+          <div class="stamp-meta">
+            <span class="stamp-subject" id="stampSubject">Frozen model grade</span>
+            <div class="stamp neutral" id="verdictStamp">LOCKED</div>
+          </div>
           <span class="flip-arrow" id="flipBadge" hidden></span>
         </div>
         <div class="accepted-box">
@@ -733,16 +901,40 @@
 
     <section class="bottom-strip" aria-label="Aggregate impact and companion links">
       <div class="card">
-        <span class="card-kicker" id="chartKicker">5. Aggregate Top-1 Shift Across Validation Set</span>
-        <p class="glossary-line">
-          <strong>Plain-English terms:</strong> <code>ImGT</code> = original 2009 single-label ImageNet answer key · <code>ReGT</code> = revised 2026 multi-label ReImageNet answer key · <code>A\N</code> = all 50,000 validation photos (<code>A</code>) minus 2,021 photos with no valid ImageNet-1k object (<code>N</code>: 949 empty + 1,072 uncertain-only), leaving <code>n = 47,979</code>.
-        </p>
+        <div class="chart-head-row">
+          <span class="card-kicker" id="chartKicker">5. Aggregate Accuracy Change (Locked)</span>
+          <span class="verdict-pill" id="verdictPill" hidden>Verdict: <strong id="computedVerdict"></strong></span>
+        </div>
         <div class="chart-gate" id="chartGate" role="status">
-          Step 5 locked: submit a guess (or click Reveal) and toggle New Key (2026) above to reveal the 47,979-image aggregate totals.
+          Step 5 locked: submit a guess (or click Reveal) and toggle New Key (2026) above to unlock the aggregate accuracy chart &amp; rerun totals.
         </div>
         <div id="chartContent" hidden>
+          <div class="chart-top-legend" aria-label="Chart symbol key">
+            <span class="leg-item"><span class="sym-circle" aria-hidden="true"></span>Old answer key (2009)</span>
+            <span class="leg-item"><span class="sym-diamond" aria-hidden="true"></span>New answer key (2026)</span>
+            <span class="leg-item"><span class="sym-hollow-sq" aria-hidden="true"></span>Paper shift target (arXiv Table 1)</span>
+          </div>
+          <div class="zm-col-headers" aria-hidden="true">
+            <span>Model</span>
+            <span>Zoomed top-1 accuracy scale (each row zoomed to show shift)</span>
+            <span>Accuracy change</span>
+          </div>
           <div class="dumbbell-list" id="dumbbellRows"></div>
-          <div class="db-legend" id="chartLegend"></div>
+          <p class="chart-notes" id="chartNotes"></p>
+          <table class="sr-only" aria-label="Measured accuracy under 2009 versus 2026 answer keys">
+            <caption>Top-1 accuracy across 47,979 ImageNet-1k validation photos with at least one valid object (4× Modal L40S, 7.8 minutes)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Old answer key (2009)</th>
+                <th scope="col">New answer key (2026)</th>
+                <th scope="col">Accuracy change</th>
+                <th scope="col">Paper Table 1 shift (n = 48,114)</th>
+                <th scope="col">Strict subset shift (n = 45,759)</th>
+              </tr>
+            </thead>
+            <tbody id="srChartTableBody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -815,6 +1007,7 @@
         {
           id: "siglip2_so400m",
           name: "SigLIP 2 SO400M",
+          role_label: "Zero-shot (single prompt)",
           imgt_top1: 73.81,
           regt_top1: 76.55,
           delta: 2.74,
@@ -822,11 +1015,12 @@
           strict_delta: 3.10,
           strict_ci95_pp: 0.261,
           paper_delta_pp: 2.61,
-          paper_note: "single-template run vs. multi-template Table 1 Δ +2.61 pp (85.82% → 88.43%)"
+          paper_note: "single-template run vs. multi-template Table 1 shift +2.61 percentage points (85.82% → 88.43%)"
         },
         {
           id: "eva02_large",
           name: "EVA-02-Large",
+          role_label: "ImageNet-supervised",
           imgt_top1: 91.39,
           regt_top1: 91.80,
           delta: 0.41,
@@ -834,7 +1028,7 @@
           strict_delta: 0.95,
           strict_ci95_pp: 0.272,
           paper_delta_pp: 0.05,
-          paper_note: "Table 1 Δ +0.05 pp (91.33% → 91.38%)"
+          paper_note: "Table 1 shift +0.05 percentage points (91.33% → 91.38%)"
         }
       ]
     };
@@ -856,64 +1050,94 @@
       const d = RESULTS_DATA;
       const verdict = evaluateVerdict(d);
       document.getElementById("dialogVerdict").textContent = verdict;
+      document.getElementById("computedVerdict").textContent = verdict;
       document.getElementById("chartKicker").textContent =
-        `5. Measured Top-1 Shift · n = ${d.an_count.toLocaleString("en-US")} A\\N (${d.hardware} · ${d.runtime_min.toFixed(1)} min)`;
-
-      const pts = d.rows.flatMap((r) => [r.imgt_top1, r.regt_top1, r.imgt_top1 + r.paper_delta_pp]);
-      const step = 5;
-      const pad = 1;
-      const axisMin = Math.floor((Math.min(...pts) - pad) / step) * step;
-      const axisMax = Math.ceil((Math.max(...pts) + pad) / step) * step;
-      const span = axisMax - axisMin;
-      const toPct = (v) => ((v - axisMin) / span) * 100;
+        `5. Accuracy Change (${d.an_count.toLocaleString("en-US")} Photos · ${d.hardware} · ${d.runtime_min.toFixed(1)} min)`;
 
       const rowsEl = document.getElementById("dumbbellRows");
-      const rowHtml = d.rows.map((r) => {
+      const srBodyEl = document.getElementById("srChartTableBody");
+
+      const rowHtml = [];
+      const srRows = [];
+
+      for (const r of d.rows) {
+        const paperTargetVal = Number((r.imgt_top1 + r.paper_delta_pp).toFixed(2));
+        const vals = [r.imgt_top1, r.regt_top1, paperTargetVal];
+        const rawSpan = Math.max(...vals) - Math.min(...vals);
+        // Data-computed zoomed 5-interval axis per model so both +2.74 and +0.41 shifts are clearly separated
+        const tickStep = rawSpan > 1.5 ? 1.0 : 0.2;
+        const spanSteps = 5;
+        const span = Number((spanSteps * tickStep).toFixed(2));
+        const mid = (Math.min(...vals) + Math.max(...vals)) / 2;
+        const axisMin = Number((Math.round((mid - span / 2) / tickStep) * tickStep).toFixed(2));
+        const axisMax = Number((axisMin + span).toFixed(2));
+        const toPct = (v) => ((v - axisMin) / span) * 100;
+        const decimals = tickStep < 1 ? 1 : 0;
+
         const xOrig = toPct(r.imgt_top1);
         const xNew = toPct(r.regt_top1);
-        const paperTargetVal = Number((r.imgt_top1 + r.paper_delta_pp).toFixed(2));
         const xPaperDelta = toPct(paperTargetVal);
         const lineLeft = Math.min(xOrig, xNew);
         const lineWidth = Math.abs(xNew - xOrig);
         const sign = r.delta >= 0 ? "+" : "";
         const paperSign = r.paper_delta_pp >= 0 ? "+" : "";
-        const aria = `${r.name}: Original 2009 key (ImGT) ${r.imgt_top1.toFixed(2)}%, New 2026 key (ReGT) ${r.regt_top1.toFixed(2)}%, measured shift ${sign}${r.delta.toFixed(2)} percentage points (±${r.ci95_pp.toFixed(3)} pp 95% CI); baseline-anchored paper delta target (${d.reported.source}) ${paperSign}${r.paper_delta_pp.toFixed(2)} percentage points at ${paperTargetVal.toFixed(2)}%.`;
+        const strictSign = r.strict_delta >= 0 ? "+" : "";
 
-        return `
-          <div class="db-row">
-            <span class="db-name">${r.name}</span>
-            <div class="db-track" role="img" aria-label="${aria}">
-              <div class="db-line" style="left: ${lineLeft.toFixed(2)}%; width: ${lineWidth.toFixed(2)}%; background: var(--green);"></div>
-              <div class="db-dot" style="left: ${xOrig.toFixed(2)}%; background: var(--cream);" title="Original 2009 key (ImGT): ${r.imgt_top1.toFixed(2)}%"></div>
-              <div class="db-dot new-key" style="left: ${xNew.toFixed(2)}%; background: var(--green);" title="New 2026 key (ReGT, n = ${d.an_count.toLocaleString("en-US")}): ${r.regt_top1.toFixed(2)}% (${sign}${r.delta.toFixed(2)} ± ${r.ci95_pp.toFixed(3)} pp)"></div>
-              <div class="db-dot hollow" style="left: ${xPaperDelta.toFixed(2)}%;" title="Paper Δ target (${d.reported.source}, n = ${d.reported.an_count.toLocaleString("en-US")}): ImGT + ${paperSign}${r.paper_delta_pp.toFixed(2)} pp = ${paperTargetVal.toFixed(2)}% (${r.paper_note})"></div>
+        const ticksHtml = [];
+        for (let i = 0; i <= spanSteps; i++) {
+          const tVal = Number((axisMin + i * tickStep).toFixed(2));
+          const pct = toPct(tVal);
+          ticksHtml.push(
+            `<span class="zm-tick-mark" style="left: ${pct.toFixed(2)}%;"></span>` +
+            `<span class="zm-tick-label" style="left: ${pct.toFixed(2)}%;">${tVal.toFixed(decimals)}%</span>`
+          );
+        }
+
+        const aria = `${r.name} (${r.role_label}): Old answer key (2009) ${r.imgt_top1.toFixed(2)}%, New answer key (2026) ${r.regt_top1.toFixed(2)}%, accuracy change ${sign}${r.delta.toFixed(2)} percentage points (plus or minus ${r.ci95_pp.toFixed(3)} 95% confidence interval). Paper Table 1 shift target is ${paperSign}${r.paper_delta_pp.toFixed(2)} percentage points (${paperTargetVal.toFixed(2)}% on this baseline). Zoomed axis runs from ${axisMin.toFixed(decimals)}% to ${axisMax.toFixed(decimals)}%.`;
+
+        rowHtml.push(`
+          <div class="zm-row">
+            <div class="zm-model">
+              <span class="zm-name">${r.name}</span>
+              <span class="zm-sub">${r.role_label}</span>
             </div>
-            <span class="db-delta ${r.delta >= 0 ? "pos" : "neg"}">${sign}${r.delta.toFixed(2)} pp</span>
-          </div>`;
-      }).join("");
+            <div class="zm-plot" role="img" tabindex="0" aria-label="${aria}">
+              <div class="zm-scale">
+                <span class="zm-val-label" style="left: ${xOrig.toFixed(2)}%;">2009: ${r.imgt_top1.toFixed(2)}%</span>
+                <span class="zm-val-label is-new" style="left: ${xNew.toFixed(2)}%;">2026: ${r.regt_top1.toFixed(2)}%</span>
+                <div class="zm-rail"></div>
+                ${ticksHtml.join("")}
+                <div class="zm-bar" style="left: ${lineLeft.toFixed(2)}%; width: ${lineWidth.toFixed(2)}%;"></div>
+                <div class="zm-marker-orig" style="left: ${xOrig.toFixed(2)}%;" title="Old answer key (2009): ${r.imgt_top1.toFixed(2)}%"></div>
+                <div class="zm-marker-new" style="left: ${xNew.toFixed(2)}%;" title="New answer key (2026): ${r.regt_top1.toFixed(2)}% (${sign}${r.delta.toFixed(2)} percentage points)"></div>
+                <div class="zm-marker-paper" style="left: ${xPaperDelta.toFixed(2)}%;" title="Paper shift target (${d.reported.source}, n = ${d.reported.an_count.toLocaleString("en-US")}): 2009 baseline ${paperSign}${r.paper_delta_pp.toFixed(2)} percentage points = ${paperTargetVal.toFixed(2)}% (${r.paper_note})"></div>
+              </div>
+            </div>
+            <div class="zm-change">
+              <span class="zm-delta-main">${sign}${r.delta.toFixed(2)} percentage points</span>
+              <span class="zm-delta-sub">±${r.ci95_pp.toFixed(3)} CI · Paper: ${paperSign}${r.paper_delta_pp.toFixed(2)}</span>
+            </div>
+          </div>`);
 
-      const ticks = [];
-      for (let t = axisMin; t <= axisMax; t += step) {
-        const pct = toPct(t);
-        const edgeCls = t === axisMin ? " edge-start" : (t === axisMax ? " edge-end" : "");
-        ticks.push(`<span class="db-tick${edgeCls}" style="left: ${pct.toFixed(2)}%;">${t}%</span>`);
+        srRows.push(`
+          <tr>
+            <th scope="row">${r.name} (${r.role_label})</th>
+            <td>${r.imgt_top1.toFixed(2)}%</td>
+            <td>${r.regt_top1.toFixed(2)}%</td>
+            <td>${sign}${r.delta.toFixed(2)} percentage points (±${r.ci95_pp.toFixed(3)})</td>
+            <td>${paperSign}${r.paper_delta_pp.toFixed(2)} percentage points</td>
+            <td>${strictSign}${r.strict_delta.toFixed(2)} percentage points (±${r.strict_ci95_pp.toFixed(3)})</td>
+          </tr>`);
       }
 
-      rowsEl.innerHTML = `${rowHtml}
-        <div class="db-axis">
-          <span>Axis (Top-1 %)</span>
-          <div class="db-axis-ticks">${ticks.join("")}</div>
-          <span>Δ (ReGT−ImGT)</span>
-        </div>`;
+      rowsEl.innerHTML = rowHtml.join("");
+      srBodyEl.innerHTML = srRows.join("");
 
       const sig = d.rows[0];
       const eva = d.rows[1];
-      document.getElementById("chartLegend").innerHTML = `
-        <span>○ Original 2009 Key (ImGT)</span>
-        <span>● New 2026 Key (ReGT, n = ${d.an_count.toLocaleString("en-US")}: SigLIP 2 ±${sig.ci95_pp.toFixed(3)} pp, EVA-02 ±${eva.ci95_pp.toFixed(3)} pp 95% CI)</span>
-        <span><span class="legend-hollow" aria-hidden="true"></span>Paper Δ Target (${d.reported.source}, n = ${d.reported.an_count.toLocaleString("en-US")}: ImGT + ${sig.paper_delta_pp.toFixed(2)} / +${eva.paper_delta_pp.toFixed(2)} pp)</span>
-        <span>Strict subset (n = ${d.strict_an_count.toLocaleString("en-US")}): SigLIP 2 +${sig.strict_delta.toFixed(2)} ± ${sig.strict_ci95_pp.toFixed(3)} pp, EVA-02 +${eva.strict_delta.toFixed(2)} ± ${eva.strict_ci95_pp.toFixed(3)} pp · Verdict: <strong id="computedVerdict">${verdict}</strong></span>
-      `;
+      document.getElementById("chartNotes").innerHTML =
+        `<strong>Baseline note:</strong> Single zero-shot prompt (<code>"a photo of a {class}."</code>) starts SigLIP 2 at ${sig.imgt_top1.toFixed(2)}% (vs. ${d.reported.siglip2_imgt_top1.toFixed(2)}% multi-prompt in Table 1) with a matching gain (+${sig.delta.toFixed(2)} vs. +${sig.paper_delta_pp.toFixed(2)} percentage points). ` +
+        `<strong>Strict ${d.strict_an_count.toLocaleString("en-US")}-photo subset</strong> (excluding uncertain boxes): SigLIP 2 +${sig.strict_delta.toFixed(2)} ± ${sig.strict_ci95_pp.toFixed(3)}, EVA-02 +${eva.strict_delta.toFixed(2)} ± ${eva.strict_ci95_pp.toFixed(3)} percentage points.`;
     }
 
     const CASES = [
@@ -928,6 +1152,7 @@
         newAccepted: "plow, tractor",
         origList: ["plow"],
         newList: ["plow", "tractor"],
+        quickGuess: "tractor",
         synonyms: {
           "plough": "plow",
           "farm plow": "plow",
@@ -951,6 +1176,7 @@
         newAccepted: "digital watch",
         origList: ["stopwatch"],
         newList: ["digital watch"],
+        quickGuess: "digital watch",
         synonyms: {
           "stop watch": "stopwatch",
           "timer": "stopwatch",
@@ -984,6 +1210,7 @@
         newAccepted: "plate, cucumber",
         origList: ["cucumber"],
         newList: ["plate", "cucumber"],
+        quickGuess: "plate",
         synonyms: {
           "cuke": "cucumber",
           "cucumbers": "cucumber",
@@ -1008,6 +1235,7 @@
         newAccepted: "rock crab, sweatshirt, lakeside, seashore",
         origList: ["Dungeness crab"],
         newList: ["rock crab", "sweatshirt", "lakeside", "seashore"],
+        quickGuess: "rock crab",
         synonyms: {
           "cancer magister": "Dungeness crab",
           "cancer irroratus": "rock crab",
@@ -1029,19 +1257,27 @@
       }
     ];
 
-    /* Enforced progression:
-       stepState 0: initial / reset (prediction hidden, key toggle disabled, stamp/labels neutral, flip explanation hidden, aggregate chart locked)
-       stepState 1: guess submitted or Reveal clicked (prediction shown, 2009 key verdict & label shown, key toggle enabled; flip explanation & aggregate chart still locked)
-       stepState 2: New Key (2026) toggled (flip explanation shown & aggregate dumbbell chart unlocked) */
+    /* Progressive disclosure without re-hiding already uncovered information:
+       - Per-specimen state is remembered in specimenStates[idx], so switching to an unseen specimen lets
+         the visitor wonder/guess on that specimen while returning to an already-uncovered specimen keeps it visible.
+       - hasUnlockedStats unlocks permanently once the visitor completes their first full key flip (New Key 2026). */
     let currentIdx = 0;
-    let stepState = 0;
-    let useNewKey = false;
+    let hasUnlockedStats = false;
+    const specimenStates = CASES.map(() => ({
+      stepState: 0,
+      useNewKey: false,
+      guess: "",
+      feedback: "",
+      feedbackTone: "",
+    }));
     let dialogOpener = null;
 
     const specBtns = document.querySelectorAll(".spec-btn");
     const photoFrame = document.getElementById("photoFrame");
     const licenseNote = document.getElementById("licenseNote");
     const guessInput = document.getElementById("guessInput");
+    const quickSuggestRow = document.getElementById("quickSuggestRow");
+    const quickSuggestPrimary = document.getElementById("quickSuggestPrimary");
     const checkBtn = document.getElementById("checkBtn");
     const revealBtn = document.getElementById("revealBtn");
     const quizFeedback = document.getElementById("quizFeedback");
@@ -1054,11 +1290,14 @@
     const newKeyBtn = document.getElementById("newKeyBtn");
     const acceptedTitle = document.getElementById("acceptedTitle");
     const acceptedLabels = document.getElementById("acceptedLabels");
+    const stampSubject = document.getElementById("stampSubject");
     const verdictStamp = document.getElementById("verdictStamp");
     const flipBadge = document.getElementById("flipBadge");
     const keyStatusNote = document.getElementById("keyStatusNote");
     const chartGate = document.getElementById("chartGate");
     const chartContent = document.getElementById("chartContent");
+    const chartKicker = document.getElementById("chartKicker");
+    const verdictPill = document.getElementById("verdictPill");
     const whyDialog = document.getElementById("whyDialog");
     const openWhyBtn = document.getElementById("openWhyBtn");
     const closeWhyBtn = document.getElementById("closeWhyBtn");
@@ -1093,6 +1332,8 @@
 
     function render() {
       const c = CASES[currentIdx];
+      const st = specimenStates[currentIdx];
+      const { stepState, useNewKey } = st;
       specBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(i === currentIdx)));
 
       if (c.img) {
@@ -1101,6 +1342,9 @@
         photoFrame.innerHTML = `${c.svg}<span class="specimen-tag">${c.tag}</span>`;
       }
       licenseNote.textContent = c.credit;
+      quickSuggestPrimary.textContent = `Guess "${c.quickGuess}" →`;
+      quickSuggestRow.hidden = stepState >= 1;
+      revealBtn.hidden = stepState >= 1;
 
       if (stepState === 0) {
         modelName.textContent = "Step 2 Locked · No Spoiler";
@@ -1116,6 +1360,7 @@
         origKeyBtn.setAttribute("aria-pressed", "false");
         newKeyBtn.setAttribute("aria-pressed", "false");
 
+        stampSubject.textContent = "Frozen model grade";
         verdictStamp.textContent = "AWAITING GUESS";
         verdictStamp.className = "stamp neutral";
         flipBadge.hidden = true;
@@ -1133,6 +1378,7 @@
         newKeyBtn.setAttribute("aria-pressed", String(useNewKey));
 
         const isOk = useNewKey ? c.newOk : c.origOk;
+        stampSubject.textContent = `Model ("${c.pred}") grade`;
         verdictStamp.textContent = isOk ? "CORRECT" : "WRONG";
         verdictStamp.className = `stamp ${isOk ? "correct" : "wrong"}`;
         flipBadge.hidden = !useNewKey;
@@ -1152,56 +1398,73 @@
           explainBox.classList.remove("revealed");
           explainKicker.textContent = "4. Flip Explanation (Toggle 2026 Key)";
           flipCaption.textContent = "Weights and top-1 prediction stay frozen. Click New Key (2026) in Panel 3 to reveal why the grade flips.";
-          keyStatusNote.innerHTML = "Now click <strong>New Key (2026)</strong> above to re-grade this frozen prediction and unlock the aggregate chart.";
+          keyStatusNote.innerHTML = "Now click <strong>New Key (2026)</strong> above to re-grade this frozen prediction.";
         }
       }
 
-      const showAggregate = stepState >= 2;
-      chartGate.hidden = showAggregate;
-      chartContent.hidden = !showAggregate;
+      const d = RESULTS_DATA;
+      chartKicker.textContent = hasUnlockedStats
+        ? `5. Accuracy Change (${d.an_count.toLocaleString("en-US")} Photos · ${d.hardware} · ${d.runtime_min.toFixed(1)} min)`
+        : "5. Aggregate Accuracy Change (Locked)";
+      verdictPill.hidden = !hasUnlockedStats;
+      chartGate.hidden = hasUnlockedStats;
+      chartContent.hidden = !hasUnlockedStats;
     }
 
-    function resetSpecimen(idx) {
+    function applyFeedbackClasses(tone) {
+      quizFeedback.className = "quiz-feedback show" + (tone ? ` ${tone}` : "");
+    }
+
+    function selectSpecimen(idx) {
+      specimenStates[currentIdx].guess = guessInput.value;
       currentIdx = idx;
-      stepState = 0;
-      useNewKey = false;
-      guessInput.value = "";
-      quizFeedback.classList.remove("show");
-      quizFeedback.textContent = "";
+      const st = specimenStates[currentIdx];
+      guessInput.value = st.guess;
+      if (st.feedback) {
+        quizFeedback.textContent = st.feedback;
+        applyFeedbackClasses(st.feedbackTone);
+      } else {
+        quizFeedback.className = "quiz-feedback";
+        quizFeedback.textContent = "";
+      }
       render();
     }
 
     specBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        resetSpecimen(Number(btn.dataset.idx));
+        selectSpecimen(Number(btn.dataset.idx));
       });
     });
 
     origKeyBtn.addEventListener("click", () => {
-      if (stepState < 1) return;
-      useNewKey = false;
+      const st = specimenStates[currentIdx];
+      if (st.stepState < 1) return;
+      st.useNewKey = false;
       render();
     });
 
     newKeyBtn.addEventListener("click", () => {
-      if (stepState < 1) return;
-      useNewKey = true;
-      if (stepState < 2) stepState = 2;
+      const st = specimenStates[currentIdx];
+      if (st.stepState < 1) return;
+      st.useNewKey = true;
+      if (st.stepState < 2) st.stepState = 2;
+      hasUnlockedStats = true;
       render();
     });
 
     function checkGuess() {
       const raw = guessInput.value.trim();
       const c = CASES[currentIdx];
+      const st = specimenStates[currentIdx];
       if (!raw) {
         quizFeedback.textContent = "Type a whole-word label guess first, or click Reveal to unlock the frozen model prediction.";
         quizFeedback.classList.add("show");
         return;
       }
 
-      if (stepState < 1) {
-        stepState = 1;
-        useNewKey = false;
+      if (st.stepState < 1) {
+        st.stepState = 1;
+        st.useNewKey = false;
       }
 
       const parts = raw.split(/\b(?:and)\b|[,/&+]+/i).map((p) => p.trim()).filter(Boolean);
@@ -1215,39 +1478,53 @@
         }
       }
 
+      let tone = "";
       if (matched) {
         const inOrig = c.origList.some((l) => normalizeTerm(l) === normalizeTerm(matched.canonical));
-        const inNew = c.newList.some((l) => normalizeTerm(l) === normalizeTerm(matched.canonical));
-        const matchNote = matched.viaSynonym
-          ? `Matched "${matched.canonical}" (via synonym "${matched.typed}")`
-          : `Matched exact label "${matched.canonical}"`;
+        const inNew = c.newList.some((l) => normalizeTerm(matched.canonical) === normalizeTerm(l));
+        const guessDisplay = matched.viaSynonym
+          ? `"${matched.typed}" (${matched.canonical})`
+          : `"${matched.canonical}"`;
 
         if (inOrig && inNew) {
-          quizFeedback.textContent = `${matchNote}: accepted by the 2009 key ("${c.origAccepted}") and retained in 2026. Toggle New Key (2026) in Panel 3 to see every accepted label.`;
+          tone = "match-orig";
+          quizFeedback.textContent = `✓ You spotted ${guessDisplay} — that was the single label accepted by the 2009 key (and kept in 2026)! Meanwhile ${c.model} predicted "${c.pred}", which Panel 3 grades WRONG under 2009 until you flip to New Key (2026).`;
         } else if (inOrig && !inNew) {
-          quizFeedback.textContent = `${matchNote}: accepted by the 2009 key ("${c.origAccepted}"), which 2026 revises. Toggle New Key (2026) in Panel 3 to compare!`;
+          tone = "match-orig";
+          quizFeedback.textContent = `✓ You guessed ${guessDisplay} — the 2009 key counted that CORRECT, whereas the revised 2026 key marks it WRONG (2026 accepts: ${c.newAccepted}). Flip to New Key (2026) in Panel 3!`;
         } else {
-          quizFeedback.textContent = `${matchNote}: marked WRONG by the single-label 2009 key ("${c.origAccepted}"), and credited under the 2026 key! Toggle New Key (2026) in Panel 3.`;
+          tone = "match-new";
+          quizFeedback.textContent = `You guessed ${guessDisplay} — it really is in the photo, so the 2026 key counts it CORRECT, whereas the single-label 2009 key rejected it as WRONG (2009 only accepted "${c.origAccepted}"). Flip to New Key (2026) in Panel 3.`;
         }
       } else {
-        quizFeedback.textContent = `No exact or synonym match for "${raw}" (whole-word matching only, not substrings). 2009 key accepted "${c.origAccepted}" — toggle New Key (2026) in Panel 3 to compare.`;
+        quizFeedback.textContent = `No exact or synonym match for "${raw}" (whole-word matching). The 2009 key only accepted "${c.origAccepted}" — flip to New Key (2026) in Panel 3 to compare.`;
       }
 
-      quizFeedback.classList.add("show");
+      st.guess = guessInput.value;
+      st.feedback = quizFeedback.textContent;
+      st.feedbackTone = tone;
+      applyFeedbackClasses(tone);
       render();
     }
 
     function revealPrediction() {
-      if (stepState < 1) {
-        stepState = 1;
-        useNewKey = false;
+      const st = specimenStates[currentIdx];
+      if (st.stepState < 1) {
+        st.stepState = 1;
+        st.useNewKey = false;
       }
       const c = CASES[currentIdx];
       quizFeedback.textContent = `Revealed frozen prediction (${c.model}: "${c.pred}"). Toggle New Key (2026) in Panel 3 to re-grade it.`;
-      quizFeedback.classList.add("show");
+      st.feedback = quizFeedback.textContent;
+      st.feedbackTone = "";
+      applyFeedbackClasses("");
       render();
     }
 
+    quickSuggestPrimary.addEventListener("click", () => {
+      guessInput.value = CASES[currentIdx].quickGuess;
+      checkGuess();
+    });
     checkBtn.addEventListener("click", checkGuess);
     revealBtn.addEventListener("click", revealPrediction);
     guessInput.addEventListener("keydown", (e) => {
