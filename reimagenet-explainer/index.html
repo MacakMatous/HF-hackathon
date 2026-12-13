@@ -39,10 +39,10 @@
     .shell {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 8px 18px 10px;
+      padding: 6px 18px 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     /* Header */
@@ -129,10 +129,10 @@
       border: var(--border);
       border-radius: 12px;
       box-shadow: var(--shadow);
-      padding: 9px 13px;
+      padding: 7px 13px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5px;
     }
     .card-kicker {
       font-family: var(--font-mono);
@@ -177,27 +177,7 @@
       line-height: 1.25;
     }
 
-    /* Single One-Click Obvious Suggestion + Free-Text Quiz Row */
-    .quick-suggest-row {
-      display: flex;
-    }
-    .btn-suggest {
-      width: 100%;
-      min-height: 44px;
-      min-width: 44px;
-      padding: 8px 12px;
-      border: var(--border);
-      border-radius: 8px;
-      background: var(--mustard);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 2px 2px 0 var(--ink);
-      text-align: center;
-    }
-    .btn-suggest:hover { background: #C49B34; }
+    /* Free-Text Quiz Row */
     .quiz-row {
       display: flex;
       flex-wrap: wrap;
@@ -565,8 +545,8 @@
     .dumbbell-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 2px;
+      gap: 5px;
+      margin-top: 0;
     }
     .zm-row {
       display: grid;
@@ -706,10 +686,24 @@
       color: var(--muted);
     }
     .chart-notes {
-      margin: 6px 0 0;
+      margin: 3px 0 0;
       font-size: 12.5px;
       color: var(--ink);
       line-height: 1.4;
+    }
+    .terms-inline {
+      margin: 1px 0 0;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(29, 26, 23, 0.25);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .terms-inline code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
     }
 
     .drawer-actions {
@@ -844,13 +838,10 @@
     </header>
 
     <section class="stage" aria-label="Interactive key-flip explorer">
-      <!-- Step 1: Photo + One-Click Suggestions + Optional Free-Text Guess -->
+      <!-- Step 1: Photo + Free-Text Guess -->
       <article class="card">
         <span class="card-kicker">1. Guess What Is In Frame</span>
         <div class="photo-frame" id="photoFrame"></div>
-        <div class="quick-suggest-row" id="quickSuggestRow">
-          <button class="btn-suggest" id="quickSuggestPrimary" type="button"></button>
-        </div>
         <div class="quiz-row">
           <input class="quiz-input" id="guessInput" type="text" placeholder="Or type your own label..." aria-label="Your guess for this specimen" />
           <button class="btn-primary" id="checkBtn" type="button">Check</button>
@@ -936,6 +927,7 @@
             <tbody id="srChartTableBody"></tbody>
           </table>
         </div>
+        <p class="terms-inline"><strong>Key terms:</strong> <code>ImGT</code> = original 2009 single-label ImageNet key; <code>ReGT</code> = revised 2026 multi-label ReImageNet key; <code>A\N</code> = 47,979 of 50,000 validation photos with at least one valid class (excluding 2,021 unclassifiable <code>N</code> photos).</p>
       </div>
 
       <div class="card drawer-actions">
@@ -1152,7 +1144,6 @@
         newAccepted: "plow, tractor",
         origList: ["plow"],
         newList: ["plow", "tractor"],
-        quickGuess: "tractor",
         synonyms: {
           "plough": "plow",
           "farm plow": "plow",
@@ -1176,7 +1167,6 @@
         newAccepted: "digital watch",
         origList: ["stopwatch"],
         newList: ["digital watch"],
-        quickGuess: "digital watch",
         synonyms: {
           "stop watch": "stopwatch",
           "timer": "stopwatch",
@@ -1210,7 +1200,6 @@
         newAccepted: "plate, cucumber",
         origList: ["cucumber"],
         newList: ["plate", "cucumber"],
-        quickGuess: "plate",
         synonyms: {
           "cuke": "cucumber",
           "cucumbers": "cucumber",
@@ -1235,7 +1224,6 @@
         newAccepted: "rock crab, sweatshirt, lakeside, seashore",
         origList: ["Dungeness crab"],
         newList: ["rock crab", "sweatshirt", "lakeside", "seashore"],
-        quickGuess: "rock crab",
         synonyms: {
           "cancer magister": "Dungeness crab",
           "cancer irroratus": "rock crab",
@@ -1257,27 +1245,26 @@
       }
     ];
 
-    /* Progressive disclosure without re-hiding already uncovered information:
-       - Per-specimen state is remembered in specimenStates[idx], so switching to an unseen specimen lets
-         the visitor wonder/guess on that specimen while returning to an already-uncovered specimen keeps it visible.
-       - hasUnlockedStats unlocks permanently once the visitor completes their first full key flip (New Key 2026). */
+    /* Progressive disclosure resets cleanly to the initial hidden state whenever any specimen tab is clicked. */
+    function createInitialSpecimenState() {
+      return {
+        stepState: 0,
+        useNewKey: false,
+        guess: "",
+        feedback: "",
+        feedbackTone: "",
+      };
+    }
+
     let currentIdx = 0;
     let hasUnlockedStats = false;
-    const specimenStates = CASES.map(() => ({
-      stepState: 0,
-      useNewKey: false,
-      guess: "",
-      feedback: "",
-      feedbackTone: "",
-    }));
+    const specimenStates = CASES.map(createInitialSpecimenState);
     let dialogOpener = null;
 
     const specBtns = document.querySelectorAll(".spec-btn");
     const photoFrame = document.getElementById("photoFrame");
     const licenseNote = document.getElementById("licenseNote");
     const guessInput = document.getElementById("guessInput");
-    const quickSuggestRow = document.getElementById("quickSuggestRow");
-    const quickSuggestPrimary = document.getElementById("quickSuggestPrimary");
     const checkBtn = document.getElementById("checkBtn");
     const revealBtn = document.getElementById("revealBtn");
     const quizFeedback = document.getElementById("quizFeedback");
@@ -1342,8 +1329,6 @@
         photoFrame.innerHTML = `${c.svg}<span class="specimen-tag">${c.tag}</span>`;
       }
       licenseNote.textContent = c.credit;
-      quickSuggestPrimary.textContent = `Guess "${c.quickGuess}" →`;
-      quickSuggestRow.hidden = stepState >= 1;
       revealBtn.hidden = stepState >= 1;
 
       if (stepState === 0) {
@@ -1415,18 +1400,16 @@
       quizFeedback.className = "quiz-feedback show" + (tone ? ` ${tone}` : "");
     }
 
+    /** Reset progressive disclosure and aggregate stats back to the initial hidden state on specimen switch. */
     function selectSpecimen(idx) {
-      specimenStates[currentIdx].guess = guessInput.value;
       currentIdx = idx;
-      const st = specimenStates[currentIdx];
-      guessInput.value = st.guess;
-      if (st.feedback) {
-        quizFeedback.textContent = st.feedback;
-        applyFeedbackClasses(st.feedbackTone);
-      } else {
-        quizFeedback.className = "quiz-feedback";
-        quizFeedback.textContent = "";
+      hasUnlockedStats = false;
+      for (const st of specimenStates) {
+        Object.assign(st, createInitialSpecimenState());
       }
+      guessInput.value = "";
+      quizFeedback.className = "quiz-feedback";
+      quizFeedback.textContent = "";
       render();
     }
 
@@ -1521,10 +1504,6 @@
       render();
     }
 
-    quickSuggestPrimary.addEventListener("click", () => {
-      guessInput.value = CASES[currentIdx].quickGuess;
-      checkGuess();
-    });
     checkBtn.addEventListener("click", checkGuess);
     revealBtn.addEventListener("click", revealPrediction);
     guessInput.addEventListener("keydown", (e) => {
