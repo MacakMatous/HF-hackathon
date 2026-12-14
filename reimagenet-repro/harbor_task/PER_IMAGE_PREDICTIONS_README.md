@@ -31,7 +31,7 @@ The file `per_image_predictions.jsonl` contains all **47,979** images with at le
 | `in_no_strict_an` | `bool` | `true` if included in the headline upstream `A \ N` subset (`n = 47,979`). |
 | `in_strict_an` | `bool` | `true` if included in the strict `-1`-free subset (`n = 45,759`; equivalent to `in_no_strict_an and not has_neg1`). |
 | `eva_pred` | `int` | Top-1 predicted class index (`0..999`) from `timm:eva02_large_patch14_448.mim_m38m_ft_in22k_in1k`. |
-| `siglip_pred` | `int` | Top-1 predicted class index (`0..999`) from zero-shot `google/siglip2-so400m-patch14-384` (single prompt `"a photo of a {class}."`). |
+| `siglip_pred` | `int` | Top-1 predicted class index (`0..999`) from zero-shot `google/siglip2-so400m-patch14-384` (lowercased 80 OpenAI CLIP templates). |
 | `eva_imgt_ok` | `int` (`0`/`1`) | `1` if `eva_pred` matches `imgt`, else `0`. |
 | `eva_regt_ok` | `int` (`0`/`1`) | `1` if `eva_pred` matches `regt` expanded by `eq_classes`, else `0`. |
 | `siglip_imgt_ok` | `int` (`0`/`1`) | `1` if `siglip_pred` matches `imgt`, else `0`. |

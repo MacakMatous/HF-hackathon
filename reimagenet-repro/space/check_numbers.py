@@ -8,7 +8,10 @@ from pathlib import Path
 
 SPACE_DIR = Path(__file__).parent
 RESULTS_PATH = SPACE_DIR / "results.json"
-HARBOR_RESULTS_PATH = SPACE_DIR.parent / "harbor_task" / "results.json"
+HARBOR_RESULTS_PATHS = [
+    SPACE_DIR.parent / "harbor_task" / "results.json",
+    SPACE_DIR / "harbor_task" / "results.json",
+]
 
 # Exact expected (subset_n, neg1_excluded_n) keyed by (dataset_revision[:7], subset_mode)
 DECLARED_SUBSET_COUNTS: dict[tuple[str, str], tuple[int, int]] = {
@@ -32,10 +35,12 @@ def main() -> int:
         sys.path.insert(0, str(SPACE_DIR))
 
     data = json.loads(RESULTS_PATH.read_text())
-    if HARBOR_RESULTS_PATH.exists():
-        assert RESULTS_PATH.read_text() == HARBOR_RESULTS_PATH.read_text(), (
-            "space/results.json has drifted from harbor_task/results.json"
-        )
+    results_text = RESULTS_PATH.read_text()
+    for harbor_res_path in HARBOR_RESULTS_PATHS:
+        if harbor_res_path.exists():
+            assert results_text == harbor_res_path.read_text(), (
+                f"space/results.json has drifted from {harbor_res_path}"
+            )
 
     eva = data["models"]["eva02_large"]
     sig = data["models"]["siglip2_so400m"]
@@ -92,6 +97,10 @@ def main() -> int:
             m = s_entry["models"][m_key]
             assert round(m["regt_top1"] - m["imgt_top1"], 2) == m["delta"]
             assert m["mcnemar_ci95_pp"] > 0
+        ab = (s_entry.get("ablations") or {}).get("siglip2_so400m_single_prompt_lower")
+        assert isinstance(ab, dict), f"Missing single-prompt lowercased ablation in subsets[{req_mode!r}]"
+        assert round(ab["regt_top1"] - ab["imgt_top1"], 2) == ab["delta"]
+        assert ab["mcnemar_ci95_pp"] > 0
 
     no_strict = subsets["no_strict_an"]
     strict = subsets["strict_an"]
@@ -103,14 +112,25 @@ def main() -> int:
     assert data.get("git_commit") and data.get("git_commit") != "unknown"
     reported = data.get("reported") or {}
     assert reported.get("source"), "Missing reported.source in results.json"
-    assert isinstance(data.get("tolerance"), dict), "Expected structured tolerance dict in results.json"
+    assert reported.get("supervised_delta_range_pp") == [0.2, 1.3], (
+        f"Expected reported.supervised_delta_range_pp == [0.2, 1.3], got {reported.get('supervised_delta_range_pp')!r}"
+    )
+    tolerance = data.get("tolerance") or {}
+    assert isinstance(tolerance, dict), "Expected structured tolerance dict in results.json"
+    assert tolerance.get("supervised_delta_range_pp") == [0.2, 1.3], (
+        f"Expected tolerance.supervised_delta_range_pp == [0.2, 1.3], got {tolerance.get('supervised_delta_range_pp')!r}"
+    )
     assert data.get("verdict") == "partially reproduced", (
         f"Expected verdict='partially reproduced', got {data.get('verdict')!r}"
     )
     assert "5,931" in str(data.get("verdict_reason", "")), "Expected 7 Dec / 5,931 reason in verdict_reason"
 
-    pred_jsonl = SPACE_DIR.parent / "harbor_task" / "per_image_predictions.jsonl"
-    if pred_jsonl.exists():
+    pred_candidates = [
+        SPACE_DIR.parent / "harbor_task" / "per_image_predictions.jsonl",
+        SPACE_DIR / "harbor_task" / "per_image_predictions.jsonl",
+    ]
+    pred_jsonl = next((p for p in pred_candidates if p.exists()), None)
+    if pred_jsonl is not None:
         n_rows = 0
         n_in_no_strict = 0
         n_in_strict = 0
@@ -129,6 +149,11 @@ def main() -> int:
         assert n_in_no_strict == no_strict["subset_n"]
         assert n_in_strict == strict["subset_n"], (
             f"Expected {strict['subset_n']} in_strict_an rows in jsonl, got {n_in_strict}"
+        )
+    else:
+        print(
+            "[NOTE] per_image_predictions.jsonl not present in standalone Space copy; skipping row-level audit.",
+            file=sys.stderr,
         )
 
     # 3. Verify all interactive validation specimens exist and belong to both subsets (non-empty ReGT, no -1)

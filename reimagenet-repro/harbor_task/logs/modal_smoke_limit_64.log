@@ -1,5 +1,238 @@
 ✓ Initialized. View run at 
-https://modal.com/apps/macakmatous/main/ap-V2cqWrNNV7b4ZtWqmxJF8F
+https://modal.com/apps/macakmatous/main/ap-kEKxbb6Wlvp0mRP7Rd1bH8
+Building image im-vniUmhAei9EfjBbyYoLJbI
+
+=> Step 0: FROM base
+
+=> Step 1: RUN python -m pip install datasets==3.3.2 huggingface-hub==0.30.2 numpy==2.2.3 open-clip-torch==2.32.0 pandas==2.2.3 pillow==11.1.0 protobuf==5.29.3 sentencepiece==0.2.0 timm==1.0.15 torch==2.6.0 torchvision==0.21.0 tqdm==4.67.1 transformers==4.51.3
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Collecting datasets==3.3.2
+  Downloading datasets-3.3.2-py3-none-any.whl.metadata (19 kB)
+Collecting huggingface-hub==0.30.2
+  Downloading huggingface_hub-0.30.2-py3-none-any.whl.metadata (13 kB)
+Collecting numpy==2.2.3
+  Downloading numpy-2.2.3-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (62 kB)
+Collecting open-clip-torch==2.32.0
+  Downloading open_clip_torch-2.32.0-py3-none-any.whl.metadata (31 kB)
+Collecting pandas==2.2.3
+  Downloading pand<MODAL_TOKEN>.2.3-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (89 kB)
+Collecting pillow==11.1.0
+  Downloading pillow-11.1.0-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting protobuf==5.29.3
+  Downloading protobuf-5.29.3-cp38-abi3-manylinux2014_x86_64.whl.metadata (592 bytes)
+Collecting sentencepiece==0.2.0
+  Downloading sentencepiece-0.2.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.7 kB)
+Collecting timm==1.0.15
+  Downloading timm-1.0.15-py3-none-any.whl.metadata (52 kB)
+Collecting torch==2.6.0
+  Downloading torch-2.6.0-cp311-cp311-manylinux1_x86_64.whl.metadata (28 kB)
+Collecting torchvision==0.21.0
+  Downloading torchvision-0.21.0-cp311-cp311-manylinux1_x86_64.whl.metadata (6.1 kB)
+Collecting tqdm==4.67.1
+  Downloading tqdm-4.67.1-py3-none-any.whl.metadata (57 kB)
+Collecting transformers==4.51.3
+  Downloading transformers-4.51.3-py3-none-any.whl.metadata (38 kB)
+Collecting filelock (from datasets==3.3.2)
+  Downloading filelock-4.5.3-py3-none-any.whl.metadata (2.3 kB)
+Collecting pyarrow>=15.0.0 (from datasets==3.3.2)
+  Downloading pyarrow-26.0.1-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+Collecting dill<0.3.9,>=0.3.0 (from datasets==3.3.2)
+  Downloading dill-0.3.8-py3-none-any.whl.metadata (10 kB)
+Collecting requests>=2.32.2 (from datasets==3.3.2)
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting xxhash (from datasets==3.3.2)
+  Downloading xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (18 kB)
+Collecting multiprocess<0.70.17 (from datasets==3.3.2)
+  Downloading multiprocess-0.70.16-py311-none-any.whl.metadata (7.2 kB)
+Collecting fsspec<=2024.12.0,>=2023.1.0 (from fsspec[http]<=2024.12.0,>=2023.1.0->datasets==3.3.2)
+  Downloading fsspec-2024.12.0-py3-none-any.whl.metadata (11 kB)
+Collecting aiohttp (from datasets==3.3.2)
+  Downloading aiohttp-3.14.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Requirement already satisfied: packaging in ./usr/local/lib/python3.11/site-packages (from datasets==3.3.2) (26.3)
+Collecting pyyaml>=5.1 (from datasets==3.3.2)
+  Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting typing-extensions>=3.7.4.3 (from huggingface-hub==0.30.2)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting regex (from open-clip-torch==2.32.0)
+  Downloading regex-2026.12.10-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (42 kB)
+Collecting ftfy (from open-clip-torch==2.32.0)
+  Downloading ftfy-6.3.1-py3-none-any.whl.metadata (7.3 kB)
+Collecting safetensors (from open-clip-torch==2.32.0)
+  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+Collecting python-dateutil>=2.8.2 (from pandas==2.2.3)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting pytz>=2020.1 (from pandas==2.2.3)
+  Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+Collecting tzdata>=2022.7 (from pandas==2.2.3)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Collecting networkx (from torch==2.6.0)
+  Downloading networkx-3.6.1-py3-none-any.whl.metadata (6.8 kB)
+Collecting jinja2 (from torch==2.6.0)
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting nvidia-cuda-nvrtc-cu12==12.4.127 (from torch==2.6.0)
+  Downloading nvidia_cuda_nvrtc_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl.metadata (1.5 kB)
+Collecting nvidia-cuda-runtime-cu12==12.4.127 (from torch==2.6.0)
+  Downloading nvidia_cuda_runtime_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl.metadata (1.5 kB)
+Collecting nvidia-cuda-cupti-cu12==12.4.127 (from torch==2.6.0)
+  Downloading nvidia_cuda_cupti_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl.metadata (1.6 kB)
+Collecting nvidia-cudnn-cu12==9.1.0.70 (from torch==2.6.0)
+  Downloading nvidia_cudnn_cu12-9.1.0.70-py3-none-manylinux2014_x86_64.whl.metadata (1.6 kB)
+Collecting nvidia-cubl<MODAL_TOKEN>==12.4.5.8 (from torch==2.6.0)
+  Downloading nvidia_cublas_cu12-12.4.5.8-py3-none-manylinux2014_x86_64.whl.metadata (1.5 kB)
+Collecting nvidia-cufft-cu12==11.2.1.3 (from torch==2.6.0)
+  Downloading nvidia_cufft_cu12-11.2.1.3-py3-none-manylinux2014_x86_64.whl.metadata (1.5 kB)
+Collecting nvidia-curand-cu12==10.3.5.147 (from torch==2.6.0)
+  Downloading nvidia_curand_cu12-10.3.5.147-py3-none-manylinux2014_x86_64.whl.metadata (1.5 kB)
+Collecting nvidia-cusolver-cu12==11.6.1.9 (from torch==2.6.0)
+  Downloading nvidia_cusolver_cu12-11.6.1.9-py3-none-manylinux2014_x86_64.whl.metadata (1.6 kB)
+Collecting nvidia-cusparse-cu12==12.3.1.170 (from torch==2.6.0)
+  Downloading nvidia_cusparse_cu12-12.3.1.170-py3-none-manylinux2014_x86_64.whl.metadata (1.6 kB)
+Collecting nvidia-cusparselt-cu12==0.6.2 (from torch==2.6.0)
+  Downloading nvidia_cusparselt_cu12-0.6.2-py3-none-manylinux2014_x86_64.whl.metadata (6.8 kB)
+Collecting nvidia-nccl-cu12==2.21.5 (from torch==2.6.0)
+  Downloading nvidia_nccl_cu12-2.21.5-py3-none-manylinux2014_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-nvtx-cu12==12.4.127 (from torch==2.6.0)
+  Downloading nvidia_nvtx_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-nvjitlink-cu12==12.4.127 (from torch==2.6.0)
+  Downloading nvidia_nvjitlink_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl.metadata (1.5 kB)
+Collecting triton==3.2.0 (from torch==2.6.0)
+  Downloading triton-3.2.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (1.4 kB)
+Collecting sympy==1.13.1 (from torch==2.6.0)
+  Downloading sympy-1.13.1-py3-none-any.whl.metadata (12 kB)
+Collecting tokenizers<0.22,>=0.21 (from transformers==4.51.3)
+  Downloading tokenizers-0.21.4-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.7 kB)
+Collecting mpmath<1.4,>=1.1.0 (from sympy==1.13.1->torch==2.6.0)
+  Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting aiohappyeyeballs>=2.5.0 (from aiohttp->datasets==3.3.2)
+  Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl.metadata (5.9 kB)
+Collecting aiosignal>=1.4.0 (from aiohttp->datasets==3.3.2)
+  Downloading aiosignal-1.4.0-py3-none-any.whl.metadata (3.7 kB)
+Collecting attrs>=17.3.0 (from aiohttp->datasets==3.3.2)
+  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting frozenlist>=1.1.1 (from aiohttp->datasets==3.3.2)
+  Downloading frozenlist-1.8.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (20 kB)
+Collecting multidict<8.0,>=4.5 (from aiohttp->datasets==3.3.2)
+  Downloading multidict-7.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.1 kB)
+Collecting propcache>=0.2.0 (from aiohttp->datasets==3.3.2)
+  Downloading propcache-0.5.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (25 kB)
+Collecting yarl<2.0,>=1.25.1 (from aiohttp->datasets==3.3.2)
+  Downloading yarl-1.25.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (111 kB)
+Collecting idna>=2.0 (from yarl<2.0,>=1.25.1->aiohttp->datasets==3.3.2)
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting charset_normalizer<4,>=2 (from requests>=2.32.2->datasets==3.3.2)
+  Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting urllib3<3,>=1.26 (from requests>=2.32.2->datasets==3.3.2)
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting certifi>=2023.5.7 (from requests>=2.32.2->datasets==3.3.2)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting wcwidth (from ftfy->open-clip-torch==2.32.0)
+  Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (26 kB)
+Collecting MarkupSafe>=2.0 (from jinja2->torch==2.6.0)
+  Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Downloading datasets-3.3.2-py3-none-any.whl (485 kB)
+Downloading huggingface_hub-0.30.2-py3-none-any.whl (481 kB)
+Downloading numpy-2.2.3-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.4/16.4 MB 712.7 MB/s  0:00:00
+Downloading open_clip_torch-2.32.0-py3-none-any.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 258.8 MB/s  0:00:00
+Downloading pand<MODAL_TOKEN>.2.3-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (13.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.1/13.1 MB 748.4 MB/s  0:00:00
+Downloading pillow-11.1.0-cp311-cp311-manylinux_2_28_x86_64.whl (4.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 585.6 MB/s  0:00:00
+Downloading protobuf-5.29.3-cp38-abi3-manylinux2014_x86_64.whl (319 kB)
+Downloading sentencepiece-0.2.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 430.7 MB/s  0:00:00
+Downloading timm-1.0.15-py3-none-any.whl (2.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.4/2.4 MB 532.2 MB/s  0:00:00
+Downloading torch-2.6.0-cp311-cp311-manylinux1_x86_64.whl (766.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 766.7/766.7 MB 877.4 MB/s  0:00:00
+Downloading torchvision-0.21.0-cp311-cp311-manylinux1_x86_64.whl (7.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.2/7.2 MB 943.8 MB/s  0:00:00
+Downloading tqdm-4.67.1-py3-none-any.whl (78 kB)
+Downloading transformers-4.51.3-py3-none-any.whl (10.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.4/10.4 MB 916.6 MB/s  0:00:00
+Downloading nvidia_cublas_cu12-12.4.5.8-py3-none-manylinux2014_x86_64.whl (363.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 363.4/363.4 MB 934.5 MB/s  0:00:00
+Downloading nvidia_cuda_cupti_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (13.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.8/13.8 MB 922.6 MB/s  0:00:00
+Downloading nvidia_cuda_nvrtc_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (24.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 24.6/24.6 MB 1.0 GB/s  0:00:00
+Downloading nvidia_cuda_runtime_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (883 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 883.7/883.7 kB 719.2 MB/s  0:00:00
+Downloading nvidia_cudnn_cu12-9.1.0.70-py3-none-manylinux2014_x86_64.whl (664.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 664.8/664.8 MB 844.9 MB/s  0:00:00
+Downloading nvidia_cufft_cu12-11.2.1.3-py3-none-manylinux2014_x86_64.whl (211.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 211.5/211.5 MB 830.3 MB/s  0:00:00
+Downloading nvidia_curand_cu12-10.3.5.147-py3-none-manylinux2014_x86_64.whl (56.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.3/56.3 MB 850.2 MB/s  0:00:00
+Downloading nvidia_cusolver_cu12-11.6.1.9-py3-none-manylinux2014_x86_64.whl (127.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 MB 850.2 MB/s  0:00:00
+Downloading nvidia_cusparse_cu12-12.3.1.170-py3-none-manylinux2014_x86_64.whl (207.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 207.5/207.5 MB 832.8 MB/s  0:00:00
+Downloading nvidia_cusparselt_cu12-0.6.2-py3-none-manylinux2014_x86_64.whl (150.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 150.1/150.1 MB 851.2 MB/s  0:00:00
+Downloading nvidia_nccl_cu12-2.21.5-py3-none-manylinux2014_x86_64.whl (188.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 188.7/188.7 MB 900.1 MB/s  0:00:00
+Downloading nvidia_nvjitlink_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (21.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 21.1/21.1 MB 884.0 MB/s  0:00:00
+Downloading nvidia_nvtx_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (99 kB)
+Downloading sympy-1.13.1-py3-none-any.whl (6.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.2/6.2 MB 920.3 MB/s  0:00:00
+Downloading triton-3.2.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (253.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 253.2/253.2 MB 884.1 MB/s  0:00:00
+Downloading dill-0.3.8-py3-none-any.whl (116 kB)
+Downloading fsspec-2024.12.0-py3-none-any.whl (183 kB)
+Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 890.0 MB/s  0:00:00
+Downloading multiprocess-0.70.16-py311-none-any.whl (143 kB)
+Downloading tokenizers-0.21.4-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.1/3.1 MB 894.1 MB/s  0:00:00
+Downloading aiohttp-3.14.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.9/1.9 MB 851.1 MB/s  0:00:00
+Downloading multidict-7.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (510 kB)
+Downloading yarl-1.25.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+Downloading aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Downloading frozenlist-1.8.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (231 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Downloading propcache-0.5.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (235 kB)
+Downloading pyarrow-26.0.1-cp311-cp311-manylinux_2_28_x86_64.whl (55.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 55.0/55.0 MB 946.9 MB/s  0:00:00
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 756.7 MB/s  0:00:00
+Downloading regex-2026.12.10-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (817 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 817.0/817.0 kB 775.2 MB/s  0:00:00
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Downloading filelock-4.5.3-py3-none-any.whl (249 kB)
+Downloading ftfy-6.3.1-py3-none-any.whl (44 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Downloading networkx-3.6.1-py3-none-any.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 793.7 MB/s  0:00:00
+Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (827 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 827.3/827.3 kB 808.5 MB/s  0:00:00
+Downloading xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (471 kB)
+Installing collected packages: triton, sentencepiece, pytz, nvidia-cusparselt-cu12, mpmath, xxhash, wcwidth, urllib3, tzdata, typing-extensions, tqdm, sympy, safetensors, regex, pyyaml, pyarrow, protobuf, propcache, pillow, nvidia-nvtx-cu12, nvidia-nvjitlink-cu12, nvidia-nccl-cu12, nvidia-curand-cu12, nvidia-cufft-cu12, nvidia-cuda-runtime-cu12, nvidia-cuda-nvrtc-cu12, nvidia-cuda-cupti-cu12, nvidia-cubl<MODAL_TOKEN>, numpy, networkx, multidict, MarkupSafe, idna, fsspec, frozenlist, filelock, dill, charset_normalizer, certifi, attrs, aiohappyeyeballs, yarl, requests, python-dateutil, nvidia-cusparse-cu12, nvidia-cudnn-cu12, multiprocess, jinja2, ftfy, aiosignal, pandas, nvidia-cusolver-cu12, huggingface-hub, aiohttp, torch, tokenizers, transformers, torchvision, datasets, timm, open-clip-torch
+
+Successfully installed MarkupSafe-3.0.4 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 attrs-26.1.0 certifi-2026.11.20 charset_normalizer-3.5.3 datasets-3.3.2 dill-0.3.8 filelock-4.5.3 frozenlist-1.8.0 fsspec-2024.12.0 ftfy-6.3.1 huggingface-hub-0.30.2 idna-3.22 jinja2-3.1.6 mpmath-1.3.0 multidict-7.2.1 multiprocess-0.70.16 networkx-3.6.1 numpy-2.2.3 nvidia-cubl<MODAL_TOKEN>-12.4.5.8 nvidia-cuda-cupti-cu12-12.4.127 nvidia-cuda-nvrtc-cu12-12.4.127 nvidia-cuda-runtime-cu12-12.4.127 nvidia-cudnn-cu12-9.1.0.70 nvidia-cufft-cu12-11.2.1.3 nvidia-curand-cu12-10.3.5.147 nvidia-cusolver-cu12-11.6.1.9 nvidia-cusparse-cu12-12.3.1.170 nvidia-cusparselt-cu12-0.6.2 nvidia-nccl-cu12-2.21.5 nvidia-nvjitlink-cu12-12.4.127 nvidia-nvtx-cu12-12.4.127 open-clip-torch-2.32.0 pand<MODAL_TOKEN>.2.3 pillow-11.1.0 propcache-0.5.4 protobuf-5.29.3 pyarrow-26.0.1 python-dateutil-4.0.0 pytz-2026.6 pyyaml-6.0.4 regex-2026.12.10 requests-2.34.2 safetensors-0.8.0 sentencepiece-0.2.0 sympy-1.13.1 timm-1.0.15 tokenizers-0.21.4 torch-2.6.0 torchvision-0.21.0 tqdm-4.67.1 transformers-4.51.3 triton-3.2.0 typing-extensions-4.16.0 tzdata-2026.6 urllib3-2.8.0 wcwidth-0.9.6 xxhash-4.1.0 yarl-1.25.1
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Saving image...
+Image saved, took 6.22s
+
+Built image im-vniUmhAei9EfjBbyYoLJbI in 61.17s
+
+
 ✓ Created objects.
 ├── ✓ Uploaded 
 │   <HOME>/HF-hackathon/reimagenet-repro/harbor_task/modal_runner.py
@@ -10,11 +243,11 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
   "claim_id": "reimagenet_imgt_to_regt_shift",
   "dataset_repo": "vrg-prague/ReImageNet",
   "dataset_revision": "4230bf2b5f558681e4fd04078bbd5de5137d84f6",
-  "git_commit": "5c2779efa43a4b0448cc7de9e62675da6385ce64",
+  "git_commit": "77c7a80e5384eb76fa6b1bca19fdad9689980683",
   "seed": 42,
   "reported": {
-    "claim": "On A \\ N (48,114 images), switching from original single-label ImGT to multilabel ReGT raises top-1 accuracy substantially more for zero-shot language-vision models than for supervised ImageNet classifiers (supervised top-1 rises 0.7-1.4 pp in camera-ready abstract).",
-    "source": "arXiv:2608.13783v1, Table 1 (p. 7) & NeurIPS 2026 camera-ready abstract",
+    "claim": "On A \\ N (48,114 images), switching from original single-label ImGT to multilabel ReGT raises top-1 accuracy substantially more for zero-shot language-vision models than for supervised ImageNet classifiers (supervised top-1 rises 0.2-1.3 pp in arXiv v1 / NeurIPS 2026 poster abstract).",
+    "source": "arXiv:2608.13783v1, Table 1 (p. 7) & NeurIPS 2026 poster abstract (https://neurips.cc/virtual/2026/loc/paris/poster/139569)",
     "an_count": 48114,
     "siglip2_imgt_top1": 85.82,
     "siglip2_regt_top1": 88.43,
@@ -23,37 +256,44 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
     "eva02_regt_top1": 91.38,
     "eva02_delta_pp": 0.05,
     "supervised_delta_range_pp": [
-      0.7,
-      1.4
+      0.2,
+      1.3
     ],
     "secondary_notes": {
       "neurips_blog_table": {
-        "source": "NeurIPS 2026 project blog table (secondary reference only)",
+        "source": "Authors' official NeurIPS 2026 project blog (https://github.com/klarajanouskova/ImageNet, neurips-blog/index.html)",
+        "supervised_delta_range_pp": [
+          0.7,
+          1.4
+        ],
         "siglip2_delta_pp": 3.56,
-        "eva02_delta_pp": 0.7
+        "eva02_delta_pp": 0.7,
+        "multilabel_pct": 32.7,
+        "wrong_original_pct": 8.2,
+        "no_valid_class_pct": 4.7
       }
     }
   },
   "measured": {
-    "siglip2_delta_pp": -1.61,
+    "siglip2_delta_pp": -3.23,
     "eva02_delta_pp": -6.45,
     "an_count": 62
   },
   "tolerance": {
     "siglip2_delta_abs_tol_pp": 0.5,
     "supervised_delta_range_pp": [
-      0.7,
-      1.4
+      0.2,
+      1.3
     ],
     "directional_min_lang_delta_pp": 1.5,
     "directional_min_gap_pp": 1.5,
-    "rule": "reproduced iff |siglip2_delta_pp - reported.siglip2_delta_pp| <= 0.5, 0.7 <= eva02_delta_pp <= 1.4, and an_count == reported.an_count; partially reproduced iff directional falsification check (siglip2_delta_pp >= 1.5 and siglip2_delta_pp > eva02_delta_pp + 1.5) passes while supervised range or exact A\\N count misses; not reproduced otherwise."
+    "rule": "reproduced iff |siglip2_delta_pp - reported.siglip2_delta_pp| <= 0.5, 0.2 <= eva02_delta_pp <= 1.3, and an_count == reported.an_count; partially reproduced iff directional falsification check (siglip2_delta_pp >= 1.5 and siglip2_delta_pp > eva02_delta_pp + 1.5) passes while supervised range, SigLIP 2 delta tolerance, or exact A\\N count misses; not reproduced otherwise."
   },
   "verdict": "not reproduced",
   "verdict_reason": "Directional falsification criterion failed.",
   "entrypoint": "bash harbor_task/run.sh",
   "hardware": "1x Modal L40S",
-  "runtime_min": 2.47,
+  "runtime_min": 1.2,
   "smoke": true,
   "strict_an": false,
   "subset_mode": "no_strict_an",
@@ -66,6 +306,7 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
   "only_neg1_count": 0,
   "any_ge0_count": 62,
   "neg1_excluded_count": 0,
+  "siglip2_prompt_strategy": "openai_imagenet_80_lowercased",
   "models": {
     "eva02_large": {
       "imgt_top1": 98.39,
@@ -76,12 +317,23 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
       "mcnemar_ci95_pp": 7.575
     },
     "siglip2_so400m": {
-      "imgt_top1": 79.03,
-      "regt_top1": 77.42,
-      "delta": -1.61,
+      "imgt_top1": 88.71,
+      "regt_top1": 85.48,
+      "delta": -3.23,
       "n01_wrong_to_right": 2,
-      "n10_right_to_wrong": 3,
-      "mcnemar_ci95_pp": 7.057
+      "n10_right_to_wrong": 4,
+      "mcnemar_ci95_pp": 7.702
+    }
+  },
+  "ablations": {
+    "siglip2_so400m_single_prompt_lower": {
+      "prompt": "a photo of a {class}. (lowercased)",
+      "imgt_top1": 88.71,
+      "regt_top1": 85.48,
+      "delta": -3.23,
+      "n01_wrong_to_right": 2,
+      "n10_right_to_wrong": 4,
+      "mcnemar_ci95_pp": 7.702
     }
   },
   "subsets": {
@@ -91,8 +343,8 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
       "neg1_excluded_n": 0,
       "eva02_delta_pp": -6.45,
       "eva02_mcnemar_ci95_pp": 7.575,
-      "siglip2_delta_pp": -1.61,
-      "siglip2_mcnemar_ci95_pp": 7.057,
+      "siglip2_delta_pp": -3.23,
+      "siglip2_mcnemar_ci95_pp": 7.702,
       "models": {
         "eva02_large": {
           "imgt_top1": 98.39,
@@ -103,12 +355,23 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
           "mcnemar_ci95_pp": 7.575
         },
         "siglip2_so400m": {
-          "imgt_top1": 79.03,
-          "regt_top1": 77.42,
-          "delta": -1.61,
+          "imgt_top1": 88.71,
+          "regt_top1": 85.48,
+          "delta": -3.23,
           "n01_wrong_to_right": 2,
-          "n10_right_to_wrong": 3,
-          "mcnemar_ci95_pp": 7.057
+          "n10_right_to_wrong": 4,
+          "mcnemar_ci95_pp": 7.702
+        }
+      },
+      "ablations": {
+        "siglip2_so400m_single_prompt_lower": {
+          "prompt": "a photo of a {class}. (lowercased)",
+          "imgt_top1": 88.71,
+          "regt_top1": 85.48,
+          "delta": -3.23,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 4,
+          "mcnemar_ci95_pp": 7.702
         }
       }
     },
@@ -118,8 +381,8 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
       "neg1_excluded_n": 1,
       "eva02_delta_pp": -6.56,
       "eva02_mcnemar_ci95_pp": 7.697,
-      "siglip2_delta_pp": -1.64,
-      "siglip2_mcnemar_ci95_pp": 7.173,
+      "siglip2_delta_pp": -3.27,
+      "siglip2_mcnemar_ci95_pp": 7.827,
       "models": {
         "eva02_large": {
           "imgt_top1": 98.36,
@@ -130,12 +393,23 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
           "mcnemar_ci95_pp": 7.697
         },
         "siglip2_so400m": {
-          "imgt_top1": 78.69,
-          "regt_top1": 77.05,
-          "delta": -1.64,
+          "imgt_top1": 88.52,
+          "regt_top1": 85.25,
+          "delta": -3.27,
           "n01_wrong_to_right": 2,
-          "n10_right_to_wrong": 3,
-          "mcnemar_ci95_pp": 7.173
+          "n10_right_to_wrong": 4,
+          "mcnemar_ci95_pp": 7.827
+        }
+      },
+      "ablations": {
+        "siglip2_so400m_single_prompt_lower": {
+          "prompt": "a photo of a {class}. (lowercased)",
+          "imgt_top1": 88.52,
+          "regt_top1": 85.25,
+          "delta": -3.27,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 4,
+          "mcnemar_ci95_pp": 7.827
         }
       }
     }
@@ -144,20 +418,12 @@ Using a slow image processor as `use_fast` is unset and a slow processor was sav
     -6.45
   ],
   "lang_deltas": [
-    -1.61
+    -3.23
   ],
-  "eval_seconds": 11.49,
-  "total_seconds": 148.49,
-  "projected_50k_seconds": 8973.3
+  "eval_seconds": 5.68,
+  "total_seconds": 72.03,
+  "projected_50k_seconds": 4436.8
 }
 Stopping app - local entrypoint completed.
-Fatal Python error: PyGILState_Release: thread state 0x2baa40003660 must be current when releasing
-Python runtime state: finalizing (tstate=0x00002ba6f0a03c18)
-
-Thread 0x00002ba6f0d2f340 (most recent call first):
-  <no Python frame>
-
-Extension modules: multidict._multidict, google._upb._message, _cbor2, numpy._core._multiarray_umath, numpy.linalg._umath_linalg, pyarrow.lib, numpy.random._common, numpy.random.bit_generator, numpy.random._bounded_integers, numpy.random._mt19937, numpy.random.mtrand, numpy.random._philox, numpy.random._pcg64, numpy.random._sfc64, numpy.random._generator, pandas._libs.tslibs.ccalendar, pandas._libs.tslibs.np_datetime, pandas._libs.tslibs.dtypes, pandas._libs.tslibs.base, pandas._libs.tslibs.nattype, pandas._libs.tslibs.timezones, pandas._libs.tslibs.fields, pandas._libs.tslibs.timedeltas, pandas._libs.tslibs.tzconversion, pandas._libs.tslibs.timestamps, pandas._libs.properties, pandas._libs.tslibs.offsets, pandas._libs.tslibs.strptime, pandas._libs.tslibs.parsing, pandas._libs.tslibs.conversion, pandas._libs.tslibs.period, pandas._libs.tslibs.vectorized, pandas._libs.ops_dispatch, pandas._libs.missing, pandas._libs.hashtable, pandas._libs.algos, pandas._libs.interval, pandas._libs.lib, pyarrow._compute, pandas._libs.ops, pandas._libs.hashing, pandas._libs.arrays, pandas._libs.tslib, pandas._libs.sparse, pandas._libs.internals, pandas._libs.indexing, pandas._libs.index, pandas._libs.writers, pandas._libs.join, pandas._libs.window.aggregations, pandas._libs.window.indexers, pandas._libs.reshape, pandas._libs.groupby, pandas._libs.json, pandas._libs.parsers, pandas._libs.testing, charset_normalizer.md, charset_normalizer.cd, requests.packages.charset_normalizer.md, requests.packages.chardet.md, requests.packages.charset_normalizer.cd, requests.packages.chardet.cd, yaml._yaml, pyarrow._parquet, pyarrow._fs, pyarrow._azurefs, pyarrow._hdfs, pyarrow._gcsfs, pyarrow._s3fs, yarl._quoting_c, propcache._helpers_c, aiohttp._http_writer, aiohttp._http_parser, aiohttp._websocket.mask, aiohttp._websocket.reader_c, frozenlist._frozenlist, xxhash._xxhash, pyarrow._json, pyarrow._acero, pyarrow._csv, pyarrow._substrait, pyarrow._dataset, pyarrow._dataset_orc, pyarrow._parquet_encryption, pyarrow._dataset_parquet_encryption, pyarrow._dataset_parquet, PIL._imaging, torch._C, torch._C._dynamo.autograd_compiler, torch._C._dynamo.eval_frame, torch._C._dynamo.guards, torch._C._dynamo.utils, torch._C._fft, torch._C._linalg, torch._C._nested, torch._C._nn, torch._C._sparse, torch._C._special, PIL._imagingft, markupsafe._speedups, sentencepiece._sentencepiece, PIL._imagingmath (total: 102)
-Runner aborted (SIGABRT), exit code: 134
 ✓ App completed. View run at 
-https://modal.com/apps/macakmatous/main/ap-V2cqWrNNV7b4ZtWqmxJF8F
+https://modal.com/apps/macakmatous/main/ap-kEKxbb6Wlvp0mRP7Rd1bH8

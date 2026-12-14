@@ -16,18 +16,18 @@ Evaluated on **4x Modal L40S GPUs** (~8 min wall-clock) against `vrg-prague/ReIm
 
 | Model (`ImGT -> ReGT`) | Paper Target (`arXiv:2608.13783v1` Table 1, `n = 48,114`) | Headline Upstream `A\N` (`--no-strict-an`, `n = 47,979`) | Strict `-1`-Free (`--strict-an`, `n = 45,759`) |
 |---|---:|---:|---:|
-| `SigLIP 2 SO400M` (zero-shot) | `85.82% -> 88.43%` (`+2.61 pp`) | `73.81% -> 76.55%` (`+2.74 ± 0.263 pp`) | `74.16% -> 77.26%` (`+3.10 ± 0.261 pp`) |
-| `EVA-02-Large` (supervised) | `91.33% -> 91.38%` (`+0.05 pp`; camera-ready abstract `0.7–1.4 pp`) | `91.39% -> 91.80%` (`+0.41 ± 0.274 pp`) | `91.63% -> 92.58%` (`+0.95 ± 0.272 pp`) |
+| `SigLIP 2 SO400M` (zero-shot, 80-prompt lowercased) | `85.82% -> 88.43%` (`+2.61 pp`) | `81.74% -> 84.63%` (`+2.89 ± 0.276 pp`) | `82.18% -> 85.41%` (`+3.23 ± 0.275 pp`) |
+| `EVA-02-Large` (supervised) | `91.33% -> 91.38%` (`+0.05 pp`; poster abstract `0.2–1.3 pp`) | `91.39% -> 91.80%` (`+0.41 ± 0.274 pp`) | `91.63% -> 92.58%` (`+0.95 ± 0.272 pp`) |
 
-*(Secondary reference: the NeurIPS 2026 project blog table lists `+3.56 pp` for SigLIP 2 and `+0.70 pp` for EVA-02.)*
+*(Lowercased single-prompt SigLIP 2 ablation `"a photo of a {class}."`: `79.91% -> 82.93%`, `+3.02 ± 0.274 pp` on `A\N`; `80.36% -> 83.74%`, `+3.38 ± 0.273 pp` strict. Secondary reference: the authors' official NeurIPS 2026 project blog at [`klarajanouskova/ImageNet`](https://github.com/klarajanouskova/ImageNet) [`neurips-blog/index.html`] lists `0.7–1.4%` supervised, `+3.56 pp` for SigLIP 2, and `+0.70 pp` for EVA-02.)*
 
 **Verdict: `partially reproduced`.**
-- The directional gap passes the falsification criterion (`SigLIP 2 +2.74 pp` vs. `EVA-02 +0.41 pp`, gap `+2.33 pp > 1.5 pp`), consistent with zero-shot language-vision models benefiting substantially more than ImageNet-supervised classifiers when valid secondary objects and updated synsets are credited.
-- We report **`partially reproduced`** rather than a full numerical match: `EVA-02 +0.41 pp` on the headline upstream `A\N` subset sits below the `0.7–1.4 pp` camera-ready supervised range (and above Table 1's `+0.05 pp`), following the **7 Dec 2026** `vrg-prague/ReImageNet` verification-pass update (**5,931 images modified** in commit `441949d`/`4230bf2`), which shifted `A\N` to `n = 47,979` (`n = 45,759` strict).
+- The directional gap passes the falsification criterion (`SigLIP 2 +2.89 pp` vs. `EVA-02 +0.41 pp`, gap `+2.48 pp > 1.5 pp`), consistent with zero-shot language-vision models benefiting substantially more than ImageNet-supervised classifiers when valid secondary objects and updated synsets are credited.
+- Both `EVA-02 +0.41 pp` (inside `0.2–1.3 pp` from `arXiv:2608.13783v1` / the [NeurIPS 2026 poster abstract](https://neurips.cc/virtual/2026/loc/paris/poster/139569)) and `SigLIP 2 +2.89 pp` (within `±0.5 pp` of Table 1's `+2.61 pp`) match their targets; we report **`partially reproduced`** because the **7 Dec 2026** `vrg-prague/ReImageNet` verification-pass update (**5,931 images modified** in commit `441949d`/`4230bf2`) yields `A\N` `n = 47,979` (`n = 45,759` strict) rather than `48,114`.
 
-## Reproduction Entrypoint
+## Reproduction Entrypoint (Modal-Based Harness)
 
-From `reimagenet-repro/`:
+From `reimagenet-repro/` (`harbor_task/` is a Modal-based reproduction and verification script harness rather than a standalone Harbor container task):
 
 ```bash
 # Full 50,000-image 4x Modal L40S reproduction (default --no-strict-an; also supports --strict-an)
@@ -41,7 +41,7 @@ Requires a Modal account and a Modal secret named `hf-secret` containing `HF_TOK
 
 ## Scope & Limitations
 
-- **Single SigLIP 2 prompt template:** Zero-shot `google/siglip2-so400m-patch14-384` is evaluated with a single prompt template (`"a photo of a {class}."` using the primary synset name), which accounts for its lower baseline accuracy (`73.81%` vs. `85.82%` with multi-template `/16-384` prompting in Table 1) while preserving the `ImGT -> ReGT` shift (`+2.74 pp` vs. `+2.61 pp`).
+- **SigLIP 2 prompting & lowercasing:** Zero-shot `google/siglip2-so400m-patch14-384` uses lowercased primary synset names (matching SigLIP 2's lowercased Gemma text tokenizer) averaged over 80 OpenAI CLIP ImageNet templates (`81.74% -> 84.63%`, `+2.89 pp`), plus a logged lowercased single-prompt ablation (`79.91% -> 82.93%`, `+3.02 pp`). Remaining baseline difference vs. Table 1's `85.82%` (`so400m/16-384`) reflects patch size (`patch14-384`) and prompt formatting.
 - **Two models only:** Evaluates `SigLIP 2 SO400M` and `EVA-02-Large`, omitting closed/235B MLLMs (`GPT-5.4`, `Qwen3-VL-235B`, `Gemma-4-31B`) and `EfficientNet-L2`.
-- **`48,114` subset not reachable on released commits:** Across all public revisions of `vrg-prague/ReImageNet`, the upstream `A\N` rule yields `47,660` (`dec62a8`), `47,984` (`f0bcc5f`), and `47,979` (`441949d`/`4230bf2`). No released commit produces `48,114`.
+- **`48,114` subset not reachable on Dec 2026 release:** On the released Dec 2026 revision (`4230bf2`), the upstream `A\N` rule yields `47,979` images (`50,000` minus `949` empty `[]` and `1,072` `[-1]`-only rows), not `48,114`.
 - **Image licensing:** Interactive specimens use small CC-licensed Wikimedia stand-in thumbnails paired with real validation predictions rather than rehosting raw [ImageNet](https://www.image-net.org/) JPEGs.

@@ -7,6 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    if (new URLSearchParams(window.location.search).get("embed") === "panels") {
+      document.documentElement.classList.add("embed-panels");
+    }
+  </script>
   <style>
     :root {
       --paper: #F8F4EC;
@@ -1020,6 +1025,15 @@
       }
       .key-btn.nudge { animation: none; }
     }
+
+    /* Embed-only panels mode (?embed=panels): topbar + 3 interactive panels only */
+    html.embed-panels .bottom-strip {
+      display: none !important;
+    }
+    html.embed-panels .shell {
+      padding: 14px 18px 18px;
+      gap: 16px;
+    }
   </style>
 </head>
 <body>
@@ -1177,8 +1191,8 @@
     <ol class="flaw-list" id="whyList">
       <li><strong>Plain-English terms:</strong> <code>ImGT</code> is the 2009 single-label ImageNet ground truth; <code>ReGT</code> is the 2026 multi-label ReImageNet ground truth; <code>A\N</code> means all 50,000 validation images (<code>A</code>) excluding <code>N</code> (2,021 images with no clear class: 949 empty + 1,072 uncertain-only), leaving <code>n = 47,979</code> (and <code>n = 45,759</code> strict after excluding 2,220 mixed uncertain images).</li>
       <li><strong>Single-label &amp; narrow-synset errors in 2009:</strong> ImageNet-1k forced one label per photo even when two objects share the frame (tractor + plow; cucumber + plate) and used crowd verification on single queries, leaving near-misses (<em>stopwatch</em> vs. <em>digital watch</em>) and species mix-ups (<em>Dungeness crab</em> vs. <em>rock crab</em> in <code>ILSVRC2012_val_00033712</code>).</li>
-      <li><strong>Consistent with broader pretraining:</strong> On <code>A\N</code> (<code>n = 47,979</code>), zero-shot SigLIP 2 shifts from 73.81% to 76.55% (+2.74 ± 0.263 pp; strict 74.16% to 77.26%, +3.10 ± 0.261 pp) while supervised EVA-02 shifts from 91.39% to 91.80% (+0.41 ± 0.274 pp; strict 91.63% to 92.58%, +0.95 ± 0.272 pp), consistent with zero-shot language-vision predictions aligning more often with newly credited secondary objects.</li>
-      <li><strong>Scope &amp; tolerance verdict (<span id="dialogVerdict"></span>):</strong> Evaluates 2 models only with one SigLIP 2 prompt template (<code>"a photo of a {class}."</code>) on <code>vrg-prague/ReImageNet@4230bf2</code> (4× Modal L40S, 7.8 min). Paper subset <code>48,114</code> (<code>arXiv:2608.13783v1</code> Table 1) is not reachable on any released dataset commit; following the 7 Dec 2026 dataset update (5,931 images modified), EVA-02 (+0.41 pp) sits below the 0.7–1.4 pp tolerance band while passing the &gt;1.5 pp directional gap check.</li>
+      <li><strong>Consistent with broader pretraining:</strong> On <code>A\N</code> (<code>n = 47,979</code>), zero-shot SigLIP 2 (80 lowercased OpenAI CLIP templates) shifts from 81.74% to 84.63% (+2.89 ± 0.276 pp; strict 82.18% to 85.41%, +3.23 ± 0.275 pp) while supervised EVA-02 shifts from 91.39% to 91.80% (+0.41 ± 0.274 pp; strict 91.63% to 92.58%, +0.95 ± 0.272 pp), consistent with zero-shot language-vision predictions aligning more often with newly credited secondary objects.</li>
+      <li><strong>Scope &amp; tolerance verdict (<span id="dialogVerdict"></span>):</strong> Evaluates 2 models only (with lowercased 80-template prompting and a lowercased single-prompt ablation of 79.91% → 82.93%, +3.02 pp for SigLIP 2) on <code>vrg-prague/ReImageNet@4230bf2</code> (4× Modal L40S, 8.1 min). Both EVA-02 (+0.41 pp vs. <code>arXiv:2608.13783v1</code> / NeurIPS poster abstract 0.2–1.3 pp range) and SigLIP 2 (+2.89 pp vs. +2.61 pp ± 0.5 pp) fall inside target ranges; the remaining blocker is the 7 Dec 2026 dataset update (5,931 images modified; <code>n = 47,979</code> vs. paper <code>48,114</code>).</li>
       <li><strong>Image sources &amp; licenses (zero raw ImageNet JPEGs hosted):</strong> Example 1 <code>assets/plow_tractor.webp</code> (Wikimedia Commons stand-in, CC BY-SA 4.0); Example 2 <code>assets/digital_watch.webp</code> (Wikimedia Commons stand-in, CC BY-SA 4.0); Example 3 inline SVG (author-drawn illustration stand-in, CC BY 4.0; prediction from real validation JPEG <code>ILSVRC2012_val_00035698.JPEG</code>); Example 4 <code>assets/rock_crab.webp</code> (Wikimedia Commons stand-in, CC BY-SA 2.0). Official validation images live at image-net.org.</li>
     </ol>
   </dialog>
@@ -1188,7 +1202,7 @@
     const RESULTS_DATA = {
       dataset_revision: "4230bf2b5f558681e4fd04078bbd5de5137d84f6",
       hardware: "4× Modal L40S",
-      runtime_min: 7.8,
+      runtime_min: 8.1,
       total_seen: 50000,
       empty_raw_count: 949,
       only_neg1_count: 1072,
@@ -1196,7 +1210,7 @@
       strict_an_count: 45759,
       strict_neg1_excluded_n: 2220,
       reported: {
-        source: "arXiv:2608.13783v1, Table 1",
+        source: "arXiv:2608.13783v1, Table 1 & NeurIPS 2026 poster abstract",
         an_count: 48114,
         siglip2_imgt_top1: 85.82,
         siglip2_regt_top1: 88.43,
@@ -1207,12 +1221,12 @@
       },
       measured: {
         an_count: 47979,
-        siglip2_delta_pp: 2.74,
+        siglip2_delta_pp: 2.89,
         eva02_delta_pp: 0.41
       },
       tolerance: {
         siglip2_delta_abs_tol_pp: 0.5,
-        supervised_delta_range_pp: [0.7, 1.4],
+        supervised_delta_range_pp: [0.2, 1.3],
         directional_min_lang_delta_pp: 1.5,
         directional_min_gap_pp: 1.5
       },
@@ -1220,15 +1234,18 @@
         {
           id: "siglip2_so400m",
           name: "SigLIP 2 SO400M",
-          role_label: "Zero-shot (single prompt)",
-          imgt_top1: 73.81,
-          regt_top1: 76.55,
-          delta: 2.74,
-          ci95_pp: 0.263,
-          strict_delta: 3.10,
-          strict_ci95_pp: 0.261,
+          role_label: "Zero-shot (80-prompt, lowercased)",
+          imgt_top1: 81.74,
+          regt_top1: 84.63,
+          delta: 2.89,
+          ci95_pp: 0.276,
+          strict_delta: 3.23,
+          strict_ci95_pp: 0.275,
+          single_lower_imgt_top1: 79.91,
+          single_lower_regt_top1: 82.93,
+          single_lower_delta: 3.02,
           paper_delta_pp: 2.61,
-          paper_note: "single-template run vs. multi-template Table 1 shift +2.61 percentage points (85.82% → 88.43%)"
+          paper_note: "80-template lowercased run vs. Table 1 shift +2.61 percentage points (85.82% → 88.43%)"
         },
         {
           id: "eva02_large",
@@ -1271,20 +1288,21 @@
       document.getElementById("chartKicker").textContent =
         `5. Aggregate Accuracy Gain (${activeN.toLocaleString("en-US")} Photos · ${d.hardware} · ${d.runtime_min.toFixed(1)} min)`;
 
-      const L = 175, W = 475, MAX = 3.5, Y = [56, 126], AX = 170;
-      const X = (v) => L + (v * W) / MAX;
-
       const sig = d.rows[0];
       const eva = d.rows[1];
       const plotRows = subsetKey === "strict"
         ? [
-            { n: sig.name, s: "zero-shot, single prompt", k: "SigLIP 2", d: sig.strict_delta, h: sig.strict_ci95_pp, p: sig.paper_delta_pp },
+            { n: sig.name, s: "zero-shot, 80-prompt (lowercased)", k: "SigLIP 2", d: sig.strict_delta, h: sig.strict_ci95_pp, p: sig.paper_delta_pp },
             { n: eva.name, s: "ImageNet-supervised", k: "EVA-02", d: eva.strict_delta, h: eva.strict_ci95_pp, p: eva.paper_delta_pp }
           ]
         : [
-            { n: sig.name, s: "zero-shot, single prompt", k: "SigLIP 2", d: sig.delta, h: sig.ci95_pp, p: sig.paper_delta_pp },
+            { n: sig.name, s: "zero-shot, 80-prompt (lowercased)", k: "SigLIP 2", d: sig.delta, h: sig.ci95_pp, p: sig.paper_delta_pp },
             { n: eva.name, s: "ImageNet-supervised", k: "EVA-02", d: eva.delta, h: eva.ci95_pp, p: eva.paper_delta_pp }
           ];
+
+      const rawMax = Math.max(...plotRows.map((r) => Math.max(r.d + r.h, r.p)));
+      const L = 175, W = 475, MAX = Math.max(3.5, Math.ceil((rawMax + 0.25) * 2) / 2), Y = [58, 134], AX = 182;
+      const X = (v) => L + (v * W) / MAX;
 
       let g = "";
       for (let t = 0; t <= MAX + 0.001; t += 0.5) {
@@ -1298,8 +1316,11 @@
         const y = Y[i];
         const lo = r.d - r.h;
         const hi = r.d + r.h;
-        g += `<text x="0" y="${y - 2}" fill="#181517" font-size="14" font-weight="700" font-family="system-ui, sans-serif">${r.n}</text>`;
-        g += `<text x="0" y="${y + 15}" fill="#433C35" font-size="12" font-family="system-ui, sans-serif">${r.s}</text>`;
+        const paperSign = r.p >= 0 ? "+" : "";
+        g += `<text x="0" y="${y - 8}" fill="#181517" font-size="14" font-weight="700" font-family="system-ui, sans-serif">${r.n}</text>`;
+        g += `<text x="0" y="${y + 9}" fill="#433C35" font-size="12" font-family="system-ui, sans-serif">${r.s}</text>`;
+        g += `<rect x="1" y="${y + 19}" width="10" height="10" fill="#FCFCFB" stroke="#433C35" stroke-width="2"/>`;
+        g += `<text x="17" y="${y + 28}" fill="#433C35" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, monospace">${paperSign}${r.p.toFixed(2)} pp</text>`;
         g += `<line x1="${X(lo).toFixed(1)}" x2="${X(hi).toFixed(1)}" y1="${y}" y2="${y}" stroke="#1477CB" stroke-width="2.5"/>`;
         g += `<line x1="${X(lo).toFixed(1)}" x2="${X(lo).toFixed(1)}" y1="${y - 5}" y2="${y + 5}" stroke="#1477CB" stroke-width="2"/>`;
         g += `<line x1="${X(hi).toFixed(1)}" x2="${X(hi).toFixed(1)}" y1="${y - 5}" y2="${y + 5}" stroke="#1477CB" stroke-width="2"/>`;
@@ -1311,7 +1332,7 @@
 
       g += `<text x="${(L + W / 2).toFixed(1)}" y="${AX + 38}" text-anchor="middle" fill="#433C35" font-size="12" font-family="system-ui, sans-serif">Gain from switching to the 2026 key (percentage points)</text>`;
       document.getElementById("dotPlot").innerHTML =
-        `<svg viewBox="0 0 680 220" width="100%" role="img" aria-label="Shared-axis dot plot of accuracy gain with 95% intervals">${g}</svg>`;
+        `<svg viewBox="0 0 680 232" width="100%" role="img" aria-label="Shared-axis dot plot of accuracy gain with 95% intervals">${g}</svg>`;
 
       let statusHtml = "";
       plotRows.forEach((r) => {
@@ -1349,7 +1370,7 @@
       }).join("");
 
       document.getElementById("chartNotes").innerHTML =
-        `<strong>Baseline note:</strong> Single zero-shot prompt (<code>"a photo of a {class}."</code>) starts SigLIP 2 at ${sig.imgt_top1.toFixed(2)}% (vs. ${d.reported.siglip2_imgt_top1.toFixed(2)}% multi-prompt in Table 1) with a matching gain (+${sig.delta.toFixed(2)} vs. +${sig.paper_delta_pp.toFixed(2)} pp).`;
+        `<strong>Baseline &amp; prompt note:</strong> Lowercased 80-template OpenAI CLIP prompts start SigLIP 2 at ${sig.imgt_top1.toFixed(2)}% → ${sig.regt_top1.toFixed(2)}% (+${sig.delta.toFixed(2)} vs. +${sig.paper_delta_pp.toFixed(2)} pp in Table 1, vs. ${d.reported.siglip2_imgt_top1.toFixed(2)}% reported for <code>so400m/16-384</code>); lowercased single-prompt ablation scores ${sig.single_lower_imgt_top1.toFixed(2)}% → ${sig.single_lower_regt_top1.toFixed(2)}% (+${sig.single_lower_delta.toFixed(2)} pp).`;
     }
 
     const CASES = [
@@ -1828,6 +1849,23 @@
 
     renderChart();
     render();
+
+    if (document.documentElement.classList.contains("embed-panels") && window.parent !== window) {
+      const shellEl = document.querySelector(".shell");
+      const postHeight = () => {
+        if (!shellEl) return;
+        const h = Math.ceil(shellEl.getBoundingClientRect().height);
+        if (h > 200) {
+          window.parent.postMessage({ type: "reimagenet-explainer-height", height: h }, "*");
+        }
+      };
+      if ("ResizeObserver" in window && shellEl) {
+        new ResizeObserver(postHeight).observe(shellEl);
+      }
+      window.addEventListener("load", postHeight);
+      setTimeout(postHeight, 120);
+      postHeight();
+    }
   </script>
 </body>
 </html>

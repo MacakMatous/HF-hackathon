@@ -186,9 +186,9 @@ def story_panel_svg(panel_idx: int) -> str:
   <rect width="240" height="148" pointer-events="none" fill="none"/>
 </svg>
 """
-    # Panel 4: ReImageNet re-grades 50,000 validation photos (48,484 with ReGT labels in our run)
+    # Panel 4: ReImageNet re-grades 50,000 validation photos (47,979 A\N images on Dec 2026 release)
     return """
-<svg viewBox="0 0 240 148" width="100%" role="img" aria-label="Seven annotators re-checking 50,000 ImageNet validation photos, yielding 48,484 non-empty ReGT images">
+<svg viewBox="0 0 240 148" width="100%" role="img" aria-label="Seven annotators re-checking 50,000 ImageNet validation photos, yielding 47,979 valid ReGT images">
   <rect width="240" height="148" fill="#FCFCFB"/>
   <g id="fills" class="kubasta-fill" transform="translate(2.5, 2)">
     <rect x="10" y="16" width="118" height="114" rx="3" fill="#DBDACF"/>
@@ -217,7 +217,7 @@ def story_panel_svg(panel_idx: int) -> str:
     <circle cx="184" cy="112" r="23" stroke-width="2"/>
   </g>
   <g font-family="ui-monospace, Menlo, monospace">
-    <text x="69" y="39" text-anchor="middle" font-size="7.5" font-weight="800" fill="#181517">50,000 → 48,484</text>
+    <text x="69" y="39" text-anchor="middle" font-size="7.5" font-weight="800" fill="#181517">50,000 → 47,979</text>
     <text x="69" y="57" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">+ DALMATIAN</text>
     <text x="69" y="81" text-anchor="middle" font-size="8.5" font-weight="800" fill="#181517">+ TRACTOR</text>
     <text x="69" y="105" text-anchor="middle" font-size="7.5" font-weight="700" fill="#433C35">7 ANNOTATORS + AI</text>
@@ -284,7 +284,7 @@ def pipeline_flow_svg(
     total_seconds: float,
 ) -> str:
     """Kubašta-inspired flow-band diagram (02-recycling-flow / 04-oil-refinery-pipeline)
-    showing the same 48,484 photos flowing from ImageNet to ReImageNet on Modal L40S.
+    showing the same {an_count:,} photos flowing from ImageNet to ReImageNet on Modal L40S.
     """
     return f"""
 <svg viewBox="0 0 860 250" width="100%" role="img" aria-label="Flow diagram of {an_count:,} images out of {total_seen:,} tested on Modal L40S: SigLIP 2 changed {sig_delta:+.2f} percentage points ({sig_imgt:.2f}% to {sig_regt:.2f}%) and EVA-02-Large changed {eva_delta:+.2f} percentage points ({eva_imgt:.2f}% to {eva_regt:.2f}%)">

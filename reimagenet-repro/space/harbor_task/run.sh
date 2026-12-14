@@ -164,7 +164,7 @@ echo "==> Running ReImageNet full Modal reproduction (4x L40S shards, ${SUBSET_F
 echo "==> Syncing results.json to Space..."
 cp "$ROOT_DIR/harbor_task/results.json" "$ROOT_DIR/space/results.json"
 
-echo "==> Verifying Harbor reward & Space numbers..."
+echo "==> Verifying Modal harness reward & Space numbers..."
 bash "$ROOT_DIR/harbor_task/tests/test.sh" "$ROOT_DIR/harbor_task/results.json" "$ROOT_DIR/harbor_task/reward.txt"
 if "$PYTHON_BIN" -c "import gradio, pandas" >/dev/null 2>&1; then
   "$PYTHON_BIN" "$ROOT_DIR/space/check_numbers.py"

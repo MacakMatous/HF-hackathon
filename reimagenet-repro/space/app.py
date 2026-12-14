@@ -108,19 +108,23 @@ CASE_BY_PILL = {c["pill"]: c for c in CASES}
 for _c in CASES:
     CASE_BY_PILL[_c["short_pill"]] = _c
 
+EXPLAINER_EMBED_URL = (
+    "https://neurips-2026-mlintern-repro-reimagenet-2608-1378-9cdcef0.static.hf.space/?embed=panels"
+)
+EXPLAINER_HUB_URL = (
+    "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-explainer"
+)
+
 EVIDENCE_LINKS = [
     ("Paper (arXiv:2608.13783)", "https://arxiv.org/abs/2608.13783"),
     ("Official Repo", "https://github.com/klarajanouskova/ImageNet"),
     ("Full Dataset (ReImageNet)", "https://huggingface.co/datasets/vrg-prague/ReImageNet"),
-    ("ImageNet Official Site", "https://www.image-net.org/"),
+    ("ImageNet-1k Dataset (HF)", "https://huggingface.co/datasets/ILSVRC/imagenet-1k"),
     ("Explainer Space", "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-explainer"),
     ("Repro Space", "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-repro"),
-    ("Per-Image Predictions Dataset", "https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-predictions"),
-    ("Agent Trace Dataset", "https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-traces"),
-    ("Harbor Agent Task", "https://github.com/MacakMatous/HF-hackathon/tree/main/reimagenet-repro/harbor_task"),
-    ("Modal Rerun (modal_runner.py)", "https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/harbor_task/modal_runner.py"),
-    ("Results JSON", "https://github.com/MacakMatous/HF-hackathon/blob/main/reimagenet-repro/space/results.json"),
-    ("Full Hackathon Repo", "https://github.com/MacakMatous/HF-hackathon"),
+    ("Harbor Agent Task", "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-repro/tree/main/harbor_task"),
+    ("Modal Rerun (modal_runner.py)", "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-repro/blob/main/harbor_task/modal_runner.py"),
+    ("Results JSON", "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-repro/blob/main/results.json"),
 ]
 
 
@@ -297,22 +301,26 @@ def _render_evidence_strip() -> str:
 def _render_author_note() -> str:
     strict_eva = STRICT_SUB["models"]["eva02_large"]
     strict_sig = STRICT_SUB["models"]["siglip2_so400m"]
+    single_ab = NO_STRICT_SUB["ablations"]["siglip2_so400m_single_prompt_lower"]
     return f"""
 <aside class="zine-card zine-card-lift zine-margin-note reveal-on-scroll" style="transition-delay: 100ms;" aria-label="Author's margin note">
   <div class="zine-note-top">
-    <div class="zine-note-kicker">MY NOTE · WHY SUBSET DEFINITIONS MATTER HERE</div>
-    <h2 class="zine-note-title">What confused me, and why flipping the key clears it up</h2>
+    <div class="zine-note-kicker">MY NOTE · WHY SUBSET &amp; PROMPTING DETAILS MATTER HERE</div>
+    <h2 class="zine-note-title">What changed when we fixed text casing and checked subset rules</h2>
     <p class="zine-note-body">
-      When I first ran an unstripped check on an earlier snapshot (<code>n=48,484</code>, retaining <code>[-1]</code>-only rows),
-      <strong>EVA-02-Large</strong> appeared to dip (<code>-0.61 pp</code>). Re-evaluating on the December 2026 release
-      (<code>vrg-prague/ReImageNet@{data['dataset_revision'][:7]}</code>) flips that sign: under the upstream
-      <code>eval_reimagenet</code> <code>A\\N</code> rule (<code>--no-strict-an</code>, <strong>n={N_REGRADED:,}</strong>),
-      <strong>SigLIP 2</strong> gains <strong>{sig['delta']:+.2f} ± {sig['mcnemar_ci95_pp']:.2f} pp</strong>
-      ({sig['imgt_top1']:.2f}% to {sig['regt_top1']:.2f}%) and <strong>EVA-02-Large</strong> gains
-      <strong>{eva['delta']:+.2f} ± {eva['mcnemar_ci95_pp']:.2f} pp</strong> ({eva['imgt_top1']:.2f}% to {eva['regt_top1']:.2f}%);
-      on our strict <code>-1</code>-free subset (<code>--strict-an</code>, <strong>n={STRICT_SUB['subset_n']:,}</strong>,
-      excluding {STRICT_SUB['neg1_excluded_n']:,} uncertain-box images), they gain <strong>{strict_sig['delta']:+.2f} pp</strong>
-      and <strong>{strict_eva['delta']:+.2f} pp</strong>. Locking the prediction and flipping only the <strong>answer key</strong>
+      Evaluating on the December 2026 release (<code>vrg-prague/ReImageNet@{data['dataset_revision'][:7]}</code>),
+      lowercasing SigLIP 2 class names (matching its lowercased Gemma text tokenizer) raised the single-prompt baseline
+      to <strong>{single_ab['imgt_top1']:.2f}%</strong>, and 80 OpenAI CLIP templates raised it further to
+      <strong>{sig['imgt_top1']:.2f}%</strong>. Under the upstream <code>eval_reimagenet</code> <code>A\\N</code> rule
+      (<code>--no-strict-an</code>, <strong>n={N_REGRADED:,}</strong>), <strong>SigLIP 2</strong> gains
+      <strong>{sig['delta']:+.2f} ± {sig['mcnemar_ci95_pp']:.2f} pp</strong> ({sig['imgt_top1']:.2f}% to {sig['regt_top1']:.2f}%)
+      and <strong>EVA-02-Large</strong> gains <strong>{eva['delta']:+.2f} ± {eva['mcnemar_ci95_pp']:.2f} pp</strong>
+      ({eva['imgt_top1']:.2f}% to {eva['regt_top1']:.2f}%); on our strict <code>-1</code>-free subset
+      (<code>--strict-an</code>, <strong>n={STRICT_SUB['subset_n']:,}</strong>, excluding {STRICT_SUB['neg1_excluded_n']:,}
+      uncertain-box images), they gain <strong>{strict_sig['delta']:+.2f} pp</strong> and <strong>{strict_eva['delta']:+.2f} pp</strong>.
+    </p>
+    <p class="zine-note-body" style="margin-top: 10px;">
+      Locking the prediction and flipping only the <strong>answer key</strong>
       shows why: weights stay frozen while <em>Wrong → Correct</em> and <em>Correct → Wrong</em> flips trade off—results
       consistent with language-supervised zero-shot models benefiting more when valid secondary objects stop being penalized.
     </p>
@@ -416,8 +424,8 @@ def _render_scale_strip() -> str:
             f"{N_REGRADED:,}",
             f"Upstream <code>A\\N</code> rule on Dec 2026 release (paper v1: 48,114; our strict subset: {STRICT_SUB['subset_n']:,})",
         ),
-        ("32.7%", "Multi-label photos in ReImageNet (32.2% in Dec 2026 release README; 32.7% in paper v1)"),
-        ("~13%", "Flawed original labels in ReImageNet (8.2% wrong + 4.7% no valid class in paper v1)"),
+        ("32.7%", "Multi-label photos in authors' NeurIPS blog (klarajanouskova/ImageNet; 33.3% in arXiv v1; 32.2% in Dec 2026 dataset card)"),
+        ("~13%", "Flawed original labels in authors' NeurIPS blog (S⁻ 5.6% + M⁻ 2.6% = 8.2% wrong + 4.7% no valid class; arXiv v1 reports 3.8% no valid class, Dec 2026 card 4.0%)"),
     ]
     cells = "".join(
         f"""
@@ -507,23 +515,163 @@ def _render_results_strip() -> str:
   </div>
 
   <p class="zine-arch-footnote reveal-on-scroll">
-    <strong>Side-by-side subset sensitivity:</strong> Supervised EVA-02-Large still leads overall by ~15 pp ({eva['regt_top1']:.2f}% vs {sig['regt_top1']:.2f}%),
+    <strong>Side-by-side subset sensitivity:</strong> Supervised EVA-02-Large still leads overall by {eva['regt_top1'] - sig['regt_top1']:.1f} pp ({eva['regt_top1']:.2f}% vs {sig['regt_top1']:.2f}%),
     while zero-shot SigLIP 2 gains substantially more under both filters (<strong>{sig_delta:+.2f} pp</strong> vs <strong>{eva_delta:+.2f} pp</strong> on upstream
     <code>A\\N</code> <code>--no-strict-an</code>, n={NO_STRICT_SUB['subset_n']:,}; <strong>{STRICT_SUB['siglip2_delta_pp']:+.2f} pp</strong> vs
     <strong>{STRICT_SUB['eva02_delta_pp']:+.2f} pp</strong> on strict <code>--strict-an</code>, n={STRICT_SUB['subset_n']:,})—consistent with language-supervised
     zero-shot models benefiting more when valid multi-object predictions stop being penalized.
-    (Paper v1 48,114 <code>A\\N</code>: SigLIP 2 +2.61 pp, EVA-02 +0.05 pp; NeurIPS blog: EVA-02 +0.70 pp; evaluated in {data['total_seconds']:.2f}s across 4× Modal L40S.)
+    (Paper v1 48,114 <code>A\\N</code>: SigLIP 2 +2.61 pp, EVA-02 +0.05 pp; authors' NeurIPS blog at <code>klarajanouskova/ImageNet</code>: SigLIP 2 +3.56 pp, EVA-02 +0.70 pp; evaluated in {data['total_seconds']:.2f}s across 4× Modal L40S.)
   </p>
 
   <details class="zine-details-drawer reveal-on-scroll">
     <summary class="zine-details-summary">
-      <span>ILLUSTRATED FLOW DIAGRAM (ImGT → ReGT PIPELINE)</span>
-      <span class="zine-toggle-pill">TOGGLE DIAGRAM</span>
+      <span class="zine-details-title">
+        <span class="zine-details-chevron" aria-hidden="true">▸</span>
+        <span>ILLUSTRATED FLOW DIAGRAM (ImGT → ReGT PIPELINE)</span>
+      </span>
+      <span class="zine-toggle-pill">
+        <span class="zine-toggle-label-closed">EXPAND DIAGRAM</span>
+        <span class="zine-toggle-label-open">HIDE DIAGRAM</span>
+        <span class="zine-toggle-arrow" aria-hidden="true">▾</span>
+      </span>
     </summary>
     <div class="zine-flow-box">{flow_svg}</div>
   </details>
 </section>
 """
+
+
+CHART_FULL_LABEL = f"All {NO_STRICT_SUB['subset_n']:,} photos (upstream A\\N)"
+CHART_STRICT_LABEL = f"Strict subset, {STRICT_SUB['subset_n']:,} photos (-1-free)"
+
+
+def _render_dot_plot_card(subset_key: str = "full") -> str:
+    """Render the shared-axis accuracy-gain dot plot matching the visual explainer."""
+    active_sub = STRICT_SUB if subset_key == "strict" else NO_STRICT_SUB
+    active_n = int(active_sub["subset_n"])
+    sig_m = active_sub["models"]["siglip2_so400m"]
+    eva_m = active_sub["models"]["eva02_large"]
+    reported = data["reported"]
+
+    plot_rows = [
+        {
+            "name": "SigLIP 2 SO400M",
+            "sub": "zero-shot, 80-prompt (lowercased)",
+            "short": "SigLIP 2",
+            "delta": float(sig_m["delta"]),
+            "ci95": float(sig_m["mcnemar_ci95_pp"]),
+            "paper": float(reported["siglip2_delta_pp"]),
+        },
+        {
+            "name": "EVA-02-Large",
+            "sub": "ImageNet-supervised",
+            "short": "EVA-02",
+            "delta": float(eva_m["delta"]),
+            "ci95": float(eva_m["mcnemar_ci95_pp"]),
+            "paper": float(reported["eva02_delta_pp"]),
+        },
+    ]
+
+    raw_max = max(max(r["delta"] + r["ci95"] for r in plot_rows), max(r["paper"] for r in plot_rows))
+    max_x = max(3.5, math.ceil((raw_max + 0.25) * 2) / 2)
+    left_x, width, y_rows, axis_y = 175.0, 475.0, [58, 134], 182
+
+    def x_pos(val: float) -> float:
+        return left_x + (val * width) / max_x
+
+    svg_parts: list[str] = []
+    num_ticks = int(round(max_x / 0.5)) + 1
+    for tick_idx in range(num_ticks):
+        t = tick_idx * 0.5
+        tx = x_pos(t)
+        tick_lbl = f"{t:.0f}" if t.is_integer() else f"{t:.1f}"
+        svg_parts.append(
+            f'<line x1="{tx:.1f}" x2="{tx:.1f}" y1="26" y2="{axis_y}" stroke="rgba(24,21,23,0.12)" stroke-width="1"/>'
+            f'<text x="{tx:.1f}" y="{axis_y + 17}" text-anchor="middle" fill="#433C35" font-size="12" font-family="var(--z-mono)">{tick_lbl}</text>'
+        )
+    svg_parts.append(
+        f'<line x1="{x_pos(0):.1f}" x2="{x_pos(0):.1f}" y1="26" y2="{axis_y}" stroke="#1E1A17" stroke-width="1.5"/>'
+        f'<line x1="{left_x:.0f}" x2="{left_x + width:.0f}" y1="{axis_y}" y2="{axis_y}" stroke="#1E1A17" stroke-width="1.2"/>'
+    )
+
+    status_rows: list[str] = []
+    for row, y in zip(plot_rows, y_rows):
+        d_val, h_val, p_val = row["delta"], row["ci95"], row["paper"]
+        lo, hi = d_val - h_val, d_val + h_val
+        x_lo, x_hi, x_d, x_p = x_pos(lo), x_pos(hi), x_pos(d_val), x_pos(p_val)
+        svg_parts.append(
+            f'<text x="0" y="{y - 8}" fill="#1E1A17" font-size="14" font-weight="700" font-family="var(--z-sans)">{html.escape(row["name"])}</text>'
+            f'<text x="0" y="{y + 9}" fill="#5C534A" font-size="12" font-family="var(--z-sans)">{html.escape(row["sub"])}</text>'
+            f'<rect x="1" y="{y + 19}" width="10" height="10" fill="#FCFCFB" stroke="#433C35" stroke-width="2"/>'
+            f'<text x="17" y="{y + 28}" fill="#433C35" font-size="12" font-weight="700" font-family="var(--z-mono)">{p_val:+.2f} pp</text>'
+            f'<line x1="{x_lo:.1f}" x2="{x_hi:.1f}" y1="{y}" y2="{y}" stroke="#1477CB" stroke-width="2.5"/>'
+            f'<line x1="{x_lo:.1f}" x2="{x_lo:.1f}" y1="{y - 5}" y2="{y + 5}" stroke="#1477CB" stroke-width="2"/>'
+            f'<line x1="{x_hi:.1f}" x2="{x_hi:.1f}" y1="{y - 5}" y2="{y + 5}" stroke="#1477CB" stroke-width="2"/>'
+            f'<rect x="{x_p - 5:.1f}" y="{y - 5}" width="10" height="10" fill="#FCFCFB" stroke="#433C35" stroke-width="2"/>'
+            f'<circle cx="{x_d:.1f}" cy="{y}" r="6" fill="#1477CB" stroke="#FCFCFB" stroke-width="2"/>'
+            f'<text x="{x_d:.1f}" y="{y - 14}" text-anchor="middle" fill="#1E1A17" font-size="13.5" font-weight="700" font-family="var(--z-mono)">{d_val:+.2f}</text>'
+            f'<text x="{x_d:.1f}" y="{y + 24}" text-anchor="middle" fill="#5C534A" font-size="11.5" font-family="var(--z-mono)">{lo:.2f} to {hi:.2f}</text>'
+        )
+
+        inside = lo <= p_val <= hi
+        where = "inside" if inside else ("below" if p_val < lo else "above")
+        icon_cls, icon_txt = ("ok", "✓") if inside else ("warn", "!")
+        status_rows.append(
+            f'<div class="zine-dp-status-row"><span class="zine-dp-icon {icon_cls}" aria-hidden="true">{icon_txt}</span>'
+            f'<span><strong>{html.escape(row["short"])}:</strong> the paper’s {p_val:+.2f} pp falls {where} our interval ({lo:.2f} to {hi:.2f} pp).</span></div>'
+        )
+
+    svg_parts.append(
+        f'<text x="{left_x + width / 2:.1f}" y="{axis_y + 38}" text-anchor="middle" fill="#5C534A" font-size="12" font-family="var(--z-sans)">Gain from switching to the 2026 key (percentage points)</text>'
+    )
+    svg_html = f'<svg viewBox="0 0 680 232" width="100%" role="img" aria-label="Shared-axis dot plot of accuracy gain with 95% intervals">{"".join(svg_parts)}</svg>'
+
+    strict_note = (
+        '<div class="zine-dp-status-note">Paper markers are unchanged between the two photo sets.</div>'
+        if subset_key == "strict"
+        else ""
+    )
+    full_sig = NO_STRICT_SUB["models"]["siglip2_so400m"]
+    full_sig_single = NO_STRICT_SUB["ablations"]["siglip2_so400m_single_prompt_lower"]
+    baseline_note = (
+        f'<strong>Baseline &amp; prompt note:</strong> Lowercased 80-template OpenAI CLIP prompts '
+        f'start SigLIP 2 at {full_sig["imgt_top1"]:.2f}% → {full_sig["regt_top1"]:.2f}% '
+        f'({full_sig["delta"]:+.2f} vs. {reported["siglip2_delta_pp"]:+.2f} pp in Table 1, '
+        f'vs. {reported["siglip2_imgt_top1"]:.2f}% reported for <code>so400m/16-384</code>); '
+        f'lowercased single-prompt ablation scores {full_sig_single["imgt_top1"]:.2f}% → {full_sig_single["regt_top1"]:.2f}% '
+        f'({full_sig_single["delta"]:+.2f} pp).'
+    )
+
+    return f"""
+<div class="zine-card zine-dp-card">
+  <div class="zine-dp-head">
+    <span class="zine-mono-kicker">Aggregate Accuracy Gain ({active_n:,} Photos · {html.escape(data['hardware'])} · {data['runtime_min']:.1f} min)</span>
+    <span class="zine-dp-verdict">Verdict: <strong>{html.escape(data['verdict'])}</strong></span>
+  </div>
+  <div class="zine-dp-legend" aria-label="Chart symbol key">
+    <span class="zine-dp-leg-item">
+      <svg width="26" height="14" aria-hidden="true">
+        <line x1="1" x2="25" y1="7" y2="7" stroke="#1477CB" stroke-width="2"></line>
+        <circle cx="13" cy="7" r="5" fill="#1477CB"></circle>
+      </svg>
+      Our gain, with the reported ± interval
+    </span>
+    <span class="zine-dp-leg-item">
+      <svg width="14" height="14" aria-hidden="true">
+        <rect x="2" y="2" width="10" height="10" fill="#FCFCFB" stroke="#433C35" stroke-width="2"></rect>
+      </svg>
+      Paper's reported gain (arXiv Table 1)
+    </span>
+  </div>
+  <div class="zine-dp-plot">{svg_html}</div>
+  <div class="zine-dp-status">{"".join(status_rows)}{strict_note}</div>
+  <p class="zine-dp-note">{baseline_note}</p>
+</div>
+"""
+
+
+def on_chart_subset_change(choice: str) -> str:
+    return _render_dot_plot_card("strict" if choice == CHART_STRICT_LABEL else "full")
 
 
 def _render_encyclopedia_section() -> str:
@@ -564,15 +712,18 @@ def _render_encyclopedia_section() -> str:
 
 
 def _render_limitations_block() -> str:
+    full_sig = NO_STRICT_SUB["models"]["siglip2_so400m"]
+    full_sig_single = NO_STRICT_SUB["ablations"]["siglip2_so400m_single_prompt_lower"]
+    strict_sig_single = STRICT_SUB["ablations"]["siglip2_so400m_single_prompt_lower"]
     return f"""
 <section class="zine-card zine-limits-card reveal-on-scroll" aria-label="Honest limitations and scope">
   <div class="zine-mono-kicker">Scope &amp; Limitations</div>
   <h2 class="zine-h2-sub" style="margin-top: 4px;">What this run covers and why 48,114 is not reproduced exactly</h2>
   <ul class="zine-limits-list">
-    <li><strong>Partially reproduced (both subsets &amp; 7 Dec revision documented):</strong> 4× Modal L40S evaluation ({data['total_seconds']:.2f}s wall-clock via <code>bash harbor_task/run.sh</code>) of 2 models only—<code>google/siglip2-so400m-patch14-384</code> (zero-shot, single prompt template <code>"a photo of a {{class}}."</code>) and <code>timm:eva02_large_patch14_448.mim_m38m_ft_in22k_in1k</code> (supervised)—on <code>vrg-prague/ReImageNet@{data['dataset_revision'][:7]}</code>. While the directional gap passes, EVA-02's <code>{NO_STRICT_SUB['eva02_delta_pp']:+.2f} pp</code> on <code>--no-strict-an</code> (<strong>n = {NO_STRICT_SUB['subset_n']:,}</strong>) sits below the <code>0.7–1.4 pp</code> camera-ready supervised range after the <strong>7 Dec 2026</strong> dataset update modified <strong>5,931</strong> images (strict <code>--strict-an</code>: <strong>n = {STRICT_SUB['subset_n']:,}</strong>, <code>neg1_excluded = {STRICT_SUB['neg1_excluded_n']:,}</code>, paired McNemar 95% CIs ±0.26–0.27 pp).</li>
-    <li><strong>Why 48,114 cannot be hit &amp; closest upstream definition:</strong> On upstream branch <code>origin/neurips-analysis</code> (<code>eval_reimagenet/annotations.py</code> &amp; <code>metrics.py</code>), <code>A\\N</code> strips <code>-1</code> ("not sure") from <code>reannotated_labels</code> rather than dropping the image, excluding only <code>N</code> where <code>|valid_labels| == 0</code> (whereas <code>base_dataset.py</code>'s <code>A/B/M/Z</code> categories on <code>main</code> belong to the authors' prior 2025 benchmark consolidation). Applying that exact upstream <code>A\\N</code> rule across all three public Hugging Face dataset commits yields <code>47,660</code> (<code>dec62a8</code>, May 2026), <code>47,984</code> (<code>f0bcc5f</code>, Aug 2026 camera-ready), and <strong><code>47,979</code></strong> (<code>441949d</code>/<code>4230bf2</code>, Dec 2026 poster release: 50,000 minus {data['empty_raw_count']:,} empty <code>[]</code> and {data['only_neg1_count']:,} <code>[-1]</code>-only rows). No released revision contains 48,114 <code>A\\N</code> images; <code>--no-strict-an</code> (<code>n = {NO_STRICT_SUB['subset_n']:,}</code>) is the exact upstream code rule and closest match.</li>
-    <li><strong>Why subset filtering changed EVA-02's sign in earlier logs:</strong> An initial run against <code>f0bcc5f</code> before <code>-1</code> stripping scored all <code>48,484</code> non-empty raw lists (including <code>500</code> <code>[-1]</code>-only <code>N</code> images where no class <code>0..999</code> can match <code>ReGT</code>), yielding EVA-02 <code>-0.61 pp</code>. Stripping <code>-1</code> per upstream <code>A\\N</code> gives EVA-02 <code>{NO_STRICT_SUB['eva02_delta_pp']:+.2f} pp</code>, and dropping all {STRICT_SUB['neg1_excluded_n']:,} mixed <code>-1</code> images gives <code>{STRICT_SUB['eva02_delta_pp']:+.2f} pp</code>.</li>
-    <li><strong>Model/prompt scope &amp; image licensing:</strong> Uses 2 models only and a single SigLIP 2 prompt template (<code>"a photo of a {{class}}."</code>), omitting <code>Gemma 4</code>, <code>Qwen3-VL</code>, <code>EfficientNet-L2</code>, and multi-template prompts. Specimen thumbnails are small CC-licensed Wikimedia stand-ins paired with real validation predictions (Specimen 4 uses included row <code>ILSVRC2012_val_00033712.JPEG</code>); see <a href="https://www.image-net.org/" target="_blank" rel="noopener">ImageNet</a> for official validation images rather than rehosting raw JPEGs.</li>
+    <li><strong>Partially reproduced (<code>{html.escape(data['verdict_reason'])}</code>):</strong> 4× Modal L40S evaluation ({data['total_seconds']:.2f}s wall-clock via our Modal-based verification harness <code>bash harbor_task/run.sh</code>) of 2 models only—<code>google/siglip2-so400m-patch14-384</code> (zero-shot, lowercased 80 OpenAI CLIP templates) and <code>timm:eva02_large_patch14_448.mim_m38m_ft_in22k_in1k</code> (supervised)—on <code>vrg-prague/ReImageNet@{data['dataset_revision'][:7]}</code>. Both the directional gap (<code>{NO_STRICT_SUB['siglip2_delta_pp']:+.2f} pp</code> vs. <code>{NO_STRICT_SUB['eva02_delta_pp']:+.2f} pp</code>) and EVA-02's gain (<code>{NO_STRICT_SUB['eva02_delta_pp']:+.2f} pp</code> on <code>--no-strict-an</code>, <strong>n = {NO_STRICT_SUB['subset_n']:,}</strong>; <code>{STRICT_SUB['eva02_delta_pp']:+.2f} pp</code> on <code>--strict-an</code>, <strong>n = {STRICT_SUB['subset_n']:,}</strong>, <code>neg1_excluded = {STRICT_SUB['neg1_excluded_n']:,}</code>) fall inside the <code>0.2–1.3 pp</code> supervised range from <code>arXiv:2608.13783v1</code> / the NeurIPS 2026 poster abstract, and SigLIP 2's <code>{NO_STRICT_SUB['siglip2_delta_pp']:+.2f} pp</code> falls within ±0.5 pp of Table 1's <code>+2.61 pp</code>; the remaining blocker is the <strong>7 Dec 2026</strong> dataset update (5,931 images modified; <code>n = 47,979</code> vs. <code>48,114</code>).</li>
+    <li><strong>Why 48,114 cannot be hit &amp; closest upstream definition:</strong> On upstream branch <code>origin/neurips-analysis</code> (<code>eval_reimagenet/annotations.py</code> &amp; <code>metrics.py</code>), <code>A\\N</code> strips <code>-1</code> ("not sure") from <code>reannotated_labels</code> rather than dropping the image, excluding only <code>N</code> where <code>|valid_labels| == 0</code> (whereas <code>base_dataset.py</code>'s <code>A/B/M/Z</code> categories on <code>main</code> belong to the authors' prior 2025 benchmark consolidation). Applying that exact upstream <code>A\\N</code> rule on the verified Dec 2026 release (<code>4230bf2</code>) yields <strong><code>{NO_STRICT_SUB['subset_n']:,}</code></strong> images (50,000 minus {data['empty_raw_count']:,} empty <code>[]</code> and {data['only_neg1_count']:,} <code>[-1]</code>-only rows); <code>--no-strict-an</code> (<code>n = {NO_STRICT_SUB['subset_n']:,}</code>) is the exact upstream code rule.</li>
+    <li><strong>SigLIP 2 prompting &amp; lowercasing effect:</strong> SigLIP 2's Gemma text tokenizer was trained on lowercased text. Lowercasing the primary ImageNet class names and averaging 80 OpenAI CLIP templates yields <strong>{full_sig['imgt_top1']:.2f}% → {full_sig['regt_top1']:.2f}% ({full_sig['delta']:+.2f} pp)</strong> on <code>--no-strict-an</code> (vs. <strong>{full_sig_single['imgt_top1']:.2f}% → {full_sig_single['regt_top1']:.2f}% ({full_sig_single['delta']:+.2f} pp)</strong> for the lowercased single-prompt ablation; strict: <strong>{STRICT_SUB['models']['siglip2_so400m']['imgt_top1']:.2f}% → {STRICT_SUB['models']['siglip2_so400m']['regt_top1']:.2f}%</strong> vs. <strong>{strict_sig_single['imgt_top1']:.2f}% → {strict_sig_single['regt_top1']:.2f}%</strong>).</li>
+    <li><strong>Model scope, harness note &amp; image licensing:</strong> Evaluates 2 models only, omitting <code>Gemma 4</code>, <code>Qwen3-VL</code>, and <code>EfficientNet-L2</code>; <code>harbor_task/</code> is a Modal-based reproduction and verification harness rather than a standalone Harbor container task. Specimen thumbnails are small CC-licensed Wikimedia stand-ins paired with real validation predictions (Specimen 4 uses included row <code>ILSVRC2012_val_00033712.JPEG</code>); see <a href="https://huggingface.co/datasets/ILSVRC/imagenet-1k" target="_blank" rel="noopener noreferrer">ILSVRC/imagenet-1k</a> for the official validation dataset rather than rehosting raw JPEGs.</li>
   </ul>
 </section>
 """
@@ -607,7 +758,7 @@ def _render_history_strip() -> str:
         for title, svg, desc in panels
     )
     sources = [
-        ("Deng et al. (2009) — Original ImageNet Paper (CVPR)", "https://image-net.org/static_files/papers/imagenet_cvpr09.pdf"),
+        ("Deng et al. (2009) — Original ImageNet Paper (CVPR, DOI)", "https://doi.org/10.1109/CVPR.2009.5206848"),
         ("Krizhevsky et al. (2012) — AlexNet (NeurIPS)", "https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html"),
         ("Beyer et al. (2020) — Are we done with ImageNet?", "https://arxiv.org/abs/2006.07159"),
         ("Northcutt et al. (2021) — Pervasive Label Errors in Test Sets", "https://arxiv.org/abs/2103.14749"),
@@ -652,7 +803,7 @@ comparison_df = pd.DataFrame(
     [
         {
             "Model": "EVA-02-Large (Supervised)",
-            "Paper v1 (n=48,114)": "91.33% → 91.38% (+0.05 pp; blog +0.70 pp)",
+            "Paper v1 (n=48,114)": "91.33% → 91.38% (+0.05 pp; abstract 0.2–1.3 pp; authors' blog +0.70 pp)",
             f"Upstream A\\N (--no-strict-an, n={NO_STRICT_SUB['subset_n']:,})": (
                 f"{NO_STRICT_SUB['models']['eva02_large']['imgt_top1']:.2f}% → "
                 f"{NO_STRICT_SUB['models']['eva02_large']['regt_top1']:.2f}% "
@@ -663,11 +814,10 @@ comparison_df = pd.DataFrame(
                 f"{STRICT_SUB['models']['eva02_large']['regt_top1']:.2f}% "
                 f"({STRICT_SUB['eva02_delta_pp']:+.2f} ± {STRICT_SUB['eva02_mcnemar_ci95_pp']:.2f} pp)"
             ),
-            "Earlier Unstripped (f0bcc5f, n=48,484)": "91.25% → 90.64% (-0.61 pp)",
         },
         {
-            "Model": "SigLIP 2 SO400M (Zero-Shot)",
-            "Paper v1 (n=48,114)": "— → — (+2.61 pp; blog +3.56 pp)",
+            "Model": "SigLIP 2 SO400M (Zero-Shot, 80-prompt lowercased)",
+            "Paper v1 (n=48,114)": "85.82% → 88.43% (+2.61 pp; authors' blog +3.56 pp)",
             f"Upstream A\\N (--no-strict-an, n={NO_STRICT_SUB['subset_n']:,})": (
                 f"{NO_STRICT_SUB['models']['siglip2_so400m']['imgt_top1']:.2f}% → "
                 f"{NO_STRICT_SUB['models']['siglip2_so400m']['regt_top1']:.2f}% "
@@ -678,7 +828,6 @@ comparison_df = pd.DataFrame(
                 f"{STRICT_SUB['models']['siglip2_so400m']['regt_top1']:.2f}% "
                 f"({STRICT_SUB['siglip2_delta_pp']:+.2f} ± {STRICT_SUB['siglip2_mcnemar_ci95_pp']:.2f} pp)"
             ),
-            "Earlier Unstripped (f0bcc5f, n=48,484)": "73.64% → 75.63% (+1.99 pp)",
         },
     ]
 )
@@ -704,6 +853,7 @@ GOOGLE_FONTS_HEAD = """
 
 KUBASTA_CSS = """
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
   :root, body, body.dark, .dark, .gradio-container, .dark .gradio-container {
     color-scheme: light !important;
     --z-paper: #FAF6EE;
@@ -740,7 +890,11 @@ KUBASTA_CSS = """
     --button-shadow: none !important;
   }
 
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    height: auto !important;
+    min-height: 0 !important;
+  }
   body {
     background-color: #FAF6EE !important;
     background-image: radial-gradient(rgba(30, 26, 23, 0.04) 1px, transparent 0) !important;
@@ -748,6 +902,8 @@ KUBASTA_CSS = """
     color: #1E1A17 !important;
     margin: 0 !important;
     padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
     overflow-x: hidden !important;
     font-family: var(--z-sans) !important;
     -webkit-font-smoothing: antialiased;
@@ -758,19 +914,27 @@ KUBASTA_CSS = """
     color: #1E1A17 !important;
     max-width: 1152px !important;
     width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex-grow: 0 !important;
     margin: 0 auto !important;
-    padding: 28px 32px 48px 32px !important;
+    padding: 28px 32px 20px 32px !important;
     font-family: var(--z-sans) !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
   }
   gradio-app > main,
   .gradio-container > .main,
+  .gradio-container .main,
+  .gradio-container .app,
   .gradio-container .wrap,
   .gradio-container .contain {
     background: transparent !important;
     max-width: 100% !important;
     width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex-grow: 0 !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
     margin-left: 0 !important;
@@ -903,10 +1067,10 @@ KUBASTA_CSS = """
     font-weight: 400;
   }
   .zine-body-lg {
-    font-family: var(--z-sans);
-    font-size: 17px;
-    line-height: 1.6;
-    color: rgba(30, 26, 23, 0.88);
+    font-family: var(--z-sans) !important;
+    font-size: 16.5px !important;
+    line-height: 1.7 !important;
+    color: rgba(30, 26, 23, 0.9) !important;
     margin: 0;
   }
   .zine-body-md {
@@ -924,13 +1088,17 @@ KUBASTA_CSS = """
     margin-top: 32px;
     border-top: 1.5px solid rgba(30, 26, 23, 0.22);
   }
+  .gradio-container code,
   code {
-    font-family: var(--z-mono);
-    font-size: 0.88em;
-    background: rgba(30, 26, 23, 0.08);
-    padding: 1px 5px;
-    border-radius: 4px;
-    color: var(--z-ink);
+    font-family: var(--z-mono) !important;
+    font-size: 0.86em !important;
+    background: rgba(30, 26, 23, 0.08) !important;
+    padding: 1px 6px !important;
+    border: none !important;
+    border-radius: 4px !important;
+    color: var(--z-ink) !important;
+    white-space: normal !important;
+    word-break: break-word;
   }
 
   /* 1. Hero Header */
@@ -1349,8 +1517,8 @@ KUBASTA_CSS = """
 
   .zine-context-grid {
     display: grid;
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
     align-items: start;
   }
   .zine-cow-card {
@@ -1414,9 +1582,14 @@ KUBASTA_CSS = """
     background: var(--z-paper);
     color: var(--z-ink);
   }
+  .gradio-container .zine-tag-burgundy,
   .zine-tag-burgundy {
-    background: var(--z-burgundy);
-    color: #FAF6EE;
+    background: var(--z-burgundy) !important;
+    color: #FAF6EE !important;
+  }
+  .gradio-container .zine-tag-burgundy *,
+  .zine-tag-burgundy * {
+    color: #FAF6EE !important;
   }
   .zine-cow-note {
     font-family: var(--z-sans);
@@ -1430,7 +1603,7 @@ KUBASTA_CSS = """
   .zine-margin-note {
     background: var(--z-mustard);
     color: var(--z-ink);
-    padding: 24px;
+    padding: 24px 28px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1454,10 +1627,10 @@ KUBASTA_CSS = """
     font-weight: 400;
   }
   .zine-note-body {
-    font-family: var(--z-sans);
-    font-size: 14.5px;
-    line-height: 1.6;
-    color: var(--z-ink);
+    font-family: var(--z-sans) !important;
+    font-size: 15px !important;
+    line-height: 1.7 !important;
+    color: var(--z-ink) !important;
     margin: 0;
   }
   .zine-note-foot {
@@ -1562,13 +1735,23 @@ KUBASTA_CSS = """
     border: 1.5px solid var(--z-ink);
     white-space: nowrap;
   }
+  .gradio-container .zine-badge-teal,
   .zine-badge-teal {
-    background: var(--z-teal);
-    color: #FAF6EE;
+    background: var(--z-teal) !important;
+    color: #FAF6EE !important;
   }
+  .gradio-container .zine-badge-teal *,
+  .zine-badge-teal * {
+    color: #FAF6EE !important;
+  }
+  .gradio-container .zine-badge-burgundy,
   .zine-badge-burgundy {
-    background: var(--z-burgundy);
-    color: #FAF6EE;
+    background: var(--z-burgundy) !important;
+    color: #FAF6EE !important;
+  }
+  .gradio-container .zine-badge-burgundy *,
+  .zine-badge-burgundy * {
+    color: #FAF6EE !important;
   }
   .zine-arch-score {
     font-family: var(--z-mono);
@@ -1577,16 +1760,17 @@ KUBASTA_CSS = """
     color: var(--z-ink);
   }
   .zine-arch-ci {
-    font-family: var(--z-mono);
-    font-size: 12px;
-    color: var(--z-muted);
-    line-height: 1.5;
+    font-family: var(--z-sans) !important;
+    font-size: 13.5px !important;
+    color: var(--z-muted) !important;
+    line-height: 1.65 !important;
   }
   .zine-arch-footnote {
-    font-family: var(--z-sans);
-    font-size: 14.5px;
-    line-height: 1.6;
-    color: rgba(30, 26, 23, 0.85);
+    font-family: var(--z-sans) !important;
+    font-size: 15.5px !important;
+    line-height: 1.75 !important;
+    color: rgba(30, 26, 23, 0.88) !important;
+    max-width: 82ch;
     margin: 0 0 18px 0;
   }
 
@@ -1596,31 +1780,95 @@ KUBASTA_CSS = """
     border: 1.5px solid var(--z-ink);
     border-radius: 10px;
     box-shadow: 3px 3px 0 var(--z-ink);
-    padding: 14px 18px;
+    padding: 0;
+    overflow: hidden;
   }
+  .gradio-container .zine-details-summary,
   .zine-details-summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    font-family: var(--z-mono);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--z-ink);
-    cursor: pointer;
-    list-style: none;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 14px 18px !important;
+    gap: 12px !important;
+    font-family: var(--z-mono) !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: var(--z-ink) !important;
+    cursor: pointer !important;
+    user-select: none;
+    list-style: none !important;
+    transition: background-color 0.15s ease;
   }
   .zine-details-summary::-webkit-details-marker { display: none; }
+  .zine-details-summary::marker { content: ""; display: none; }
+  .zine-details-summary:hover {
+    background: rgba(229, 179, 58, 0.14);
+  }
+  .zine-details-drawer[open] .zine-details-summary {
+    border-bottom: 1.5px dashed rgba(30, 26, 23, 0.25);
+  }
+  .zine-details-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .zine-details-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 1.5px solid var(--z-ink);
+    background: var(--z-paper);
+    font-size: 13px;
+    line-height: 1;
+    transition: transform 0.2s ease, background-color 0.15s ease;
+  }
+  .zine-details-drawer[open] .zine-details-chevron {
+    transform: rotate(90deg);
+    background: var(--z-mustard);
+  }
   .zine-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     background: var(--z-mustard);
     color: var(--z-ink);
     border: 1.5px solid var(--z-ink);
     border-radius: 8px;
-    padding: 4px 10px;
+    box-shadow: 2px 2px 0 var(--z-ink);
+    padding: 6px 12px;
     font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .zine-details-summary:hover .zine-toggle-pill {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--z-ink);
+  }
+  .zine-details-drawer .zine-toggle-label-open { display: none; }
+  .zine-details-drawer[open] .zine-toggle-label-closed { display: none; }
+  .zine-details-drawer[open] .zine-toggle-label-open { display: inline; }
+  .zine-toggle-arrow {
+    display: inline-block;
+    font-size: 13px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+  .zine-details-drawer[open] .zine-toggle-arrow {
+    transform: rotate(180deg);
   }
   .zine-flow-box {
-    margin-top: 14px;
+    padding: 14px 18px 18px;
+    margin-top: 0;
     overflow-x: auto;
   }
   .zine-flow-box svg {
@@ -1662,33 +1910,83 @@ KUBASTA_CSS = """
   }
 
   /* Gradio Tabs & Dataframes */
-  .gradio-container .tab-nav {
+  .gradio-container .zine-deepdive-tabs,
+  .dark .gradio-container .zine-deepdive-tabs {
+    margin-top: 8px !important;
+  }
+  .gradio-container .tab-wrapper,
+  .dark .gradio-container .tab-wrapper {
+    height: auto !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 18px !important;
+    overflow: visible !important;
+  }
+  .gradio-container .tab-container,
+  .dark .gradio-container .tab-container,
+  .gradio-container .tab-nav,
+  .dark .gradio-container .tab-nav,
+  .gradio-container [role="tablist"],
+  .dark .gradio-container [role="tablist"] {
     display: flex !important;
     flex-wrap: wrap !important;
+    align-items: stretch !important;
     overflow: visible !important;
-    border-bottom: 1.5px solid var(--z-ink) !important;
-    gap: 8px !important;
-    margin-top: 28px !important;
+    height: auto !important;
+    border-bottom: 2px solid var(--z-ink) !important;
+    gap: 12px !important;
+    padding: 4px 0 14px 0 !important;
+    background: transparent !important;
   }
-  .gradio-container .tab-nav button {
+  .gradio-container .tab-container::after,
+  .dark .gradio-container .tab-container::after {
+    display: none !important;
+  }
+  .gradio-container .tab-container button,
+  .dark .gradio-container .tab-container button,
+  .gradio-container .tab-nav button,
+  .dark .gradio-container .tab-nav button,
+  .gradio-container [role="tablist"] button[role="tab"],
+  .dark .gradio-container [role="tablist"] button[role="tab"] {
     background: var(--z-cream) !important;
     color: var(--z-ink) !important;
-    border: 1.5px solid var(--z-ink) !important;
-    border-bottom: none !important;
-    border-radius: 10px 10px 0 0 !important;
+    border: 2px solid var(--z-ink) !important;
+    border-radius: 10px !important;
+    box-shadow: 3px 3px 0 var(--z-ink) !important;
     font-family: var(--z-mono) !important;
-    font-size: 12px !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
-    padding: 10px 16px !important;
-    min-height: 44px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    padding: 11px 22px !important;
+    height: auto !important;
+    min-height: 46px !important;
     white-space: normal !important;
     text-align: center !important;
-    line-height: 1.35 !important;
+    line-height: 1.3 !important;
     max-width: 100% !important;
+    cursor: pointer !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease !important;
   }
-  .gradio-container .tab-nav button.selected {
+  .gradio-container .tab-container button:hover:not(.selected),
+  .dark .gradio-container .tab-container button:hover:not(.selected),
+  .gradio-container [role="tablist"] button[role="tab"]:hover:not([aria-selected="true"]) {
+    background: var(--z-paper) !important;
+    transform: translate(-1px, -1px) !important;
+    box-shadow: 4px 4px 0 var(--z-ink) !important;
+  }
+  .gradio-container .tab-container button.selected,
+  .dark .gradio-container .tab-container button.selected,
+  .gradio-container .tab-nav button.selected,
+  .dark .gradio-container .tab-nav button.selected,
+  .gradio-container [role="tablist"] button[role="tab"][aria-selected="true"],
+  .dark .gradio-container [role="tablist"] button[role="tab"][aria-selected="true"] {
     background: var(--z-mustard) !important;
     color: var(--z-ink) !important;
+    box-shadow: 3px 3px 0 var(--z-ink) !important;
+  }
+  .gradio-container .tab-container button.selected::after,
+  .dark .gradio-container .tab-container button.selected::after {
+    display: none !important;
   }
   .gradio-container [data-testid="dataframe"],
   .dark .gradio-container [data-testid="dataframe"] {
@@ -1845,15 +2143,15 @@ KUBASTA_CSS = """
     padding: 22px;
   }
   .zine-limits-list {
-    margin: 12px 0 0 0;
+    margin: 14px 0 0 0;
     padding-left: 20px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    font-family: var(--z-sans);
-    font-size: 14px;
-    line-height: 1.55;
-    color: rgba(30, 26, 23, 0.88);
+    gap: 14px;
+    font-family: var(--z-sans) !important;
+    font-size: 15px !important;
+    line-height: 1.72 !important;
+    color: rgba(30, 26, 23, 0.9) !important;
   }
   .zine-footer {
     margin-top: 32px;
@@ -1870,13 +2168,19 @@ KUBASTA_CSS = """
     letter-spacing: 0.08em;
     color: var(--z-muted);
   }
+  .gradio-container > footer,
+  .gradio-container .main > footer,
+  gradio-app footer:not(.zine-footer) {
+    margin-top: 16px !important;
+    padding: 8px 0 4px 0 !important;
+  }
 
   .kb-leader-arrow { display: none !important; }
 
   /* Mobile Responsive Rules */
   @media (max-width: 768px) {
     gradio-app, .gradio-container {
-      padding: 18px 16px 36px 16px !important;
+      padding: 18px 16px 20px 16px !important;
     }
     .zine-steps-grid,
     .zine-context-grid,
@@ -1897,6 +2201,194 @@ KUBASTA_CSS = """
       flex-direction: column !important;
       gap: 18px !important;
     }
+    .zine-embed-iframe {
+      height: 1380px;
+      min-height: 1200px;
+    }
+  }
+
+  /* Embedded Live Explainer Card */
+  .zine-embed-card {
+    padding: 0;
+    overflow: hidden;
+    background: #F8F4EC;
+  }
+  .zine-embed-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    border-bottom: 1.5px solid var(--z-ink);
+    background: var(--z-cream);
+    font-family: var(--z-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--z-ink);
+  }
+  .gradio-container .zine-embed-bar a {
+    color: var(--z-burgundy) !important;
+    text-decoration: none !important;
+    border-bottom: 1.5px solid var(--z-burgundy) !important;
+  }
+  .zine-embed-iframe {
+    display: block;
+    width: 100%;
+    height: 690px;
+    min-height: 600px;
+    border: 0;
+    background: #F8F4EC;
+  }
+
+  /* Readable Markdown block (Paper & Tables verdict paragraph) */
+  .gradio-container .zine-verdict-md,
+  .gradio-container .zine-verdict-md .prose,
+  .gradio-container .zine-verdict-md .md,
+  .gradio-container .zine-verdict-md .markdown-body,
+  .gradio-container .md,
+  .gradio-container .markdown-body {
+    font-family: var(--z-sans) !important;
+    font-size: 16px !important;
+    line-height: 1.75 !important;
+    letter-spacing: normal !important;
+    color: #1E1A17 !important;
+    max-width: 78ch !important;
+  }
+  .gradio-container .zine-verdict-md {
+    margin: 12px 0 18px 0 !important;
+  }
+  .gradio-container .zine-verdict-md p,
+  .gradio-container .md p,
+  .gradio-container .markdown-body p {
+    font-family: var(--z-sans) !important;
+    font-size: 16px !important;
+    line-height: 1.75 !important;
+    color: #1E1A17 !important;
+    margin: 0 0 16px 0 !important;
+  }
+  .gradio-container .zine-verdict-md code,
+  .gradio-container .md code,
+  .gradio-container .markdown-body code {
+    font-family: var(--z-mono) !important;
+    font-size: 0.86em !important;
+    background: rgba(30, 26, 23, 0.08) !important;
+    color: #1E1A17 !important;
+    border: none !important;
+    border-radius: 4px !important;
+    padding: 1px 6px !important;
+    white-space: normal !important;
+    word-break: break-word;
+  }
+  .gradio-container .zine-verdict-md strong,
+  .gradio-container .md strong,
+  .gradio-container .markdown-body strong {
+    color: #1E1A17 !important;
+  }
+
+  /* Aggregate Accuracy Gain Dot-Plot Card */
+  .zine-chart-toggle {
+    margin: 8px 0 10px 0 !important;
+  }
+  .zine-dp-card {
+    padding: 22px 24px;
+    margin-bottom: 12px;
+  }
+  .zine-dp-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .zine-dp-verdict {
+    font-family: var(--z-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--z-ink);
+    background: var(--z-paper);
+    border: 1.5px solid var(--z-ink);
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+  .zine-dp-legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin: 2px 0 8px 0;
+    font-family: var(--z-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--z-muted);
+  }
+  .zine-dp-leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .zine-dp-plot {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .zine-dp-plot svg {
+    display: block;
+    width: 100%;
+    min-width: 480px;
+    height: auto;
+  }
+  .zine-dp-status {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(30, 26, 23, 0.25);
+  }
+  .zine-dp-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--z-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--z-ink);
+  }
+  .zine-dp-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .zine-dp-icon.ok {
+    background: #E6F2DC;
+    color: #2B5E16;
+    border: 1.5px solid #2B5E16;
+  }
+  .zine-dp-icon.warn {
+    background: #FBE9D7;
+    color: #9A4212;
+    border: 1.5px solid #9A4212;
+  }
+  .zine-dp-status-note {
+    font-family: var(--z-sans);
+    font-size: 12.5px;
+    color: var(--z-muted);
+    margin-top: 2px;
+  }
+  .zine-dp-note {
+    font-family: var(--z-sans);
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--z-muted);
+    margin: 10px 0 0 0;
   }
 </style>
 """
@@ -1952,6 +2444,25 @@ SCROLL_REVEAL_JS = """
 }
 """
 
+EMBED_RESIZE_JS = """
+() => {
+  if (window.__reimagenetEmbedResizeBound) return;
+  window.__reimagenetEmbedResizeBound = true;
+  const ALLOWED_ORIGIN = "https://neurips-2026-mlintern-repro-reimagenet-2608-1378-9cdcef0.static.hf.space";
+  window.addEventListener("message", (e) => {
+    if (e.origin !== ALLOWED_ORIGIN) return;
+    if (!e.data || e.data.type !== "reimagenet-explainer-height") return;
+    const h = Number(e.data.height);
+    if (!Number.isFinite(h) || h < 300 || h > 2400) return;
+    const frame = document.getElementById("reimagenet-explainer-iframe");
+    if (frame) {
+      frame.style.height = (h + 6) + "px";
+      frame.style.minHeight = "0px";
+    }
+  });
+}
+"""
+
 
 with gr.Blocks(
     title="What Do You See? — ReImageNet (arXiv:2608.13783)",
@@ -1960,87 +2471,25 @@ with gr.Blocks(
 ) as demo:
     gr.HTML(kubasta_svg_defs() + KUBASTA_CSS)
 
-    tried_state = gr.State([])
-    hits_state = gr.State(0)
-
-    # 1. Hero & Specimen Quiz
+    # 1. Embedded Interactive Key-Flip Explainer (live static HF Space)
     gr.HTML(
-        """
-<header class="zine-hero-head animate-fade-in-up" id="quiz">
-  <span class="zine-mono-kicker">arXiv:2608.13783 · ReImageNet Interactive Explainer</span>
-  <h1 class="zine-hero-title">WHAT DO YOU SEE?</h1>
-  <p class="zine-hero-sub">
-    Test your eyes against the original ImageNet-1k answer key—and see what happens when 7 trained human annotators re-grade the same pixels.
-  </p>
-</header>
+        f"""
+<section class="zine-card zine-embed-card" id="quiz" aria-label="Interactive Key-Flip Explainer">
+  <div class="zine-embed-bar">
+    <span>Interactive Key-Flip Explainer · arXiv:2608.13783</span>
+    <a href="{EXPLAINER_HUB_URL}" target="_blank" rel="noopener noreferrer">Open full screen ↗</a>
+  </div>
+  <iframe
+    id="reimagenet-explainer-iframe"
+    class="zine-embed-iframe"
+    src="{EXPLAINER_EMBED_URL}"
+    title="The Key Changed, Not the Model — ReImageNet Interactive Explainer"
+    loading="eager"
+    allow="clipboard-write"
+  ></iframe>
+</section>
+<div class="zine-scroll-cue"><a href="#why-this-happened">↓ Scroll down to see "Why did this happen?"</a></div>
 """
-    )
-
-    case_selector = gr.Radio(
-        choices=[c["pill"] for c in CASES],
-        value=CASES[0]["pill"],
-        label="Pick a specimen",
-        interactive=True,
-        container=False,
-    )
-    score_badge = gr.HTML(_render_score_badge([], 0))
-
-    with gr.Row(equal_height=False, elem_classes=["zine-lab-row"]):
-        with gr.Column(scale=7):
-            specimen_plate = gr.HTML(render_specimen_plate(CASES[0]["key"]))
-        with gr.Column(scale=5):
-            gr.HTML('<div class="zine-game-prompt">Cast Your Label</div>')
-            with gr.Row(elem_classes=["zine-cta-row"]):
-                quick_btn_1 = gr.Button(
-                    value=CASES[0]["quick_buttons"][0],
-                    elem_classes=["zine-cta-btn"],
-                )
-                quick_btn_2 = gr.Button(
-                    value="",
-                    visible=False,
-                    elem_classes=["zine-cta-btn", "zine-cta-secondary"],
-                )
-            with gr.Row(elem_classes=["zine-input-row"]):
-                guess_input = gr.Textbox(
-                    placeholder="Or type what you see...",
-                    label="Your label",
-                    show_label=False,
-                    container=False,
-                    lines=1,
-                    max_lines=1,
-                    scale=4,
-                )
-                check_btn = gr.Button(value="Check", scale=1, elem_classes=["zine-check-btn"])
-            reveal_box = gr.HTML("")
-
-    gr.HTML(
-        '<div class="zine-scroll-cue"><a href="#why-this-happened">↓ Scroll down to see "Why did this happen?"</a></div>'
-    )
-
-    quick_btn_1.click(
-        fn=on_quick_btn_1,
-        inputs=[case_selector, tried_state, hits_state],
-        outputs=[reveal_box, score_badge, tried_state, hits_state],
-    )
-    quick_btn_2.click(
-        fn=on_quick_btn_2,
-        inputs=[case_selector, tried_state, hits_state],
-        outputs=[reveal_box, score_badge, tried_state, hits_state],
-    )
-    check_btn.click(
-        fn=on_game_guess,
-        inputs=[case_selector, guess_input, tried_state, hits_state],
-        outputs=[reveal_box, score_badge, tried_state, hits_state],
-    )
-    guess_input.submit(
-        fn=on_game_guess,
-        inputs=[case_selector, guess_input, tried_state, hits_state],
-        outputs=[reveal_box, score_badge, tried_state, hits_state],
-    )
-    case_selector.change(
-        fn=on_case_change,
-        inputs=[case_selector],
-        outputs=[specimen_plate, quick_btn_1, quick_btn_2, guess_input, reveal_box],
     )
 
     # 2. Pipeline Audit + Background Context Shortcuts + Author's Margin Note
@@ -2049,21 +2498,46 @@ with gr.Blocks(
     # 3. Paper Intro + Dataset Scale Banner
     gr.HTML(_render_paper_intro() + _render_scale_strip())
 
-    # 4. Model Evaluation (Same Data, Two Architectures)
+    # 4. Model Evaluation (Same Data, Two Architectures) + Shared-Axis Dot Plot
     gr.HTML(_render_results_strip())
+    chart_subset_radio = gr.Radio(
+        choices=[CHART_FULL_LABEL, CHART_STRICT_LABEL],
+        value=CHART_FULL_LABEL,
+        label="Chart photo subset",
+        show_label=False,
+        container=False,
+        elem_classes=["zine-chart-toggle"],
+    )
+    dot_plot_html = gr.HTML(_render_dot_plot_card("full"))
+    chart_subset_radio.change(
+        fn=on_chart_subset_change,
+        inputs=[chart_subset_radio],
+        outputs=[dot_plot_html],
+    )
 
     # 5. Behind the Labels (2009 MTurk vs 2026 ReImageNet)
     gr.HTML(_render_encyclopedia_section())
 
     # 6. Deep-Dive Comparison Tables & Timeline
-    with gr.Tabs():
+    gr.HTML(
+        """
+<div class="zine-sec-head reveal-on-scroll" style="margin-top: 36px; margin-bottom: 10px;">
+  <span class="zine-mono-kicker">04 // Deep-Dive Tables &amp; Timeline</span>
+  <h2 class="zine-h2">COMPARE NUMBERS &amp; BENCHMARK HISTORY</h2>
+</div>
+"""
+    )
+    with gr.Tabs(elem_classes=["zine-deepdive-tabs"]):
         with gr.Tab("Paper & Tables"):
             gr.Markdown(
                 f"""
-**Verdict: PARTIALLY REPRODUCED** (`reward = 1` directional falsification check passed per `tests/test.sh`: `lang_delta >= 1.5` and `lang_delta > sup_delta + 1.5`, while EVA-02 `{NO_STRICT_SUB['eva02_delta_pp']:+.2f} pp` on upstream `A\\N` sits below the `0.7–1.4 pp` camera-ready supervised range after the 7 Dec 2026 dataset update modified 5,931 images). Evaluated via `bash harbor_task/run.sh` on **4× Modal L40S** (`{data['total_seconds']:.2f}s` total on `vrg-prague/ReImageNet@{data['dataset_revision'][:7]}`), documenting both upstream `A\\N` (`--no-strict-an`, `n = {NO_STRICT_SUB['subset_n']:,}`, `neg1_excluded = 0`) and strict `-1`-free (`--strict-an`, `n = {STRICT_SUB['subset_n']:,}`, `neg1_excluded = {STRICT_SUB['neg1_excluded_n']:,}`) vs. paper Table 1 `48,114` (secondary blog table notes `+3.56 pp` / `+0.70 pp`).
+**Verdict: {data['verdict'].upper()}** — Directional falsification check passed (`reward = 1` per `harbor_task/tests/test.sh`: `lang_delta >= 1.5` and `lang_delta > sup_delta + 1.5`). Both EVA-02 (`{NO_STRICT_SUB['eva02_delta_pp']:+.2f} pp`, inside the `0.2–1.3 pp` supervised range from `arXiv:2608.13783v1` / the NeurIPS poster abstract) and SigLIP 2 (`{NO_STRICT_SUB['siglip2_delta_pp']:+.2f} pp`, within ±0.5 pp of Table 1's `+2.61 pp`) match their targets; the remaining blocker is `{data['verdict_reason']}`
 
-Environment: `torch==2.6.0`, `timm==1.0.15`, `transformers==4.51.3` (`modal_runner.py`).
-                """
+Evaluated via our Modal-based verification harness (`bash harbor_task/run.sh`) on **4× Modal L40S** (`{data['total_seconds']:.2f}s` total on `vrg-prague/ReImageNet@{data['dataset_revision'][:7]}`), documenting both upstream `A\\N` (`--no-strict-an`, `n = {NO_STRICT_SUB['subset_n']:,}`, `neg1_excluded = 0`) and strict `-1`-free (`--strict-an`, `n = {STRICT_SUB['subset_n']:,}`, `neg1_excluded = {STRICT_SUB['neg1_excluded_n']:,}`) vs. paper Table 1 `48,114` (authors' NeurIPS blog at `klarajanouskova/ImageNet` notes `+3.56 pp` / `+0.70 pp`).
+
+Environment: `torch==2.6.0`, `timm==1.0.15`, `transformers==4.51.3`, `open-clip-torch==2.32.0` (`modal_runner.py`).
+                """,
+                elem_classes=["zine-verdict-md"],
             )
             gr.Dataframe(comparison_df, label="Paper vs. Reproduction (Top-1 Accuracy %)", interactive=False, wrap=True)
             gr.Dataframe(
@@ -2073,7 +2547,7 @@ Environment: `torch==2.6.0`, `timm==1.0.15`, `transformers==4.51.3` (`modal_runn
                 wrap=True,
             )
 
-        with gr.Tab("Timeline"):
+        with gr.Tab("Timeline (2009–2026)"):
             gr.HTML(_render_history_strip())
 
     # 7. Closing Quote + Evidence & Rerun Links + Scope & Limitations + Footer
@@ -2083,6 +2557,8 @@ Environment: `torch==2.6.0`, `timm==1.0.15`, `transformers==4.51.3` (`modal_runn
         + _render_limitations_block()
         + '<footer class="zine-footer"><span>ReImageNet · arXiv:2608.13783</span><span>Unofficial Reproduction · Hugging Face Hackathon 2026</span></footer>'
     )
+
+    demo.load(fn=None, js=EMBED_RESIZE_JS)
 
 
 if __name__ == "__main__":

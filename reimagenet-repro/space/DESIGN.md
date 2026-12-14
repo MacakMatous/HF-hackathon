@@ -36,7 +36,7 @@
 - **Display / Ribbon Banners / Headings:** `"DIN Condensed", "Barlow Condensed", "Oswald", "Arial Narrow", "Helvetica Neue", sans-serif` (`--kb-display`), uppercase, bold (`700`–`800`), tight tracking (`0.04em`–`0.06em`).
 - **Editorial / Personal Note / Quote:** `Georgia, "Times New Roman", serif` for warm, readable storytelling and pull-quotes.
 - **Body & UI Controls:** `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`, `14px`–`15px`, `#181517` or `#433C35`.
-- **Tabular Numbers / Class IDs / Code:** `ui-monospace, SFMono-Regular, Menlo, monospace` (`#730`, `+1.99 pp`, `48,484`).
+- **Tabular Numbers / Class IDs / Code:** `ui-monospace, SFMono-Regular, Menlo, monospace` (`#730`, `+2.89 pp`, `47,979`).
 
 ---
 
@@ -65,11 +65,11 @@
      3. *Cow on a Beach* (same cow, failed when background changed)
      4. *Re-Grading the Exam* (7 trained annotators + MLLM/detector check across `50,000` photos)
 3. **The Paper & Personal Note**
-   - Warm Parchment (`#CFC6A8`) editorial card with Georgia serif body explaining the author's initial confusion on Modal (`SigLIP 2 +1.99 pp` vs. `EVA-02 -0.61 pp`) and why locking the model while flipping the key made it click.
+   - Warm Parchment (`#CFC6A8`) editorial card with Georgia serif body explaining how text lowercasing + 80-template prompting and subset filtering (`--no-strict-an` vs. `--strict-an`) affect the evaluation, and why locking the model while flipping the key made it click.
 4. **Same Data, Two Architectures (Illustrated Flow + Results)**
-   - Kubašta-style SVG flow diagram showing **one shared input (`48,484` images)** branching into two distinct model tracks:
-     - **Cobalt Blue (`#1477CB`) Track:** `SigLIP 2 SO400M` (Zero-Shot / Language-Supervised) → `73.64% → 75.63%` (`+1.99 pp`).
-     - **Terracotta/Umber Track:** `EVA-02-Large` (ImageNet-Supervised) → `91.25% → 90.64%` (`-0.61 pp`).
+   - Kubašta-style SVG flow diagram showing **one shared input (`47,979` images)** branching into two distinct model tracks:
+     - **Cobalt Blue (`#1477CB`) Track:** `SigLIP 2 SO400M` (Zero-Shot / Language-Supervised, 80 lowercased prompts) → `81.74% → 84.63%` (`+2.89 pp`).
+     - **Terracotta/Umber Track:** `EVA-02-Large` (ImageNet-Supervised) → `91.39% → 91.80%` (`+0.41 pp`).
    - Collapsible/tabbed full dataset comparison table & sample disagreements.
 5. **Closing Section — Quote, History, "What I Left Out", & Disclaimer**
    - Editorial pull-quote in `Georgia` serif: *"ImageNet gave vision researchers a shared exam. ReImageNet asks whether the answer key was complete."*

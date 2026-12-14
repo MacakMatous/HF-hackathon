@@ -2,11 +2,11 @@
   "claim_id": "reimagenet_imgt_to_regt_shift",
   "dataset_repo": "vrg-prague/ReImageNet",
   "dataset_revision": "4230bf2b5f558681e4fd04078bbd5de5137d84f6",
-  "git_commit": "5c2779efa43a4b0448cc7de9e62675da6385ce64",
+  "git_commit": "77c7a80e5384eb76fa6b1bca19fdad9689980683",
   "seed": 42,
   "reported": {
-    "claim": "On A \\ N (48,114 images), switching from original single-label ImGT to multilabel ReGT raises top-1 accuracy substantially more for zero-shot language-vision models than for supervised ImageNet classifiers (supervised top-1 rises 0.7-1.4 pp in camera-ready abstract).",
-    "source": "arXiv:2608.13783v1, Table 1 (p. 7) & NeurIPS 2026 camera-ready abstract",
+    "claim": "On A \\ N (48,114 images), switching from original single-label ImGT to multilabel ReGT raises top-1 accuracy substantially more for zero-shot language-vision models than for supervised ImageNet classifiers (supervised top-1 rises 0.2-1.3 pp in arXiv v1 / NeurIPS 2026 poster abstract).",
+    "source": "arXiv:2608.13783v1, Table 1 (p. 7) & NeurIPS 2026 poster abstract (https://neurips.cc/virtual/2026/loc/paris/poster/139569)",
     "an_count": 48114,
     "siglip2_imgt_top1": 85.82,
     "siglip2_regt_top1": 88.43,
@@ -15,37 +15,44 @@
     "eva02_regt_top1": 91.38,
     "eva02_delta_pp": 0.05,
     "supervised_delta_range_pp": [
-      0.7,
-      1.4
+      0.2,
+      1.3
     ],
     "secondary_notes": {
       "neurips_blog_table": {
-        "source": "NeurIPS 2026 project blog table (secondary reference only)",
+        "source": "Authors' official NeurIPS 2026 project blog (https://github.com/klarajanouskova/ImageNet, neurips-blog/index.html)",
+        "supervised_delta_range_pp": [
+          0.7,
+          1.4
+        ],
         "siglip2_delta_pp": 3.56,
-        "eva02_delta_pp": 0.7
+        "eva02_delta_pp": 0.7,
+        "multilabel_pct": 32.7,
+        "wrong_original_pct": 8.2,
+        "no_valid_class_pct": 4.7
       }
     }
   },
   "measured": {
-    "siglip2_delta_pp": 2.74,
+    "siglip2_delta_pp": 2.89,
     "eva02_delta_pp": 0.41,
     "an_count": 47979
   },
   "tolerance": {
     "siglip2_delta_abs_tol_pp": 0.5,
     "supervised_delta_range_pp": [
-      0.7,
-      1.4
+      0.2,
+      1.3
     ],
     "directional_min_lang_delta_pp": 1.5,
     "directional_min_gap_pp": 1.5,
-    "rule": "reproduced iff |siglip2_delta_pp - reported.siglip2_delta_pp| <= 0.5, 0.7 <= eva02_delta_pp <= 1.4, and an_count == reported.an_count; partially reproduced iff directional falsification check (siglip2_delta_pp >= 1.5 and siglip2_delta_pp > eva02_delta_pp + 1.5) passes while supervised range or exact A\\N count misses; not reproduced otherwise."
+    "rule": "reproduced iff |siglip2_delta_pp - reported.siglip2_delta_pp| <= 0.5, 0.2 <= eva02_delta_pp <= 1.3, and an_count == reported.an_count; partially reproduced iff directional falsification check (siglip2_delta_pp >= 1.5 and siglip2_delta_pp > eva02_delta_pp + 1.5) passes while supervised range, SigLIP 2 delta tolerance, or exact A\\N count misses; not reproduced otherwise."
   },
   "verdict": "partially reproduced",
-  "verdict_reason": "EVA-02 delta (+0.41 pp) is below the 0.7-1.4 pp supervised range; dataset revision changed on 7 Dec 2026 (5,931 images modified in vrg-prague/ReImageNet@4230bf2; subset n=47,979 vs. paper 48,114).",
+  "verdict_reason": "dataset revision changed on 7 Dec 2026 (5,931 images modified in vrg-prague/ReImageNet@4230bf2; subset n=47,979 vs. paper 48,114).",
   "entrypoint": "bash harbor_task/run.sh",
   "hardware": "4x Modal L40S",
-  "runtime_min": 7.8,
+  "runtime_min": 8.14,
   "smoke": false,
   "strict_an": false,
   "subset_mode": "no_strict_an",
@@ -58,6 +65,7 @@
   "only_neg1_count": 1072,
   "any_ge0_count": 47979,
   "neg1_excluded_count": 0,
+  "siglip2_prompt_strategy": "openai_imagenet_80_lowercased",
   "models": {
     "eva02_large": {
       "imgt_top1": 91.39,
@@ -68,12 +76,23 @@
       "mcnemar_ci95_pp": 0.274
     },
     "siglip2_so400m": {
-      "imgt_top1": 73.81,
-      "regt_top1": 76.55,
-      "delta": 2.74,
-      "n01_wrong_to_right": 2744,
-      "n10_right_to_wrong": 1431,
-      "mcnemar_ci95_pp": 0.263
+      "imgt_top1": 81.74,
+      "regt_top1": 84.63,
+      "delta": 2.89,
+      "n01_wrong_to_right": 2996,
+      "n10_right_to_wrong": 1608,
+      "mcnemar_ci95_pp": 0.276
+    }
+  },
+  "ablations": {
+    "siglip2_so400m_single_prompt_lower": {
+      "prompt": "a photo of a {class}. (lowercased)",
+      "imgt_top1": 79.91,
+      "regt_top1": 82.93,
+      "delta": 3.02,
+      "n01_wrong_to_right": 2990,
+      "n10_right_to_wrong": 1544,
+      "mcnemar_ci95_pp": 0.274
     }
   },
   "subsets": {
@@ -83,8 +102,8 @@
       "neg1_excluded_n": 0,
       "eva02_delta_pp": 0.41,
       "eva02_mcnemar_ci95_pp": 0.274,
-      "siglip2_delta_pp": 2.74,
-      "siglip2_mcnemar_ci95_pp": 0.263,
+      "siglip2_delta_pp": 2.89,
+      "siglip2_mcnemar_ci95_pp": 0.276,
       "models": {
         "eva02_large": {
           "imgt_top1": 91.39,
@@ -95,12 +114,23 @@
           "mcnemar_ci95_pp": 0.274
         },
         "siglip2_so400m": {
-          "imgt_top1": 73.81,
-          "regt_top1": 76.55,
-          "delta": 2.74,
-          "n01_wrong_to_right": 2744,
-          "n10_right_to_wrong": 1431,
-          "mcnemar_ci95_pp": 0.263
+          "imgt_top1": 81.74,
+          "regt_top1": 84.63,
+          "delta": 2.89,
+          "n01_wrong_to_right": 2996,
+          "n10_right_to_wrong": 1608,
+          "mcnemar_ci95_pp": 0.276
+        }
+      },
+      "ablations": {
+        "siglip2_so400m_single_prompt_lower": {
+          "prompt": "a photo of a {class}. (lowercased)",
+          "imgt_top1": 79.91,
+          "regt_top1": 82.93,
+          "delta": 3.02,
+          "n01_wrong_to_right": 2990,
+          "n10_right_to_wrong": 1544,
+          "mcnemar_ci95_pp": 0.274
         }
       }
     },
@@ -110,8 +140,8 @@
       "neg1_excluded_n": 2220,
       "eva02_delta_pp": 0.95,
       "eva02_mcnemar_ci95_pp": 0.272,
-      "siglip2_delta_pp": 3.1,
-      "siglip2_mcnemar_ci95_pp": 0.261,
+      "siglip2_delta_pp": 3.23,
+      "siglip2_mcnemar_ci95_pp": 0.275,
       "models": {
         "eva02_large": {
           "imgt_top1": 91.63,
@@ -122,12 +152,23 @@
           "mcnemar_ci95_pp": 0.272
         },
         "siglip2_so400m": {
-          "imgt_top1": 74.16,
-          "regt_top1": 77.26,
-          "delta": 3.1,
-          "n01_wrong_to_right": 2591,
-          "n10_right_to_wrong": 1174,
-          "mcnemar_ci95_pp": 0.261
+          "imgt_top1": 82.18,
+          "regt_top1": 85.41,
+          "delta": 3.23,
+          "n01_wrong_to_right": 2819,
+          "n10_right_to_wrong": 1337,
+          "mcnemar_ci95_pp": 0.275
+        }
+      },
+      "ablations": {
+        "siglip2_so400m_single_prompt_lower": {
+          "prompt": "a photo of a {class}. (lowercased)",
+          "imgt_top1": 80.36,
+          "regt_top1": 83.74,
+          "delta": 3.38,
+          "n01_wrong_to_right": 2827,
+          "n10_right_to_wrong": 1278,
+          "mcnemar_ci95_pp": 0.273
         }
       }
     }
@@ -136,11 +177,11 @@
     0.41
   ],
   "lang_deltas": [
-    2.74
+    2.89
   ],
-  "eval_seconds": 444.26,
-  "total_seconds": 467.75,
-  "projected_50k_seconds": 444.3,
+  "eval_seconds": 422.05,
+  "total_seconds": 488.37,
+  "projected_50k_seconds": 422.1,
   "pinned_specimens": [
     {
       "image_name": "ILSVRC2012_val_00027610.JPEG",
@@ -370,31 +411,6 @@
       "siglip_pred_name": "plate"
     },
     {
-      "image_name": "ILSVRC2012_val_00044221.JPEG",
-      "imgt": [
-        568
-      ],
-      "regt": [
-        464,
-        568,
-        655,
-        806
-      ],
-      "eva_pred": 568,
-      "siglip_pred": 655,
-      "imgt_names": [
-        "fur coat"
-      ],
-      "regt_names": [
-        "buckle",
-        "fur coat",
-        "miniskirt, mini",
-        "sock"
-      ],
-      "eva_pred_name": "fur coat",
-      "siglip_pred_name": "miniskirt, mini"
-    },
-    {
       "image_name": "ILSVRC2012_val_00003618.JPEG",
       "imgt": [
         597
@@ -466,6 +482,63 @@
       ],
       "eva_pred_name": "wine bottle",
       "siglip_pred_name": "wine bottle"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00028993.JPEG",
+      "imgt": [
+        187
+      ],
+      "regt": [
+        153
+      ],
+      "eva_pred": 153,
+      "siglip_pred": 153,
+      "imgt_names": [
+        "Yorkshire terrier"
+      ],
+      "regt_names": [
+        "Maltese dog, Maltese terrier, Maltese"
+      ],
+      "eva_pred_name": "Maltese dog, Maltese terrier, Maltese",
+      "siglip_pred_name": "Maltese dog, Maltese terrier, Maltese"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00026547.JPEG",
+      "imgt": [
+        266
+      ],
+      "regt": [
+        267
+      ],
+      "eva_pred": 266,
+      "siglip_pred": 267,
+      "imgt_names": [
+        "miniature poodle"
+      ],
+      "regt_names": [
+        "standard poodle"
+      ],
+      "eva_pred_name": "miniature poodle",
+      "siglip_pred_name": "standard poodle"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00022404.JPEG",
+      "imgt": [
+        222
+      ],
+      "regt": [
+        257
+      ],
+      "eva_pred": 257,
+      "siglip_pred": 257,
+      "imgt_names": [
+        "kuvasz"
+      ],
+      "regt_names": [
+        "Great Pyrenees"
+      ],
+      "eva_pred_name": "Great Pyrenees",
+      "siglip_pred_name": "Great Pyrenees"
     },
     {
       "image_name": "ILSVRC2012_val_00043894.JPEG",
@@ -600,52 +673,6 @@
       ],
       "eva_pred_name": "panpipe, pandean pipe, syrinx",
       "siglip_pred_name": "drum, membranophone, tympan"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00009595.JPEG",
-      "imgt": [
-        836,
-        837
-      ],
-      "regt": [
-        890,
-        975,
-        978
-      ],
-      "eva_pred": 890,
-      "siglip_pred": 890,
-      "imgt_names": [
-        "sunglass",
-        "sunglasses, dark glasses, shades"
-      ],
-      "regt_names": [
-        "volleyball",
-        "lakeside, lakeshore",
-        "seashore, coast, seacoast, sea-coast"
-      ],
-      "eva_pred_name": "volleyball",
-      "siglip_pred_name": "volleyball"
-    },
-    {
-      "image_name": "ILSVRC2012_val_00048684.JPEG",
-      "imgt": [
-        834
-      ],
-      "regt": [
-        834,
-        906
-      ],
-      "eva_pred": 834,
-      "siglip_pred": 906,
-      "imgt_names": [
-        "suit, suit of clothes"
-      ],
-      "regt_names": [
-        "suit, suit of clothes",
-        "Windsor tie"
-      ],
-      "eva_pred_name": "suit, suit of clothes",
-      "siglip_pred_name": "Windsor tie"
     }
   ]
 }

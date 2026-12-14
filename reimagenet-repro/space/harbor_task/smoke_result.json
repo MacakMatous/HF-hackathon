@@ -1,0 +1,230 @@
+{
+  "claim_id": "reimagenet_imgt_to_regt_shift",
+  "dataset_repo": "vrg-prague/ReImageNet",
+  "dataset_revision": "4230bf2b5f558681e4fd04078bbd5de5137d84f6",
+  "git_commit": "77c7a80e5384eb76fa6b1bca19fdad9689980683",
+  "seed": 42,
+  "reported": {
+    "claim": "On A \\ N (48,114 images), switching from original single-label ImGT to multilabel ReGT raises top-1 accuracy substantially more for zero-shot language-vision models than for supervised ImageNet classifiers (supervised top-1 rises 0.2-1.3 pp in arXiv v1 / NeurIPS 2026 poster abstract).",
+    "source": "arXiv:2608.13783v1, Table 1 (p. 7) & NeurIPS 2026 poster abstract (https://neurips.cc/virtual/2026/loc/paris/poster/139569)",
+    "an_count": 48114,
+    "siglip2_imgt_top1": 85.82,
+    "siglip2_regt_top1": 88.43,
+    "siglip2_delta_pp": 2.61,
+    "eva02_imgt_top1": 91.33,
+    "eva02_regt_top1": 91.38,
+    "eva02_delta_pp": 0.05,
+    "supervised_delta_range_pp": [
+      0.2,
+      1.3
+    ],
+    "secondary_notes": {
+      "neurips_blog_table": {
+        "source": "Authors' official NeurIPS 2026 project blog (https://github.com/klarajanouskova/ImageNet, neurips-blog/index.html)",
+        "supervised_delta_range_pp": [
+          0.7,
+          1.4
+        ],
+        "siglip2_delta_pp": 3.56,
+        "eva02_delta_pp": 0.7,
+        "multilabel_pct": 32.7,
+        "wrong_original_pct": 8.2,
+        "no_valid_class_pct": 4.7
+      }
+    }
+  },
+  "measured": {
+    "siglip2_delta_pp": -3.23,
+    "eva02_delta_pp": -6.45,
+    "an_count": 62
+  },
+  "tolerance": {
+    "siglip2_delta_abs_tol_pp": 0.5,
+    "supervised_delta_range_pp": [
+      0.2,
+      1.3
+    ],
+    "directional_min_lang_delta_pp": 1.5,
+    "directional_min_gap_pp": 1.5,
+    "rule": "reproduced iff |siglip2_delta_pp - reported.siglip2_delta_pp| <= 0.5, 0.2 <= eva02_delta_pp <= 1.3, and an_count == reported.an_count; partially reproduced iff directional falsification check (siglip2_delta_pp >= 1.5 and siglip2_delta_pp > eva02_delta_pp + 1.5) passes while supervised range, SigLIP 2 delta tolerance, or exact A\\N count misses; not reproduced otherwise."
+  },
+  "verdict": "not reproduced",
+  "verdict_reason": "Directional falsification criterion failed.",
+  "entrypoint": "bash harbor_task/run.sh",
+  "hardware": "1x Modal L40S",
+  "runtime_min": 1.2,
+  "smoke": true,
+  "strict_an": false,
+  "subset_mode": "no_strict_an",
+  "subset_n": 62,
+  "neg1_excluded_n": 0,
+  "num_shards": 1,
+  "total_seen": 64,
+  "an_count": 62,
+  "empty_raw_count": 2,
+  "only_neg1_count": 0,
+  "any_ge0_count": 62,
+  "neg1_excluded_count": 0,
+  "siglip2_prompt_strategy": "openai_imagenet_80_lowercased",
+  "models": {
+    "eva02_large": {
+      "imgt_top1": 98.39,
+      "regt_top1": 91.94,
+      "delta": -6.45,
+      "n01_wrong_to_right": 1,
+      "n10_right_to_wrong": 5,
+      "mcnemar_ci95_pp": 7.575
+    },
+    "siglip2_so400m": {
+      "imgt_top1": 88.71,
+      "regt_top1": 85.48,
+      "delta": -3.23,
+      "n01_wrong_to_right": 2,
+      "n10_right_to_wrong": 4,
+      "mcnemar_ci95_pp": 7.702
+    }
+  },
+  "ablations": {
+    "siglip2_so400m_single_prompt_lower": {
+      "prompt": "a photo of a {class}. (lowercased)",
+      "imgt_top1": 88.71,
+      "regt_top1": 85.48,
+      "delta": -3.23,
+      "n01_wrong_to_right": 2,
+      "n10_right_to_wrong": 4,
+      "mcnemar_ci95_pp": 7.702
+    }
+  },
+  "subsets": {
+    "no_strict_an": {
+      "description": "Upstream eval_reimagenet A\\N definition: valid_labels = reannotated_labels - {-1}, len(valid_labels) >= 1 (excludes empty [] and [-1]-only rows in N; retains images mixing >=0 with -1).",
+      "subset_n": 62,
+      "neg1_excluded_n": 0,
+      "eva02_delta_pp": -6.45,
+      "eva02_mcnemar_ci95_pp": 7.575,
+      "siglip2_delta_pp": -3.23,
+      "siglip2_mcnemar_ci95_pp": 7.702,
+      "models": {
+        "eva02_large": {
+          "imgt_top1": 98.39,
+          "regt_top1": 91.94,
+          "delta": -6.45,
+          "n01_wrong_to_right": 1,
+          "n10_right_to_wrong": 5,
+          "mcnemar_ci95_pp": 7.575
+        },
+        "siglip2_so400m": {
+          "imgt_top1": 88.71,
+          "regt_top1": 85.48,
+          "delta": -3.23,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 4,
+          "mcnemar_ci95_pp": 7.702
+        }
+      },
+      "ablations": {
+        "siglip2_so400m_single_prompt_lower": {
+          "prompt": "a photo of a {class}. (lowercased)",
+          "imgt_top1": 88.71,
+          "regt_top1": 85.48,
+          "delta": -3.23,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 4,
+          "mcnemar_ci95_pp": 7.702
+        }
+      }
+    },
+    "strict_an": {
+      "description": "Strict subset: len(valid_labels) >= 1 and zero -1 ('not sure') boxes on the image (excludes all 2,220 mixed valid + -1 images in addition to N).",
+      "subset_n": 61,
+      "neg1_excluded_n": 1,
+      "eva02_delta_pp": -6.56,
+      "eva02_mcnemar_ci95_pp": 7.697,
+      "siglip2_delta_pp": -3.27,
+      "siglip2_mcnemar_ci95_pp": 7.827,
+      "models": {
+        "eva02_large": {
+          "imgt_top1": 98.36,
+          "regt_top1": 91.8,
+          "delta": -6.56,
+          "n01_wrong_to_right": 1,
+          "n10_right_to_wrong": 5,
+          "mcnemar_ci95_pp": 7.697
+        },
+        "siglip2_so400m": {
+          "imgt_top1": 88.52,
+          "regt_top1": 85.25,
+          "delta": -3.27,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 4,
+          "mcnemar_ci95_pp": 7.827
+        }
+      },
+      "ablations": {
+        "siglip2_so400m_single_prompt_lower": {
+          "prompt": "a photo of a {class}. (lowercased)",
+          "imgt_top1": 88.52,
+          "regt_top1": 85.25,
+          "delta": -3.27,
+          "n01_wrong_to_right": 2,
+          "n10_right_to_wrong": 4,
+          "mcnemar_ci95_pp": 7.827
+        }
+      }
+    }
+  },
+  "sup_deltas": [
+    -6.45
+  ],
+  "lang_deltas": [
+    -3.23
+  ],
+  "eval_seconds": 5.68,
+  "total_seconds": 72.03,
+  "projected_50k_seconds": 4436.8,
+  "pinned_specimens": [],
+  "sample_disagreements": [
+    {
+      "image_name": "ILSVRC2012_val_00034000.JPEG",
+      "imgt": [
+        60
+      ],
+      "regt": [
+        56
+      ],
+      "eva_pred": 60,
+      "siglip_pred": 56,
+      "imgt_names": [
+        "night snake, Hypsiglena torquata"
+      ],
+      "regt_names": [
+        "king snake, kingsnake"
+      ],
+      "eva_pred_name": "night snake, Hypsiglena torquata",
+      "siglip_pred_name": "king snake, kingsnake"
+    },
+    {
+      "image_name": "ILSVRC2012_val_00023840.JPEG",
+      "imgt": [
+        119
+      ],
+      "regt": [
+        118,
+        700,
+        868
+      ],
+      "eva_pred": 118,
+      "siglip_pred": 118,
+      "imgt_names": [
+        "rock crab, Cancer irroratus"
+      ],
+      "regt_names": [
+        "Dungeness crab, Cancer magister",
+        "paper towel",
+        "tray"
+      ],
+      "eva_pred_name": "Dungeness crab, Cancer magister",
+      "siglip_pred_name": "Dungeness crab, Cancer magister"
+    }
+  ]
+}

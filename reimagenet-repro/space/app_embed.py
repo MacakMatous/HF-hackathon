@@ -1,7 +1,7 @@
 import gradio as gr
 
 EXPLAINER_URL = (
-    "https://neurips-2026-mlintern-repro-reimagenet-2608-13783-explainer.hf.space"
+    "https://neurips-2026-mlintern-repro-reimagenet-2608-1378-9cdcef0.static.hf.space"
 )
 
 CSS = """
