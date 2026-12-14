@@ -39,10 +39,10 @@
     .shell {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 6px 18px 8px;
+      padding: 16px 20px 24px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 20px;
     }
 
     /* Header */
@@ -120,19 +120,19 @@
     /* Main 3-Column Interactive Stage */
     .stage {
       display: grid;
-      grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr) minmax(0, 1fr);
-      gap: 14px;
-      align-items: start;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
     }
     .card {
       background: var(--cream);
       border: var(--border);
       border-radius: 12px;
       box-shadow: var(--shadow);
-      padding: 7px 13px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 10px;
     }
     .card-kicker {
       font-family: var(--font-mono);
@@ -145,12 +145,13 @@
 
     .photo-frame {
       position: relative;
+      width: 100%;
       border: 1.5px solid var(--ink);
       border-radius: 10px;
       overflow: hidden;
       background: var(--paper);
       aspect-ratio: 16 / 10;
-      max-height: 144px;
+      max-height: 240px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -177,7 +178,27 @@
       line-height: 1.25;
     }
 
-    /* Free-Text Quiz Row */
+    /* Single One-Click Obvious Suggestion + Free-Text Quiz Row */
+    .quick-suggest-row {
+      display: flex;
+    }
+    .btn-suggest {
+      width: 100%;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 12px;
+      border: var(--border);
+      border-radius: 8px;
+      background: var(--mustard);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      text-align: center;
+    }
+    .btn-suggest:hover { background: #C49B34; }
     .quiz-row {
       display: flex;
       flex-wrap: wrap;
@@ -353,10 +374,9 @@
 
     .stamp-wrap {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
       background: var(--paper);
       border: 1.5px solid var(--ink);
       border-radius: 10px;
@@ -399,11 +419,13 @@
       border: 1.5px solid var(--ink);
     }
 
-    .stamp-meta {
+    .stamp-row {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      align-items: flex-start;
+      gap: 6px;
     }
+    .flip-arrow[hidden] { display: none; }
     .stamp-subject {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -448,12 +470,11 @@
       border: 0;
     }
 
-    /* Bottom Zoomed Chart + Drawers Strip */
+    /* Bottom Dot-Plot Chart + Full-Width Sources Strip */
     .bottom-strip {
       display: grid;
-      grid-template-columns: minmax(0, 2.1fr) minmax(0, 0.9fr);
-      gap: 12px;
-      align-items: start;
+      grid-template-columns: 1fr;
+      gap: 16px;
     }
     .chart-head-row {
       display: flex;
@@ -482,6 +503,121 @@
       font-weight: 700;
       color: var(--ink);
       text-align: center;
+    }
+    .dp-toggle-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 4px 0 6px;
+    }
+    .dp-toggle-btn {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .dp-toggle-btn[aria-pressed="true"] {
+      background: #E2CF47;
+      box-shadow: inset 0 0 0 1px var(--ink);
+    }
+    .dp-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 2px 0 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .dp-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dp-plot {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .dp-plot svg {
+      display: block;
+      width: 100%;
+      min-width: 480px;
+      height: auto;
+    }
+    .dp-status {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(24, 21, 23, 0.25);
+    }
+    .dp-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .dp-status-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .dp-status-icon.ok {
+      background: #E6F2DC;
+      color: #2B5E16;
+      border: 1.5px solid #2B5E16;
+    }
+    .dp-status-icon.warn {
+      background: #FBE9D7;
+      color: #9A4212;
+      border: 1.5px solid #9A4212;
+    }
+    .dp-status-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .next-spec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(24, 21, 23, 0.25);
+    }
+    .next-spec-progress {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .next-spec-btn {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: #E2CF47;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .next-spec-btn:hover {
+      background: #D9C435;
     }
     .chart-top-legend {
       display: flex;
@@ -709,8 +845,17 @@
     .drawer-actions {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+    }
+    .drawer-links-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 768px) {
+      .drawer-links-grid {
+        grid-template-columns: 1fr;
+      }
     }
     .btn-secondary {
       min-height: 44px;
@@ -789,7 +934,8 @@
     @media (max-width: 920px) {
       .stage { grid-template-columns: 1fr; }
       .bottom-strip { grid-template-columns: 1fr; }
-      .photo-frame { max-height: 220px; }
+      .bottom-strip > :first-child { grid-column: auto; }
+      .photo-frame { max-height: 240px; }
     }
     @media (max-width: 680px) {
       .shell { padding: 12px 12px 22px; }
@@ -838,10 +984,13 @@
     </header>
 
     <section class="stage" aria-label="Interactive key-flip explorer">
-      <!-- Step 1: Photo + Free-Text Guess -->
+      <!-- Step 1: Photo + One-Click Suggestion + Optional Free-Text Guess -->
       <article class="card">
         <span class="card-kicker">1. Guess What Is In Frame</span>
         <div class="photo-frame" id="photoFrame"></div>
+        <div class="quick-suggest-row" id="quickSuggestRow">
+          <button class="btn-suggest" id="quickSuggestPrimary" type="button"></button>
+        </div>
         <div class="quiz-row">
           <input class="quiz-input" id="guessInput" type="text" placeholder="Or type your own label..." aria-label="Your guess for this specimen" />
           <button class="btn-primary" id="checkBtn" type="button">Check</button>
@@ -876,41 +1025,52 @@
           <button class="key-btn" id="newKeyBtn" type="button" aria-pressed="false" disabled>New Key (2026)</button>
         </div>
         <div class="stamp-wrap">
-          <div class="stamp-meta">
-            <span class="stamp-subject" id="stampSubject">Frozen model grade</span>
+          <span class="stamp-subject" id="stampSubject">Frozen model grade</span>
+          <div class="stamp-row">
             <div class="stamp neutral" id="verdictStamp">LOCKED</div>
+            <span class="flip-arrow" id="flipBadge" hidden></span>
           </div>
-          <span class="flip-arrow" id="flipBadge" hidden></span>
         </div>
         <div class="accepted-box">
           <strong id="acceptedTitle">Accepted Labels</strong>
           <span id="acceptedLabels"></span>
         </div>
         <p class="key-status-note" id="keyStatusNote"></p>
+        <div class="next-spec-row" id="nextSpecRow">
+          <span class="next-spec-progress" id="nextSpecProgress">0 / 4 specimens flipped</span>
+          <button class="next-spec-btn" id="nextSpecBtn" type="button" hidden>Next specimen →</button>
+        </div>
       </article>
     </section>
 
     <section class="bottom-strip" aria-label="Aggregate impact and companion links">
       <div class="card">
         <div class="chart-head-row">
-          <span class="card-kicker" id="chartKicker">5. Aggregate Accuracy Change (Locked)</span>
-          <span class="verdict-pill" id="verdictPill" hidden>Verdict: <strong id="computedVerdict"></strong></span>
+          <span class="card-kicker" id="chartKicker">5. Aggregate Accuracy Gain (47,979 Photos · 4× Modal L40S · 7.8 min)</span>
+          <span class="verdict-pill" id="verdictPill">Verdict: <strong id="computedVerdict"></strong></span>
         </div>
-        <div class="chart-gate" id="chartGate" role="status">
-          Step 5 locked: submit a guess (or click Reveal) and toggle New Key (2026) above to unlock the aggregate accuracy chart &amp; rerun totals.
-        </div>
-        <div id="chartContent" hidden>
-          <div class="chart-top-legend" aria-label="Chart symbol key">
-            <span class="leg-item"><span class="sym-circle" aria-hidden="true"></span>Old answer key (2009)</span>
-            <span class="leg-item"><span class="sym-diamond" aria-hidden="true"></span>New answer key (2026)</span>
-            <span class="leg-item"><span class="sym-hollow-sq" aria-hidden="true"></span>Paper shift target (arXiv Table 1)</span>
+        <div id="chartContent">
+          <div class="dp-toggle-row" role="group" aria-label="Photo set">
+            <button class="dp-toggle-btn" id="dpBtnFull" type="button" aria-pressed="true">All 47,979 photos</button>
+            <button class="dp-toggle-btn" id="dpBtnStrict" type="button" aria-pressed="false">Strict subset, 45,759 photos</button>
           </div>
-          <div class="zm-col-headers" aria-hidden="true">
-            <span>Model</span>
-            <span>Zoomed top-1 accuracy scale (each row zoomed to show shift)</span>
-            <span>Accuracy change</span>
+          <div class="dp-legend" aria-label="Chart symbol key">
+            <span class="dp-leg-item">
+              <svg width="26" height="14" aria-hidden="true">
+                <line x1="1" x2="25" y1="7" y2="7" stroke="#1477CB" stroke-width="2"></line>
+                <circle cx="13" cy="7" r="5" fill="#1477CB"></circle>
+              </svg>
+              Our gain, with the reported ± interval
+            </span>
+            <span class="dp-leg-item">
+              <svg width="14" height="14" aria-hidden="true">
+                <rect x="2" y="2" width="10" height="10" fill="#FCFCFB" stroke="#433C35" stroke-width="2"></rect>
+              </svg>
+              Paper's reported gain (arXiv Table 1)
+            </span>
           </div>
-          <div class="dumbbell-list" id="dumbbellRows"></div>
+          <div class="dp-plot" id="dotPlot"></div>
+          <div class="dp-status" id="dotPlotStatus"></div>
           <p class="chart-notes" id="chartNotes"></p>
           <table class="sr-only" aria-label="Measured accuracy under 2009 versus 2026 answer keys">
             <caption>Top-1 accuracy across 47,979 ImageNet-1k validation photos with at least one valid object (4× Modal L40S, 7.8 minutes)</caption>
@@ -932,18 +1092,20 @@
 
       <div class="card drawer-actions">
         <span class="card-kicker">Go Deeper &amp; Sources</span>
-        <button class="btn-secondary" id="openWhyBtn" type="button">
-          <span>Scope, limits &amp; why the 2009 key missed</span>
-          <span>Open ↗</span>
-        </button>
-        <a class="btn-secondary" href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-repro" target="_blank" rel="noopener">
-          <span>Companion Repro Space (tables &amp; subsets)</span>
-          <span>Space ↗</span>
-        </a>
-        <a class="btn-secondary" href="https://www.image-net.org/" target="_blank" rel="noopener">
-          <span>Official ImageNet Images (licensing)</span>
-          <span>Site ↗</span>
-        </a>
+        <div class="drawer-links-grid">
+          <button class="btn-secondary" id="openWhyBtn" type="button">
+            <span>Scope, limits &amp; why the 2009 key missed</span>
+            <span>Open ↗</span>
+          </button>
+          <a class="btn-secondary" href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/reimagenet-2608-13783-repro" target="_blank" rel="noopener">
+            <span>Companion Repro Space (tables &amp; subsets)</span>
+            <span>Space ↗</span>
+          </a>
+          <a class="btn-secondary" href="https://www.image-net.org/" target="_blank" rel="noopener">
+            <span>Official ImageNet Images (licensing)</span>
+            <span>Site ↗</span>
+          </a>
+        </div>
       </div>
     </section>
   </main>
@@ -1038,80 +1200,85 @@
       return dirOk ? "partially reproduced" : "not reproduced";
     }
 
-    function renderChart() {
+    let activeChartSubset = "full";
+
+    function renderChart(subsetKey = activeChartSubset) {
+      activeChartSubset = subsetKey;
       const d = RESULTS_DATA;
       const verdict = evaluateVerdict(d);
       document.getElementById("dialogVerdict").textContent = verdict;
       document.getElementById("computedVerdict").textContent = verdict;
+      const activeN = subsetKey === "strict" ? d.strict_an_count : d.an_count;
       document.getElementById("chartKicker").textContent =
-        `5. Accuracy Change (${d.an_count.toLocaleString("en-US")} Photos · ${d.hardware} · ${d.runtime_min.toFixed(1)} min)`;
+        `5. Aggregate Accuracy Gain (${activeN.toLocaleString("en-US")} Photos · ${d.hardware} · ${d.runtime_min.toFixed(1)} min)`;
 
-      const rowsEl = document.getElementById("dumbbellRows");
+      const L = 175, W = 475, MAX = 3.5, Y = [56, 126], AX = 170;
+      const X = (v) => L + (v * W) / MAX;
+
+      const sig = d.rows[0];
+      const eva = d.rows[1];
+      const plotRows = subsetKey === "strict"
+        ? [
+            { n: sig.name, s: "zero-shot, single prompt", k: "SigLIP 2", d: sig.strict_delta, h: sig.strict_ci95_pp, p: sig.paper_delta_pp },
+            { n: eva.name, s: "ImageNet-supervised", k: "EVA-02", d: eva.strict_delta, h: eva.strict_ci95_pp, p: eva.paper_delta_pp }
+          ]
+        : [
+            { n: sig.name, s: "zero-shot, single prompt", k: "SigLIP 2", d: sig.delta, h: sig.ci95_pp, p: sig.paper_delta_pp },
+            { n: eva.name, s: "ImageNet-supervised", k: "EVA-02", d: eva.delta, h: eva.ci95_pp, p: eva.paper_delta_pp }
+          ];
+
+      let g = "";
+      for (let t = 0; t <= MAX + 0.001; t += 0.5) {
+        g += `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="26" y2="${AX}" stroke="rgba(24,21,23,0.12)" stroke-width="1"/>`;
+        g += `<text x="${X(t).toFixed(1)}" y="${AX + 17}" text-anchor="middle" fill="#433C35" font-size="12" font-family="ui-monospace, Menlo, monospace">${t.toFixed(t % 1 === 0 ? 0 : 1)}</text>`;
+      }
+      g += `<line x1="${X(0).toFixed(1)}" x2="${X(0).toFixed(1)}" y1="26" y2="${AX}" stroke="#181517" stroke-width="1.5"/>`;
+      g += `<line x1="${L}" x2="${L + W}" y1="${AX}" y2="${AX}" stroke="#181517" stroke-width="1.2"/>`;
+
+      plotRows.forEach((r, i) => {
+        const y = Y[i];
+        const lo = r.d - r.h;
+        const hi = r.d + r.h;
+        g += `<text x="0" y="${y - 2}" fill="#181517" font-size="14" font-weight="700" font-family="system-ui, sans-serif">${r.n}</text>`;
+        g += `<text x="0" y="${y + 15}" fill="#433C35" font-size="12" font-family="system-ui, sans-serif">${r.s}</text>`;
+        g += `<line x1="${X(lo).toFixed(1)}" x2="${X(hi).toFixed(1)}" y1="${y}" y2="${y}" stroke="#1477CB" stroke-width="2.5"/>`;
+        g += `<line x1="${X(lo).toFixed(1)}" x2="${X(lo).toFixed(1)}" y1="${y - 5}" y2="${y + 5}" stroke="#1477CB" stroke-width="2"/>`;
+        g += `<line x1="${X(hi).toFixed(1)}" x2="${X(hi).toFixed(1)}" y1="${y - 5}" y2="${y + 5}" stroke="#1477CB" stroke-width="2"/>`;
+        g += `<rect x="${(X(r.p) - 5).toFixed(1)}" y="${y - 5}" width="10" height="10" fill="#FCFCFB" stroke="#433C35" stroke-width="2"/>`;
+        g += `<circle cx="${X(r.d).toFixed(1)}" cy="${y}" r="6" fill="#1477CB" stroke="#FCFCFB" stroke-width="2"/>`;
+        g += `<text x="${X(r.d).toFixed(1)}" y="${y - 14}" text-anchor="middle" fill="#181517" font-size="13.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+${r.d.toFixed(2)}</text>`;
+        g += `<text x="${X(r.d).toFixed(1)}" y="${y + 24}" text-anchor="middle" fill="#433C35" font-size="11.5" font-family="ui-monospace, Menlo, monospace">${lo.toFixed(2)} to ${hi.toFixed(2)}</text>`;
+      });
+
+      g += `<text x="${(L + W / 2).toFixed(1)}" y="${AX + 38}" text-anchor="middle" fill="#433C35" font-size="12" font-family="system-ui, sans-serif">Gain from switching to the 2026 key (percentage points)</text>`;
+      document.getElementById("dotPlot").innerHTML =
+        `<svg viewBox="0 0 680 220" width="100%" role="img" aria-label="Shared-axis dot plot of accuracy gain with 95% intervals">${g}</svg>`;
+
+      let statusHtml = "";
+      plotRows.forEach((r) => {
+        const lo = r.d - r.h;
+        const hi = r.d + r.h;
+        const inside = r.p >= lo && r.p <= hi;
+        const where = inside ? "inside" : (r.p < lo ? "below" : "above");
+        const badge = inside
+          ? `<span class="dp-status-icon ok" aria-hidden="true">✓</span>`
+          : `<span class="dp-status-icon warn" aria-hidden="true">!</span>`;
+        statusHtml += `<div class="dp-status-row">${badge}<span><strong>${r.k}:</strong> the paper’s +${r.p.toFixed(2)} pp falls ${where} our interval (${lo.toFixed(2)} to ${hi.toFixed(2)} pp).</span></div>`;
+      });
+      if (subsetKey === "strict") {
+        statusHtml += `<div class="dp-status-note">Paper markers are unchanged between the two photo sets.</div>`;
+      }
+      document.getElementById("dotPlotStatus").innerHTML = statusHtml;
+
+      document.getElementById("dpBtnFull").setAttribute("aria-pressed", String(subsetKey === "full"));
+      document.getElementById("dpBtnStrict").setAttribute("aria-pressed", String(subsetKey === "strict"));
+
       const srBodyEl = document.getElementById("srChartTableBody");
-
-      const rowHtml = [];
-      const srRows = [];
-
-      for (const r of d.rows) {
-        const paperTargetVal = Number((r.imgt_top1 + r.paper_delta_pp).toFixed(2));
-        const vals = [r.imgt_top1, r.regt_top1, paperTargetVal];
-        const rawSpan = Math.max(...vals) - Math.min(...vals);
-        // Data-computed zoomed 5-interval axis per model so both +2.74 and +0.41 shifts are clearly separated
-        const tickStep = rawSpan > 1.5 ? 1.0 : 0.2;
-        const spanSteps = 5;
-        const span = Number((spanSteps * tickStep).toFixed(2));
-        const mid = (Math.min(...vals) + Math.max(...vals)) / 2;
-        const axisMin = Number((Math.round((mid - span / 2) / tickStep) * tickStep).toFixed(2));
-        const axisMax = Number((axisMin + span).toFixed(2));
-        const toPct = (v) => ((v - axisMin) / span) * 100;
-        const decimals = tickStep < 1 ? 1 : 0;
-
-        const xOrig = toPct(r.imgt_top1);
-        const xNew = toPct(r.regt_top1);
-        const xPaperDelta = toPct(paperTargetVal);
-        const lineLeft = Math.min(xOrig, xNew);
-        const lineWidth = Math.abs(xNew - xOrig);
+      srBodyEl.innerHTML = d.rows.map((r) => {
         const sign = r.delta >= 0 ? "+" : "";
         const paperSign = r.paper_delta_pp >= 0 ? "+" : "";
         const strictSign = r.strict_delta >= 0 ? "+" : "";
-
-        const ticksHtml = [];
-        for (let i = 0; i <= spanSteps; i++) {
-          const tVal = Number((axisMin + i * tickStep).toFixed(2));
-          const pct = toPct(tVal);
-          ticksHtml.push(
-            `<span class="zm-tick-mark" style="left: ${pct.toFixed(2)}%;"></span>` +
-            `<span class="zm-tick-label" style="left: ${pct.toFixed(2)}%;">${tVal.toFixed(decimals)}%</span>`
-          );
-        }
-
-        const aria = `${r.name} (${r.role_label}): Old answer key (2009) ${r.imgt_top1.toFixed(2)}%, New answer key (2026) ${r.regt_top1.toFixed(2)}%, accuracy change ${sign}${r.delta.toFixed(2)} percentage points (plus or minus ${r.ci95_pp.toFixed(3)} 95% confidence interval). Paper Table 1 shift target is ${paperSign}${r.paper_delta_pp.toFixed(2)} percentage points (${paperTargetVal.toFixed(2)}% on this baseline). Zoomed axis runs from ${axisMin.toFixed(decimals)}% to ${axisMax.toFixed(decimals)}%.`;
-
-        rowHtml.push(`
-          <div class="zm-row">
-            <div class="zm-model">
-              <span class="zm-name">${r.name}</span>
-              <span class="zm-sub">${r.role_label}</span>
-            </div>
-            <div class="zm-plot" role="img" tabindex="0" aria-label="${aria}">
-              <div class="zm-scale">
-                <span class="zm-val-label" style="left: ${xOrig.toFixed(2)}%;">2009: ${r.imgt_top1.toFixed(2)}%</span>
-                <span class="zm-val-label is-new" style="left: ${xNew.toFixed(2)}%;">2026: ${r.regt_top1.toFixed(2)}%</span>
-                <div class="zm-rail"></div>
-                ${ticksHtml.join("")}
-                <div class="zm-bar" style="left: ${lineLeft.toFixed(2)}%; width: ${lineWidth.toFixed(2)}%;"></div>
-                <div class="zm-marker-orig" style="left: ${xOrig.toFixed(2)}%;" title="Old answer key (2009): ${r.imgt_top1.toFixed(2)}%"></div>
-                <div class="zm-marker-new" style="left: ${xNew.toFixed(2)}%;" title="New answer key (2026): ${r.regt_top1.toFixed(2)}% (${sign}${r.delta.toFixed(2)} percentage points)"></div>
-                <div class="zm-marker-paper" style="left: ${xPaperDelta.toFixed(2)}%;" title="Paper shift target (${d.reported.source}, n = ${d.reported.an_count.toLocaleString("en-US")}): 2009 baseline ${paperSign}${r.paper_delta_pp.toFixed(2)} percentage points = ${paperTargetVal.toFixed(2)}% (${r.paper_note})"></div>
-              </div>
-            </div>
-            <div class="zm-change">
-              <span class="zm-delta-main">${sign}${r.delta.toFixed(2)} percentage points</span>
-              <span class="zm-delta-sub">±${r.ci95_pp.toFixed(3)} CI · Paper: ${paperSign}${r.paper_delta_pp.toFixed(2)}</span>
-            </div>
-          </div>`);
-
-        srRows.push(`
+        return `
           <tr>
             <th scope="row">${r.name} (${r.role_label})</th>
             <td>${r.imgt_top1.toFixed(2)}%</td>
@@ -1119,17 +1286,11 @@
             <td>${sign}${r.delta.toFixed(2)} percentage points (±${r.ci95_pp.toFixed(3)})</td>
             <td>${paperSign}${r.paper_delta_pp.toFixed(2)} percentage points</td>
             <td>${strictSign}${r.strict_delta.toFixed(2)} percentage points (±${r.strict_ci95_pp.toFixed(3)})</td>
-          </tr>`);
-      }
+          </tr>`;
+      }).join("");
 
-      rowsEl.innerHTML = rowHtml.join("");
-      srBodyEl.innerHTML = srRows.join("");
-
-      const sig = d.rows[0];
-      const eva = d.rows[1];
       document.getElementById("chartNotes").innerHTML =
-        `<strong>Baseline note:</strong> Single zero-shot prompt (<code>"a photo of a {class}."</code>) starts SigLIP 2 at ${sig.imgt_top1.toFixed(2)}% (vs. ${d.reported.siglip2_imgt_top1.toFixed(2)}% multi-prompt in Table 1) with a matching gain (+${sig.delta.toFixed(2)} vs. +${sig.paper_delta_pp.toFixed(2)} percentage points). ` +
-        `<strong>Strict ${d.strict_an_count.toLocaleString("en-US")}-photo subset</strong> (excluding uncertain boxes): SigLIP 2 +${sig.strict_delta.toFixed(2)} ± ${sig.strict_ci95_pp.toFixed(3)}, EVA-02 +${eva.strict_delta.toFixed(2)} ± ${eva.strict_ci95_pp.toFixed(3)} percentage points.`;
+        `<strong>Baseline note:</strong> Single zero-shot prompt (<code>"a photo of a {class}."</code>) starts SigLIP 2 at ${sig.imgt_top1.toFixed(2)}% (vs. ${d.reported.siglip2_imgt_top1.toFixed(2)}% multi-prompt in Table 1) with a matching gain (+${sig.delta.toFixed(2)} vs. +${sig.paper_delta_pp.toFixed(2)} pp).`;
     }
 
     const CASES = [
@@ -1144,6 +1305,7 @@
         newAccepted: "plow, tractor",
         origList: ["plow"],
         newList: ["plow", "tractor"],
+        quickGuess: "tractor",
         synonyms: {
           "plough": "plow",
           "farm plow": "plow",
@@ -1167,6 +1329,7 @@
         newAccepted: "digital watch",
         origList: ["stopwatch"],
         newList: ["digital watch"],
+        quickGuess: "digital watch",
         synonyms: {
           "stop watch": "stopwatch",
           "timer": "stopwatch",
@@ -1200,6 +1363,7 @@
         newAccepted: "plate, cucumber",
         origList: ["cucumber"],
         newList: ["plate", "cucumber"],
+        quickGuess: "plate",
         synonyms: {
           "cuke": "cucumber",
           "cucumbers": "cucumber",
@@ -1224,6 +1388,7 @@
         newAccepted: "rock crab, sweatshirt, lakeside, seashore",
         origList: ["Dungeness crab"],
         newList: ["rock crab", "sweatshirt", "lakeside", "seashore"],
+        quickGuess: "rock crab",
         synonyms: {
           "cancer magister": "Dungeness crab",
           "cancer irroratus": "rock crab",
@@ -1265,6 +1430,8 @@
     const photoFrame = document.getElementById("photoFrame");
     const licenseNote = document.getElementById("licenseNote");
     const guessInput = document.getElementById("guessInput");
+    const quickSuggestRow = document.getElementById("quickSuggestRow");
+    const quickSuggestPrimary = document.getElementById("quickSuggestPrimary");
     const checkBtn = document.getElementById("checkBtn");
     const revealBtn = document.getElementById("revealBtn");
     const quizFeedback = document.getElementById("quizFeedback");
@@ -1281,10 +1448,10 @@
     const verdictStamp = document.getElementById("verdictStamp");
     const flipBadge = document.getElementById("flipBadge");
     const keyStatusNote = document.getElementById("keyStatusNote");
-    const chartGate = document.getElementById("chartGate");
-    const chartContent = document.getElementById("chartContent");
-    const chartKicker = document.getElementById("chartKicker");
-    const verdictPill = document.getElementById("verdictPill");
+    const nextSpecProgress = document.getElementById("nextSpecProgress");
+    const nextSpecBtn = document.getElementById("nextSpecBtn");
+    const dpBtnFull = document.getElementById("dpBtnFull");
+    const dpBtnStrict = document.getElementById("dpBtnStrict");
     const whyDialog = document.getElementById("whyDialog");
     const openWhyBtn = document.getElementById("openWhyBtn");
     const closeWhyBtn = document.getElementById("closeWhyBtn");
@@ -1329,6 +1496,8 @@
         photoFrame.innerHTML = `${c.svg}<span class="specimen-tag">${c.tag}</span>`;
       }
       licenseNote.textContent = c.credit;
+      quickSuggestPrimary.textContent = `Guess "${c.quickGuess}" →`;
+      quickSuggestRow.hidden = stepState >= 1;
       revealBtn.hidden = stepState >= 1;
 
       if (stepState === 0) {
@@ -1387,29 +1556,30 @@
         }
       }
 
-      const d = RESULTS_DATA;
-      chartKicker.textContent = hasUnlockedStats
-        ? `5. Accuracy Change (${d.an_count.toLocaleString("en-US")} Photos · ${d.hardware} · ${d.runtime_min.toFixed(1)} min)`
-        : "5. Aggregate Accuracy Change (Locked)";
-      verdictPill.hidden = !hasUnlockedStats;
-      chartGate.hidden = hasUnlockedStats;
-      chartContent.hidden = !hasUnlockedStats;
+      const flippedCount = specimenStates.filter((s) => s.stepState >= 2).length;
+      nextSpecProgress.textContent =
+        flippedCount === CASES.length
+          ? `All ${CASES.length} / ${CASES.length} specimens flipped ✓`
+          : `${flippedCount} / ${CASES.length} specimens flipped`;
+      nextSpecBtn.hidden = stepState < 2 || flippedCount === CASES.length;
     }
 
     function applyFeedbackClasses(tone) {
       quizFeedback.className = "quiz-feedback show" + (tone ? ` ${tone}` : "");
     }
 
-    /** Reset progressive disclosure and aggregate stats back to the initial hidden state on specimen switch. */
+    /** Preserve each specimen's state when switching tabs so the guessing game holds across all 4 specimens. */
     function selectSpecimen(idx) {
       currentIdx = idx;
-      hasUnlockedStats = false;
-      for (const st of specimenStates) {
-        Object.assign(st, createInitialSpecimenState());
+      const st = specimenStates[currentIdx];
+      guessInput.value = st.guess || "";
+      if (st.feedback) {
+        quizFeedback.textContent = st.feedback;
+        applyFeedbackClasses(st.feedbackTone);
+      } else {
+        quizFeedback.className = "quiz-feedback";
+        quizFeedback.textContent = "";
       }
-      guessInput.value = "";
-      quizFeedback.className = "quiz-feedback";
-      quizFeedback.textContent = "";
       render();
     }
 
@@ -1469,15 +1639,12 @@
           ? `"${matched.typed}" (${matched.canonical})`
           : `"${matched.canonical}"`;
 
-        if (inOrig && inNew) {
+        if (inOrig) {
           tone = "match-orig";
-          quizFeedback.textContent = `✓ You spotted ${guessDisplay} — that was the single label accepted by the 2009 key (and kept in 2026)! Meanwhile ${c.model} predicted "${c.pred}", which Panel 3 grades WRONG under 2009 until you flip to New Key (2026).`;
-        } else if (inOrig && !inNew) {
-          tone = "match-orig";
-          quizFeedback.textContent = `✓ You guessed ${guessDisplay} — the 2009 key counted that CORRECT, whereas the revised 2026 key marks it WRONG (2026 accepts: ${c.newAccepted}). Flip to New Key (2026) in Panel 3!`;
+          quizFeedback.textContent = `✓ You guessed ${guessDisplay} — the 2009 key accepted that single label! Now flip to New Key (2026) in Panel 3 to see what happens to ${c.model}'s "${c.pred}" prediction.`;
         } else {
           tone = "match-new";
-          quizFeedback.textContent = `You guessed ${guessDisplay} — it really is in the photo, so the 2026 key counts it CORRECT, whereas the single-label 2009 key rejected it as WRONG (2009 only accepted "${c.origAccepted}"). Flip to New Key (2026) in Panel 3.`;
+          quizFeedback.textContent = `✗ The 2009 key rejected ${guessDisplay} — it only accepted "${c.origAccepted}". Now flip to New Key (2026) in Panel 3 to see what changes!`;
         }
       } else {
         quizFeedback.textContent = `No exact or synonym match for "${raw}" (whole-word matching). The 2009 key only accepted "${c.origAccepted}" — flip to New Key (2026) in Panel 3 to compare.`;
@@ -1504,6 +1671,10 @@
       render();
     }
 
+    quickSuggestPrimary.addEventListener("click", () => {
+      guessInput.value = CASES[currentIdx].quickGuess;
+      checkGuess();
+    });
     checkBtn.addEventListener("click", checkGuess);
     revealBtn.addEventListener("click", revealPrediction);
     guessInput.addEventListener("keydown", (e) => {
@@ -1512,6 +1683,14 @@
         checkGuess();
       }
     });
+
+    nextSpecBtn.addEventListener("click", () => {
+      const nextUnflipped = specimenStates.findIndex((s, i) => i !== currentIdx && s.stepState < 2);
+      const targetIdx = nextUnflipped !== -1 ? nextUnflipped : (currentIdx + 1) % CASES.length;
+      selectSpecimen(targetIdx);
+    });
+    dpBtnFull.addEventListener("click", () => renderChart("full"));
+    dpBtnStrict.addEventListener("click", () => renderChart("strict"));
 
     openWhyBtn.addEventListener("click", () => {
       dialogOpener = document.activeElement;
