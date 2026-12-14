@@ -574,7 +574,7 @@ def _render_dot_plot_card(subset_key: str = "full") -> str:
 
     raw_max = max(max(r["delta"] + r["ci95"] for r in plot_rows), max(r["paper"] for r in plot_rows))
     max_x = max(3.5, math.ceil((raw_max + 0.25) * 2) / 2)
-    left_x, width, y_rows, axis_y = 175.0, 475.0, [58, 134], 182
+    left_x, width, y_rows, axis_y = 216.0, 456.0, [58, 134], 182
 
     def x_pos(val: float) -> float:
         return left_x + (val * width) / max_x
@@ -601,7 +601,7 @@ def _render_dot_plot_card(subset_key: str = "full") -> str:
         x_lo, x_hi, x_d, x_p = x_pos(lo), x_pos(hi), x_pos(d_val), x_pos(p_val)
         svg_parts.append(
             f'<text x="0" y="{y - 8}" fill="#1E1A17" font-size="14" font-weight="700" font-family="var(--z-sans)">{html.escape(row["name"])}</text>'
-            f'<text x="0" y="{y + 9}" fill="#5C534A" font-size="12" font-family="var(--z-sans)">{html.escape(row["sub"])}</text>'
+            f'<text x="0" y="{y + 9}" fill="#5C534A" font-size="11.5" font-family="var(--z-sans)">{html.escape(row["sub"])}</text>'
             f'<rect x="1" y="{y + 19}" width="10" height="10" fill="#FCFCFB" stroke="#433C35" stroke-width="2"/>'
             f'<text x="17" y="{y + 28}" fill="#433C35" font-size="12" font-weight="700" font-family="var(--z-mono)">{p_val:+.2f} pp</text>'
             f'<line x1="{x_lo:.1f}" x2="{x_hi:.1f}" y1="{y}" y2="{y}" stroke="#1477CB" stroke-width="2.5"/>'
@@ -624,7 +624,7 @@ def _render_dot_plot_card(subset_key: str = "full") -> str:
     svg_parts.append(
         f'<text x="{left_x + width / 2:.1f}" y="{axis_y + 38}" text-anchor="middle" fill="#5C534A" font-size="12" font-family="var(--z-sans)">Gain from switching to the 2026 key (percentage points)</text>'
     )
-    svg_html = f'<svg viewBox="0 0 680 232" width="100%" role="img" aria-label="Shared-axis dot plot of accuracy gain with 95% intervals">{"".join(svg_parts)}</svg>'
+    svg_html = f'<svg viewBox="0 0 700 232" width="100%" role="img" aria-label="Shared-axis dot plot of accuracy gain with 95% intervals">{"".join(svg_parts)}</svg>'
 
     strict_note = (
         '<div class="zine-dp-status-note">Paper markers are unchanged between the two photo sets.</div>'

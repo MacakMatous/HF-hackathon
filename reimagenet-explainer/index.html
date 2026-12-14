@@ -1301,7 +1301,7 @@
           ];
 
       const rawMax = Math.max(...plotRows.map((r) => Math.max(r.d + r.h, r.p)));
-      const L = 175, W = 475, MAX = Math.max(3.5, Math.ceil((rawMax + 0.25) * 2) / 2), Y = [58, 134], AX = 182;
+      const L = 216, W = 456, MAX = Math.max(3.5, Math.ceil((rawMax + 0.25) * 2) / 2), Y = [58, 134], AX = 182;
       const X = (v) => L + (v * W) / MAX;
 
       let g = "";
@@ -1318,7 +1318,7 @@
         const hi = r.d + r.h;
         const paperSign = r.p >= 0 ? "+" : "";
         g += `<text x="0" y="${y - 8}" fill="#181517" font-size="14" font-weight="700" font-family="system-ui, sans-serif">${r.n}</text>`;
-        g += `<text x="0" y="${y + 9}" fill="#433C35" font-size="12" font-family="system-ui, sans-serif">${r.s}</text>`;
+        g += `<text x="0" y="${y + 9}" fill="#433C35" font-size="11.5" font-family="system-ui, sans-serif">${r.s}</text>`;
         g += `<rect x="1" y="${y + 19}" width="10" height="10" fill="#FCFCFB" stroke="#433C35" stroke-width="2"/>`;
         g += `<text x="17" y="${y + 28}" fill="#433C35" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, monospace">${paperSign}${r.p.toFixed(2)} pp</text>`;
         g += `<line x1="${X(lo).toFixed(1)}" x2="${X(hi).toFixed(1)}" y1="${y}" y2="${y}" stroke="#1477CB" stroke-width="2.5"/>`;
@@ -1332,7 +1332,7 @@
 
       g += `<text x="${(L + W / 2).toFixed(1)}" y="${AX + 38}" text-anchor="middle" fill="#433C35" font-size="12" font-family="system-ui, sans-serif">Gain from switching to the 2026 key (percentage points)</text>`;
       document.getElementById("dotPlot").innerHTML =
-        `<svg viewBox="0 0 680 232" width="100%" role="img" aria-label="Shared-axis dot plot of accuracy gain with 95% intervals">${g}</svg>`;
+        `<svg viewBox="0 0 700 232" width="100%" role="img" aria-label="Shared-axis dot plot of accuracy gain with 95% intervals">${g}</svg>`;
 
       let statusHtml = "";
       plotRows.forEach((r) => {
