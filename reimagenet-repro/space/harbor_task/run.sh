@@ -126,7 +126,7 @@ scrub_stream() {
   sed -E \
     -e 's#/Users/[A-Za-z0-9_.-]+#<HOME>#g' \
     -e 's#hf_[A-Za-z0-9]{20,}#<HF_TOKEN>#g' \
-    -e 's#(ak|as)-[A-Za-z0-9]+#<MODAL_TOKEN>#g' \
+    -e 's#(^|[^A-Za-z0-9_])(ak|as)-[A-Za-z0-9]{10,}#\1<MODAL_TOKEN>#g' \
     -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}#<EMAIL>#g'
 }
 
