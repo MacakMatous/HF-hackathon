@@ -23,7 +23,7 @@ The ImageNet-1k benchmark forces every image into a single label, its synsets ar
 
 ## What this Space shows
 
-- **Interactive Key-Flip (One Screen):** Guess (or click Reveal) to unlock a model's frozen top-1 prediction, then flip only the grading key between 2009 single-label ImageNet (`ImGT`) and 2026 multi-label ReImageNet (`ReGT`) across four validation specimens (`ILSVRC2012_val_00027610`, `ILSVRC2012_val_00049993`, `ILSVRC2012_val_00035698`, and `ILSVRC2012_val_00033712`), covering both `WRONG → CORRECT` and `CORRECT → WRONG` flips.
+- **Interactive Key-Flip (One Screen):** Guess (or click Reveal) to unlock a model's frozen top-1 prediction, then flip only the grading key between 2009 single-label ImageNet (`ImGT`) and 2026 multi-label ReImageNet (`ReGT`) across four validation examples (`ILSVRC2012_val_00027610`, `ILSVRC2012_val_00049993`, `ILSVRC2012_val_00035698`, and `ILSVRC2012_val_00033712`), covering both `WRONG → CORRECT` and `CORRECT → WRONG` flips.
 - **Measured Modal Rerun (`vrg-prague/ReImageNet@4230bf2`, 4x L40S, 7.8 min):**
   - **Headline subset (`n = 47,979`, upstream `A\N`):** Zero-shot `SigLIP 2 SO400M` rises `73.81% → 76.55%` (**`+2.74 ± 0.263 pp`**), while ImageNet-supervised `EVA-02-Large` moves `91.39% → 91.80%` (**`+0.41 ± 0.274 pp`**).
   - **Strict `-1`-free subset (`n = 45,759`, zero uncertain `-1` boxes):** `SigLIP 2 SO400M` rises `74.16% → 77.26%` (**`+3.10 ± 0.261 pp`**), and `EVA-02-Large` moves `91.63% → 92.58%` (**`+0.95 ± 0.272 pp`**).
@@ -35,7 +35,7 @@ The ImageNet-1k benchmark forces every image into a single label, its synsets ar
 - **Single SigLIP 2 prompt template:** Zero-shot `SigLIP 2 SO400M` uses a single prompt template (`"a photo of a {class}."`), yielding a lower absolute baseline than the paper's multi-template `/16-384` setup while matching the `ImGT → ReGT` gain (`+2.74 pp` vs. `+2.61 pp`).
 - **2 models only:** Evaluates `SigLIP 2 SO400M` and `EVA-02-Large` (omitting `GPT-5.4`, `Qwen3-VL`, `Gemma 4`, and `EfficientNet-L2`).
 - **`48,114` subset not reachable:** No released `vrg-prague/ReImageNet` revision yields `48,114` images (`47,660` in May 2026, `47,984` in Aug 2026, `47,979` in Dec 2026).
-- **Image licensing:** Zero raw ImageNet JPEGs are hosted; official validation images live at [ImageNet](https://www.image-net.org/). Stand-in assets: `assets/plow_tractor.webp` (Wikimedia Commons, `CC BY-SA 4.0`), `assets/digital_watch.webp` (Wikimedia Commons, `CC BY-SA 4.0`), Specimen 3 inline SVG (author-drawn illustration stand-in, `CC BY 4.0`, paired with real validation row `ILSVRC2012_val_00035698.JPEG`), and `assets/rock_crab.webp` (Wikimedia Commons, `CC BY-SA 2.0`).
+- **Image licensing:** Zero raw ImageNet JPEGs are hosted; official validation images live at [ImageNet](https://www.image-net.org/). Stand-in assets: `assets/plow_tractor.webp` (Wikimedia Commons, `CC BY-SA 4.0`), `assets/digital_watch.webp` (Wikimedia Commons, `CC BY-SA 4.0`), Example 3 inline SVG (author-drawn illustration stand-in, `CC BY 4.0`, paired with real validation row `ILSVRC2012_val_00035698.JPEG`), and `assets/rock_crab.webp` (Wikimedia Commons, `CC BY-SA 2.0`).
 
 ## Rerun Entrypoint & Companion Artifacts
 

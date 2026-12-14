@@ -85,8 +85,8 @@
       max-width: 56ch;
     }
 
-    /* Specimen Selector */
-    .specimen-bar {
+    /* Example Selector */
+    .example-bar {
       display: flex;
       flex-wrap: wrap;
       flex-shrink: 0;
@@ -112,6 +112,11 @@
       background: var(--burgundy);
       color: var(--cream);
     }
+    .spec-btn .flip-check {
+      margin-left: 6px;
+      color: var(--green);
+    }
+    .spec-btn[aria-pressed="true"] .flip-check { color: var(--cream); }
     .spec-btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible {
       outline: 3px solid var(--burgundy);
       outline-offset: 2px;
@@ -161,21 +166,6 @@
       height: 100%;
       object-fit: cover;
       display: block;
-    }
-    .specimen-tag {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: var(--ink);
-      color: var(--cream);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      max-width: calc(100% - 16px);
-      white-space: normal;
-      line-height: 1.25;
     }
 
     /* Single One-Click Obvious Suggestion + Free-Text Quiz Row */
@@ -274,6 +264,9 @@
       flex-direction: column;
       gap: 4px;
     }
+    .locked-box.unlocked {
+      border-style: solid;
+    }
     .model-name {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -341,36 +334,89 @@
     }
 
     /* Panel 3: Key Toggle & Stamp Directly Underneath */
+    /* Panel 3: single segmented switch with a sliding thumb */
+    .key-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--burgundy);
+      min-height: 18px;
+    }
+    .key-hint.done { color: var(--muted); }
+    .key-hint:empty { display: none; }
     .key-toggle {
+      position: relative;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr 24px 1fr;
+      align-items: center;
+      padding: 4px;
+      border: var(--border);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    .key-toggle.is-disabled { border-style: dashed; }
+    .key-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px - 24px) / 2);
+      border-radius: 8px;
+      background: var(--burgundy);
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.25s ease;
+    }
+    .key-toggle.is-new .key-thumb { transform: translateX(calc(100% + 24px)); }
+    .key-toggle.is-disabled .key-thumb { display: none; }
+    .key-swap {
+      position: relative;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
     }
     .key-btn {
+      position: relative;
+      z-index: 1;
       min-height: 44px;
       min-width: 44px;
       padding: 8px 8px;
-      border: var(--border);
+      border: 0;
       border-radius: 8px;
-      background: var(--paper);
+      background: transparent;
       color: var(--ink);
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+      transition: color 0.2s ease;
     }
+    .key-btn[aria-pressed="false"]:not(:disabled):hover { background: #F1EAD8; }
     .key-btn[aria-pressed="true"] {
-      background: var(--burgundy);
       color: var(--cream);
+      cursor: default;
     }
     .key-btn:disabled {
-      background: var(--paper);
       color: var(--muted);
-      border-style: dashed;
       cursor: not-allowed;
       opacity: 1;
     }
+    /* Nudge: points at the key the user should try next */
+    .key-btn.nudge {
+      outline: 2.5px solid var(--mustard);
+      outline-offset: 1px;
+      animation: keyNudge 1.6s ease-in-out infinite;
+    }
+    @keyframes keyNudge {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(208, 168, 64, 0.65); }
+      50% { box-shadow: 0 0 0 7px rgba(208, 168, 64, 0); }
+    }
+    .key-status-note:empty { display: none; }
 
     .stamp-wrap {
       display: flex;
@@ -619,6 +665,14 @@
     .next-spec-btn:hover {
       background: #D9C435;
     }
+    .next-spec-btn.reset {
+      background: var(--green);
+      color: var(--cream);
+    }
+    .next-spec-btn.reset:hover {
+      background: #1A4B35;
+    }
+    .next-spec-btn[hidden] { display: none; }
     .chart-top-legend {
       display: flex;
       flex-wrap: wrap;
@@ -951,7 +1005,7 @@
       .zm-plot {
         padding: 0 26px;
       }
-      .specimen-bar {
+      .example-bar {
         display: grid;
         grid-template-columns: 1fr 1fr;
         width: 100%;
@@ -964,6 +1018,7 @@
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
       }
+      .key-btn.nudge { animation: none; }
     }
   </style>
 </head>
@@ -975,24 +1030,24 @@
         <h1>The Key Changed, Not the Model</h1>
         <p class="subhead">Guess (or reveal) a frozen top-1 prediction, then flip only the answer key from 2009 single-label ImageNet to 2026 multi-label ReImageNet.</p>
       </div>
-      <nav class="specimen-bar" aria-label="Specimen selector">
-        <button class="spec-btn" data-idx="0" type="button" aria-pressed="true">Specimen 1</button>
-        <button class="spec-btn" data-idx="1" type="button" aria-pressed="false">Specimen 2</button>
-        <button class="spec-btn" data-idx="2" type="button" aria-pressed="false">Specimen 3</button>
-        <button class="spec-btn" data-idx="3" type="button" aria-pressed="false">Specimen 4</button>
+      <nav class="example-bar" aria-label="Example selector">
+        <button class="spec-btn" data-idx="0" type="button" aria-pressed="true">Example 1</button>
+        <button class="spec-btn" data-idx="1" type="button" aria-pressed="false">Example 2</button>
+        <button class="spec-btn" data-idx="2" type="button" aria-pressed="false">Example 3</button>
+        <button class="spec-btn" data-idx="3" type="button" aria-pressed="false">Example 4</button>
       </nav>
     </header>
 
     <section class="stage" aria-label="Interactive key-flip explorer">
       <!-- Step 1: Photo + One-Click Suggestion + Optional Free-Text Guess -->
-      <article class="card">
+      <article class="card" id="guessPanel">
         <span class="card-kicker">1. Guess What Is In Frame</span>
         <div class="photo-frame" id="photoFrame"></div>
         <div class="quick-suggest-row" id="quickSuggestRow">
           <button class="btn-suggest" id="quickSuggestPrimary" type="button"></button>
         </div>
         <div class="quiz-row">
-          <input class="quiz-input" id="guessInput" type="text" placeholder="Or type your own label..." aria-label="Your guess for this specimen" />
+          <input class="quiz-input" id="guessInput" type="text" placeholder="Or type your own label..." aria-label="Your guess for this example" />
           <button class="btn-primary" id="checkBtn" type="button">Check</button>
           <button class="btn-ghost" id="revealBtn" type="button">Reveal</button>
         </div>
@@ -1003,7 +1058,7 @@
       <!-- Step 2 & 4: Locked Model Prediction + Flip Explanation -->
       <article class="card">
         <span class="card-kicker">2. Frozen Model Output</span>
-        <div class="locked-box">
+        <div class="locked-box" id="lockedBox">
           <span class="model-name" id="modelName"></span>
           <div class="pred-label is-hidden" id="predLabel"></div>
         </div>
@@ -1020,8 +1075,11 @@
       <!-- Step 3: Answer Key Toggle & Verdict Stamp -->
       <article class="card">
         <span class="card-kicker">3. Grade Frozen Model Output</span>
-        <div class="key-toggle" role="group" aria-label="Answer key selector">
+        <span class="key-hint" id="keyHint" aria-live="polite"></span>
+        <div class="key-toggle is-disabled" id="keyToggle" role="group" aria-label="Answer key selector">
+          <span class="key-thumb" aria-hidden="true"></span>
           <button class="key-btn" id="origKeyBtn" type="button" aria-pressed="false" disabled>Original Key (2009)</button>
+          <span class="key-swap" aria-hidden="true">⇄</span>
           <button class="key-btn" id="newKeyBtn" type="button" aria-pressed="false" disabled>New Key (2026)</button>
         </div>
         <div class="stamp-wrap">
@@ -1037,8 +1095,9 @@
         </div>
         <p class="key-status-note" id="keyStatusNote"></p>
         <div class="next-spec-row" id="nextSpecRow">
-          <span class="next-spec-progress" id="nextSpecProgress">0 / 4 specimens flipped</span>
-          <button class="next-spec-btn" id="nextSpecBtn" type="button" hidden>Next specimen →</button>
+          <span class="next-spec-progress" id="nextSpecProgress">0 / 4 examples flipped</span>
+          <button class="next-spec-btn" id="nextSpecBtn" type="button" hidden>Next example →</button>
+          <button class="next-spec-btn reset" id="resetGameBtn" type="button" hidden><span aria-hidden="true">↻</span> Start over</button>
         </div>
       </article>
     </section>
@@ -1120,7 +1179,7 @@
       <li><strong>Single-label &amp; narrow-synset errors in 2009:</strong> ImageNet-1k forced one label per photo even when two objects share the frame (tractor + plow; cucumber + plate) and used crowd verification on single queries, leaving near-misses (<em>stopwatch</em> vs. <em>digital watch</em>) and species mix-ups (<em>Dungeness crab</em> vs. <em>rock crab</em> in <code>ILSVRC2012_val_00033712</code>).</li>
       <li><strong>Consistent with broader pretraining:</strong> On <code>A\N</code> (<code>n = 47,979</code>), zero-shot SigLIP 2 shifts from 73.81% to 76.55% (+2.74 ± 0.263 pp; strict 74.16% to 77.26%, +3.10 ± 0.261 pp) while supervised EVA-02 shifts from 91.39% to 91.80% (+0.41 ± 0.274 pp; strict 91.63% to 92.58%, +0.95 ± 0.272 pp), consistent with zero-shot language-vision predictions aligning more often with newly credited secondary objects.</li>
       <li><strong>Scope &amp; tolerance verdict (<span id="dialogVerdict"></span>):</strong> Evaluates 2 models only with one SigLIP 2 prompt template (<code>"a photo of a {class}."</code>) on <code>vrg-prague/ReImageNet@4230bf2</code> (4× Modal L40S, 7.8 min). Paper subset <code>48,114</code> (<code>arXiv:2608.13783v1</code> Table 1) is not reachable on any released dataset commit; following the 7 Dec 2026 dataset update (5,931 images modified), EVA-02 (+0.41 pp) sits below the 0.7–1.4 pp tolerance band while passing the &gt;1.5 pp directional gap check.</li>
-      <li><strong>Image sources &amp; licenses (zero raw ImageNet JPEGs hosted):</strong> Specimen 1 <code>assets/plow_tractor.webp</code> (Wikimedia Commons stand-in, CC BY-SA 4.0); Specimen 2 <code>assets/digital_watch.webp</code> (Wikimedia Commons stand-in, CC BY-SA 4.0); Specimen 3 inline SVG (author-drawn illustration stand-in, CC BY 4.0; prediction from real validation JPEG <code>ILSVRC2012_val_00035698.JPEG</code>); Specimen 4 <code>assets/rock_crab.webp</code> (Wikimedia Commons stand-in, CC BY-SA 2.0). Official validation images live at image-net.org.</li>
+      <li><strong>Image sources &amp; licenses (zero raw ImageNet JPEGs hosted):</strong> Example 1 <code>assets/plow_tractor.webp</code> (Wikimedia Commons stand-in, CC BY-SA 4.0); Example 2 <code>assets/digital_watch.webp</code> (Wikimedia Commons stand-in, CC BY-SA 4.0); Example 3 inline SVG (author-drawn illustration stand-in, CC BY 4.0; prediction from real validation JPEG <code>ILSVRC2012_val_00035698.JPEG</code>); Example 4 <code>assets/rock_crab.webp</code> (Wikimedia Commons stand-in, CC BY-SA 2.0). Official validation images live at image-net.org.</li>
     </ol>
   </dialog>
 
@@ -1295,7 +1354,6 @@
 
     const CASES = [
       {
-        tag: "Specimen 1 · ILSVRC2012_val_00027610",
         img: "assets/plow_tractor.webp",
         alt: "Stand-in photo of a tractor pulling a plow across a field",
         credit: "Stand-in photo: Wikimedia Commons (CC BY-SA 4.0) · Prediction from ILSVRC2012_val_00027610.JPEG.",
@@ -1319,7 +1377,6 @@
         caption: "Both a tractor and a plow appear in frame. The 2009 key only listed 'plow', marking SigLIP 2 wrong until ReImageNet credited both objects."
       },
       {
-        tag: "Specimen 2 · ILSVRC2012_val_00049993",
         img: "assets/digital_watch.webp",
         alt: "Stand-in close-up photo of a digital wristwatch",
         credit: "Stand-in photo: Wikimedia Commons (CC BY-SA 4.0) · Prediction from ILSVRC2012_val_00049993.JPEG.",
@@ -1344,7 +1401,6 @@
         caption: "The 2009 key assigned the narrow label 'stopwatch'. Updating the key to 'digital watch' flips the exact same frozen prediction to correct."
       },
       {
-        tag: "Specimen 3 · ILSVRC2012_val_00035698 · Illustration Only",
         svg: `<svg viewBox="0 0 400 250" role="img" aria-label="Illustration stand-in showing sliced cucumbers arranged on a ceramic plate">
           <rect width="400" height="250" fill="#F8F4EC"/>
           <ellipse cx="200" cy="136" rx="134" ry="74" fill="#FFFDF8" stroke="#1D1A17" stroke-width="3.5"/>
@@ -1378,7 +1434,6 @@
         caption: "In ILSVRC2012_val_00035698.JPEG, cucumbers sit on a plate. The 2009 key credited only 'cucumber', so SigLIP 2's 'plate' prediction flipped from wrong to correct once ReImageNet credited both."
       },
       {
-        tag: "Specimen 4 · ILSVRC2012_val_00033712",
         img: "assets/rock_crab.webp",
         alt: "Stand-in photo of an Atlantic rock crab on a coastal rock",
         credit: "Stand-in photo: Wikimedia Commons (CC BY-SA 2.0) · Prediction from ILSVRC2012_val_00033712.JPEG.",
@@ -1410,8 +1465,8 @@
       }
     ];
 
-    /* Progressive disclosure resets cleanly to the initial hidden state whenever any specimen tab is clicked. */
-    function createInitialSpecimenState() {
+    /* Progressive disclosure resets cleanly to the initial hidden state whenever any example tab is clicked. */
+    function createInitialExampleState() {
       return {
         stepState: 0,
         useNewKey: false,
@@ -1423,7 +1478,7 @@
 
     let currentIdx = 0;
     let hasUnlockedStats = false;
-    const specimenStates = CASES.map(createInitialSpecimenState);
+    const exampleStates = CASES.map(createInitialExampleState);
     let dialogOpener = null;
 
     const specBtns = document.querySelectorAll(".spec-btn");
@@ -1447,9 +1502,13 @@
     const stampSubject = document.getElementById("stampSubject");
     const verdictStamp = document.getElementById("verdictStamp");
     const flipBadge = document.getElementById("flipBadge");
+    const lockedBox = document.getElementById("lockedBox");
     const keyStatusNote = document.getElementById("keyStatusNote");
+    const keyHint = document.getElementById("keyHint");
+    const keyToggle = document.getElementById("keyToggle");
     const nextSpecProgress = document.getElementById("nextSpecProgress");
     const nextSpecBtn = document.getElementById("nextSpecBtn");
+    const resetGameBtn = document.getElementById("resetGameBtn");
     const dpBtnFull = document.getElementById("dpBtnFull");
     const dpBtnStrict = document.getElementById("dpBtnStrict");
     const whyDialog = document.getElementById("whyDialog");
@@ -1486,14 +1545,19 @@
 
     function render() {
       const c = CASES[currentIdx];
-      const st = specimenStates[currentIdx];
+      const st = exampleStates[currentIdx];
       const { stepState, useNewKey } = st;
-      specBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(i === currentIdx)));
+      specBtns.forEach((b, i) => {
+        b.setAttribute("aria-pressed", String(i === currentIdx));
+        const done = exampleStates[i].stepState >= 2;
+        b.innerHTML = `Example ${i + 1}${done ? '<span class="flip-check" aria-hidden="true">✓</span>' : ""}`;
+        b.setAttribute("aria-label", `Example ${i + 1}${done ? " (flipped)" : ""}`);
+      });
 
       if (c.img) {
-        photoFrame.innerHTML = `<img src="${c.img}" alt="${c.alt}" /><span class="specimen-tag">${c.tag}</span>`;
+        photoFrame.innerHTML = `<img src="${c.img}" alt="${c.alt}" />`;
       } else {
-        photoFrame.innerHTML = `${c.svg}<span class="specimen-tag">${c.tag}</span>`;
+        photoFrame.innerHTML = c.svg;
       }
       licenseNote.textContent = c.credit;
       quickSuggestPrimary.textContent = `Guess "${c.quickGuess}" →`;
@@ -1504,6 +1568,7 @@
         modelName.textContent = "Step 2 Locked · No Spoiler";
         predLabel.textContent = "Commit a guess or click Reveal to unlock";
         predLabel.classList.add("is-hidden");
+        lockedBox.classList.remove("unlocked");
 
         explainBox.classList.remove("revealed");
         explainKicker.textContent = "4. Flip Explanation (Locked)";
@@ -1521,10 +1586,16 @@
         acceptedTitle.textContent = "Accepted Labels (Hidden Before Guess)";
         acceptedLabels.textContent = "Hidden to avoid spoilers — enter a guess or click Reveal.";
         keyStatusNote.textContent = "Step 3 unlocks as soon as you commit a guess or click Reveal.";
+        keyToggle.classList.add("is-disabled");
+        keyToggle.classList.remove("is-new");
+        origKeyBtn.classList.remove("nudge");
+        newKeyBtn.classList.remove("nudge");
+        keyHint.textContent = "";
       } else {
         modelName.textContent = c.model;
         predLabel.textContent = `"${c.pred}"`;
         predLabel.classList.remove("is-hidden");
+        lockedBox.classList.add("unlocked");
 
         origKeyBtn.disabled = false;
         newKeyBtn.disabled = false;
@@ -1552,26 +1623,52 @@
           explainBox.classList.remove("revealed");
           explainKicker.textContent = "4. Flip Explanation (Toggle 2026 Key)";
           flipCaption.textContent = "Weights and top-1 prediction stay frozen. Click New Key (2026) in Panel 3 to reveal why the grade flips.";
-          keyStatusNote.innerHTML = "Now click <strong>New Key (2026)</strong> above to re-grade this frozen prediction.";
+          keyStatusNote.textContent = stepState >= 2
+            ? "Same frozen model output, graded against the single-label 2009 key."
+            : "";
         }
+
+        /* Switch visuals + nudge toward the next key worth trying */
+        keyToggle.classList.remove("is-disabled");
+        keyToggle.classList.toggle("is-new", useNewKey);
+        const nudgeNew = stepState < 2;
+        newKeyBtn.classList.toggle("nudge", nudgeNew);
+        origKeyBtn.classList.remove("nudge");
+        keyHint.classList.toggle("done", !nudgeNew);
+        keyHint.textContent = nudgeNew
+          ? "⇄ Flip the key → try New Key (2026)"
+          : "⇄ Toggle freely: the prediction never changes, only the key";
       }
 
-      const flippedCount = specimenStates.filter((s) => s.stepState >= 2).length;
+      const flippedCount = exampleStates.filter((s) => s.stepState >= 2).length;
       nextSpecProgress.textContent =
         flippedCount === CASES.length
-          ? `All ${CASES.length} / ${CASES.length} specimens flipped ✓`
-          : `${flippedCount} / ${CASES.length} specimens flipped`;
+          ? `All ${CASES.length} / ${CASES.length} examples flipped ✓`
+          : `${flippedCount} / ${CASES.length} examples flipped`;
       nextSpecBtn.hidden = stepState < 2 || flippedCount === CASES.length;
+      resetGameBtn.hidden = flippedCount !== CASES.length;
+      if (!nextSpecBtn.hidden) {
+        nextSpecBtn.textContent = `Go to Example ${findNextUnflipped() + 1} →`;
+      }
+    }
+
+    /** First unflipped example after the current one, searching forward and wrapping around. */
+    function findNextUnflipped() {
+      for (let step = 1; step < CASES.length; step++) {
+        const i = (currentIdx + step) % CASES.length;
+        if (exampleStates[i].stepState < 2) return i;
+      }
+      return (currentIdx + 1) % CASES.length;
     }
 
     function applyFeedbackClasses(tone) {
       quizFeedback.className = "quiz-feedback show" + (tone ? ` ${tone}` : "");
     }
 
-    /** Preserve each specimen's state when switching tabs so the guessing game holds across all 4 specimens. */
-    function selectSpecimen(idx) {
+    /** Preserve each example's state when switching tabs so the guessing game holds across all 4 examples. */
+    function selectExample(idx) {
       currentIdx = idx;
-      const st = specimenStates[currentIdx];
+      const st = exampleStates[currentIdx];
       guessInput.value = st.guess || "";
       if (st.feedback) {
         quizFeedback.textContent = st.feedback;
@@ -1585,19 +1682,19 @@
 
     specBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        selectSpecimen(Number(btn.dataset.idx));
+        selectExample(Number(btn.dataset.idx));
       });
     });
 
     origKeyBtn.addEventListener("click", () => {
-      const st = specimenStates[currentIdx];
+      const st = exampleStates[currentIdx];
       if (st.stepState < 1) return;
       st.useNewKey = false;
       render();
     });
 
     newKeyBtn.addEventListener("click", () => {
-      const st = specimenStates[currentIdx];
+      const st = exampleStates[currentIdx];
       if (st.stepState < 1) return;
       st.useNewKey = true;
       if (st.stepState < 2) st.stepState = 2;
@@ -1608,7 +1705,7 @@
     function checkGuess() {
       const raw = guessInput.value.trim();
       const c = CASES[currentIdx];
-      const st = specimenStates[currentIdx];
+      const st = exampleStates[currentIdx];
       if (!raw) {
         quizFeedback.textContent = "Type a whole-word label guess first, or click Reveal to unlock the frozen model prediction.";
         quizFeedback.classList.add("show");
@@ -1658,7 +1755,7 @@
     }
 
     function revealPrediction() {
-      const st = specimenStates[currentIdx];
+      const st = exampleStates[currentIdx];
       if (st.stepState < 1) {
         st.stepState = 1;
         st.useNewKey = false;
@@ -1684,10 +1781,27 @@
       }
     });
 
+    /** Bring Panel 1 into view (if scrolled past) and focus the next sensible control. */
+    function goToGuessPanel() {
+      const panel = document.getElementById("guessPanel");
+      if (panel.getBoundingClientRect().top < 0) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+      const st = exampleStates[currentIdx];
+      (st.stepState >= 1 ? newKeyBtn : guessInput).focus({ preventScroll: true });
+    }
+
     nextSpecBtn.addEventListener("click", () => {
-      const nextUnflipped = specimenStates.findIndex((s, i) => i !== currentIdx && s.stepState < 2);
-      const targetIdx = nextUnflipped !== -1 ? nextUnflipped : (currentIdx + 1) % CASES.length;
-      selectSpecimen(targetIdx);
+      selectExample(findNextUnflipped());
+      goToGuessPanel();
+    });
+
+    /* Start over: wipe every example back to the locked state and return to Example 1. */
+    resetGameBtn.addEventListener("click", () => {
+      exampleStates.forEach((s, i) => { exampleStates[i] = createInitialExampleState(); });
+      selectExample(0);
+      goToGuessPanel();
     });
     dpBtnFull.addEventListener("click", () => renderChart("full"));
     dpBtnStrict.addEventListener("click", () => renderChart("strict"));
