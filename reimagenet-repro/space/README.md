@@ -5,13 +5,13 @@ colorFrom: yellow
 colorTo: indigo
 sdk: gradio
 sdk_version: 5.16.0
-app_file: app.py
+app_file: app_embed.py
 pinned: false
 ---
 
 # ReImageNet Reproduction & Diagnostics (`arXiv:2608.13783`)
 
-*Field-guide warm-up: single-label ambiguity in ImageNet (`n02123159` "tiger cat"), followed by interactive validation diagnostics and side-by-side subset tables.*
+*The main view embeds the polished interactive explainer. The original Gradio diagnostics remain available in `app.py`.*
 
 ![What is a tiger cat? — Four-panel annotated field-guide contact sheet](./tiger-cat-cover.svg)
 
